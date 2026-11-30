@@ -1,6 +1,6 @@
 ---
 import Icone from './Icone.astro';
-import { C, t, lienRoute, telLien, telAffiche, waNumero, emailMasque } from '../lib/site';
+import { C, t, lienRoute, telLien, telAffiche, waNumero, emailMasque, titreMarque } from '../lib/site';
 interface Props { langue: string; titre?: string; texte?: string }
 const { langue, titre = t(langue, 'accueil.contact_titre'), texte = t(langue, 'accueil.contact_texte') } = Astro.props;
 const mail = emailMasque(C.contact.email);
@@ -8,7 +8,7 @@ const contact = lienRoute('page', 'contact', langue);
 ---
 <div class="contact-bloc">
   <div>
-    <h2>{titre}</h2>
+    <h2 set:html={titreMarque(titre)} />
     <p class="chapeau" style="margin:0">{texte} {C.contact.delai_reponse && <span>{C.contact.delai_reponse}.</span>}</p>
   </div>
   <div class="contact-boutons">

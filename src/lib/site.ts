@@ -123,3 +123,20 @@ export function imageParDefaut(): string | null {
 export function htmlAvecBase(html: string): string {
   return String(html || '').replace(/href="\/(?!\/)/g, `href="${BASE}`);
 }
+
+const echapper = (s: string) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c] as string));
+
+/**
+ * Titre de section (h1, h2) : avec la palette de la charte « Chez Gaby », ajoute le
+ * point jaune décoratif après le dernier mot (sauf si le titre finit déjà par une
+ * ponctuation : . ? ! … : ;). Le point est un simple rond dessiné en CSS, ignoré
+ * par les lecteurs d'écran. Sans la charte, renvoie le titre tel quel (échappé).
+ * Usage : <h2 set:html={titreMarque(texte)} />
+ */
+export function titreMarque(texte: string): string {
+  // Typographie française : espace insécable fine avant ? ! ; : et dans les guillemets
+  // (évite un « ? » seul en début de ligne).
+  const html = echapper(String(texte ?? '').replace(/ ([?!;:»])/g, '\u202F$1').replace(/« /g, '«\u202F'));
+  if (!D.theme?.marque || !html.trim() || /[.?!…:;]\s*$/.test(String(texte))) return html;
+  return html.replace(/(\S+)\s*$/, '<span class="titre-fin">$1<span class="point-titre" aria-hidden="true"></span></span>');
+}

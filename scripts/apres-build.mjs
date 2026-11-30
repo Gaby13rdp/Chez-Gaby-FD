@@ -62,6 +62,10 @@ const entetes = [
   `${base}/img/*`,
   '  Cache-Control: public, max-age=31536000, immutable',
   '',
+  // Logos et illustrations de la charte (noms fixes : cache d'un jour seulement)
+  `${base}/marque/*`,
+  '  Cache-Control: public, max-age=86400',
+  '',
   `${base}/donnees/*`,
   '  Cache-Control: public, max-age=300',
   '  Access-Control-Allow-Origin: *',

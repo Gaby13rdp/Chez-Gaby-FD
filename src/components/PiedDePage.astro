@@ -1,6 +1,6 @@
 ---
 import Icone from './Icone.astro';
-import { D, C, t, lienRoute, telLien, telAffiche, waNumero, emailMasque } from '../lib/site';
+import { D, C, t, lien, lienRoute, telLien, telAffiche, waNumero, emailMasque } from '../lib/site';
 interface Props { langue: string }
 const { langue } = Astro.props;
 const mail = emailMasque(C.contact.email);
@@ -23,12 +23,22 @@ const plateformes = C.liens_externes.afficher_dans_pied_de_page
   ? [['Google', C.liens_externes.google_business], ['Apple Plans', C.liens_externes.apple_business], ['Airbnb', C.liens_externes.airbnb], ['Booking.com', C.liens_externes.booking]].filter(([, v]) => v)
   : [];
 const annee = new Date().getFullYear();
+// Logo du pied de page : version « complète » des logos d'événement (avec leur nom), crème sur fond foncé
+const th = D.theme;
+const nomLogo = C.marque.logo_texte || C.marque.nom;
+const lp = th.logo.type === 'image' ? (th.logo.complet ?? th.logo) : null;
+const piedLogo = lp ? lien(th.piedSombre ? lp.sombre : lp.clair) : null;
+const piedLogoNuit = lp && th.sombreAuto ? lien(th.sombreAuto.piedSombre ? lp.sombre : lp.clair) : null;
+const panorama = th.illustrations ? `--panorama:url(${lien('marque/illustration-panorama-le-mans.svg')})` : null;
 ---
+{panorama && <div class="panorama" aria-hidden="true" style={panorama}></div>}
 <footer class="pied">
   <div class="conteneur">
-    <div class="pied__grille">
+    <div class="eq eq--pied"><div class="pied__grille eq__liste">
       <div>
-        <p class="logo" style="margin-bottom: var(--e-3)">{C.marque.logo_texte || C.marque.nom}</p>
+        {piedLogo
+          ? <p style="margin:0"><picture>{piedLogoNuit && piedLogoNuit !== piedLogo && <source srcset={piedLogoNuit} media="(prefers-color-scheme: dark)" />}<img class={th.logo.complet ? 'pied__logo pied__logo--complet' : 'pied__logo'} src={piedLogo} alt={nomLogo} width={lp.largeur} height={lp.hauteur} loading="lazy" /></picture></p>
+          : <p class="logo" style="margin-bottom: var(--e-3)">{nomLogo}</p>}
         {C.marque.slogan && <p class="pied__slogan">{C.marque.slogan}</p>}
         {C.contact.delai_reponse && <p class="texte-doux" style="font-size:.88rem">{C.contact.delai_reponse}</p>}
       </div>
@@ -58,7 +68,7 @@ const annee = new Date().getFullYear();
           <a class="bouton bouton--petit" href={C.newsletter.url_formulaire} target="_blank" rel="noopener noreferrer"><Icone nom="mail" />{t(langue, 'pied.inscription')}</a>
         </div>
       )}
-    </div>
+    </div></div>
     <div class="pied__bas">
       <span>© {annee} {C.marque.nom}. {t(langue, 'pied.droits')}</span>
       <span style="display:flex; gap: var(--e-4); flex-wrap: wrap">

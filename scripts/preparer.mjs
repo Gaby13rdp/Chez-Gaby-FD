@@ -17,6 +17,9 @@ import { traiterImages } from './lib/images.mjs';
 import { iconeExiste, tableIcones } from './lib/icones.mjs';
 import { markdownVersHtml, texteBrut } from './lib/markdown.mjs';
 import { adresseSite } from './lib/adresse-site.mjs';
+import { construireTheme } from './lib/theme.mjs';
+import { cssGrilles } from './lib/grilles.mjs';
+import { preparerCadre, encadrer } from './lib/cadres-partage.mjs';
 import { aujourdhui as aujourdhuiTz, ajouterJours, ajouterMois, versNum } from '../src/lib/partage/dates.js';
 import { prixAPartirDe } from '../src/lib/partage/tarifs.js';
 import { bornerPlages, fusionnerPlages } from '../src/lib/partage/disponibilites.js';
@@ -34,6 +37,13 @@ const ctxBase = { rapport, iconeExiste };
 const config = valider(configBrute, schemaConfig, { ...ctxBase, fichier: chemin('config/site.yml'), quoi: 'Réglages (config/site.yml)' });
 const production = config.production === true;
 const adresse = adresseSite();
+
+// Apparence (identité visuelle, couleurs, polices, logo, illustrations) : voir scripts/lib/theme.mjs
+const theme = construireTheme(config.theme, { rapport, marque: config.marque, aujourdhui: aujourdhuiTz('Europe/Paris', MAINTENANT.getTime()) });
+if (theme.logo.type === 'image' && !existsSync(chemin('public', theme.logo.clair))) {
+  rapport.avertissement(`Logo : fichier introuvable « public/${theme.logo.clair} » : le logo texte est utilisé à la place.`);
+  theme.logo = { type: 'texte', titre: config.marque.logo_texte || config.marque.nom, saison: null };
+}
 
 let equipementsBruts = {};
 try { equipementsBruts = lireYaml(chemin('config/equipements.yml')); } catch (e) { rapport.erreur(e.message, chemin('config/equipements.yml')); }
@@ -223,10 +233,17 @@ if (config.seo.image_partage) ajouterMedia(config.seo.image_partage, chemin('con
 
 const images = validationSeule ? new Map() : await traiterImages(demandes, { avif: true, rapport, empreintesExemple });
 
+// Images de partage encadrées (charte, diapo 13) : réglage theme > cadre_partage
+const ogEncadres = new Map();
+if (!validationSeule && theme.cadrePartage) {
+  const cadre = await preparerCadre(theme.cadrePartage, { rapport });
+  if (cadre) for (const m of images.values()) if (m.og && !ogEncadres.has(m.cle)) { const og = await encadrer(m.cle, cadre); if (og) ogEncadres.set(m.cle, og); }
+}
+
 function photo(fichier, alt) {
   const m = images.get(fichier);
   if (!m) return validationSeule ? { cle: 'validation', largeur: 1600, hauteur: 1067, couleur: '#ccc', variantes: [960], avif: false, alt } : null;
-  return { cle: m.cle, largeur: m.largeur, hauteur: m.hauteur, couleur: m.couleur, variantes: m.variantes, avif: m.avif, og: m.og ? `img/${m.cle}/og.jpg` : null, alt, exemple: m.exemple };
+  return { cle: m.cle, largeur: m.largeur, hauteur: m.hauteur, couleur: m.couleur, variantes: m.variantes, avif: m.avif, og: m.og ? (ogEncadres.get(m.cle) || `img/${m.cle}/og.jpg`) : null, alt, exemple: m.exemple };
 }
 
 function photosDe(element, nomAlt, quoi) {
@@ -598,8 +615,6 @@ for (const f of listerSources(chemin('src'))) {
 const icones = tableIcones([...iconesUtilisees]);
 for (const n of iconesUtilisees) if (!icones[n]) rapport.avertissement(`Icône « ${n} » introuvable dans Lucide : elle ne s'affichera pas.`);
 
-const theme = construireTheme(config.theme);
-
 const donnees = {
   genereLe: MAINTENANT.toISOString(), production, demo: !production,
   site: { ...adresse, hebergeur: config.hebergeur },
@@ -614,6 +629,7 @@ if (!validationSeule) {
   mkdirSync(chemin('src/genere'), { recursive: true });
   writeFileSync(chemin('src/genere/donnees.json'), JSON.stringify(donnees));
   writeFileSync(chemin('src/genere/icones.json'), JSON.stringify(icones));
+  writeFileSync(chemin('src/genere/grilles.css'), cssGrilles());
   mkdirSync(chemin('public/donnees'), { recursive: true });
   // Données publiques consultées par le navigateur (dates bloquées uniquement) et par le service worker
   writeFileSync(chemin('public/donnees/disponibilites.json'), JSON.stringify(sortieDispo));
@@ -632,6 +648,11 @@ if (!validationSeule) {
 rapport.info(`Mode : ${production ? 'PRODUCTION' : 'démonstration (noindex, bandeau visible)'} — adresse : ${adresse.url} (source : ${adresse.source}).`);
 rapport.info(`${sortieLogements.length} logement(s), ${sortieEtablissements.length} établissement(s), ${sortieDestinations.length} destination(s), ${routes.length} page(s) générée(s), langue(s) : ${langues.join(', ')}.`);
 rapport.info(`Formulaire de demande : ${formulaire.prestataire}.`);
+{
+  const lg = theme.logo;
+  const nomLogo = lg.type === 'image' ? lg.cle : lg.type === 'fichier' ? lg.clair : 'texte';
+  rapport.info(`Apparence : identité « ${theme.identite} » — couleurs ${theme.preset}, titres ${theme.policeTitres}, texte ${theme.policeTexte}, logo ${nomLogo}${lg.saison ? ` (logo de saison du ${lg.saison.du} au ${lg.saison.au})` : ''}, illustrations ${theme.illustrations ? 'oui' : 'non'}, cadre des images de partage ${theme.cadrePartage || 'aucun'}.`);
+}
 rapport.afficher();
 if (!rapport.ok) process.exit(1);
 
@@ -645,38 +666,4 @@ function listerSources(dossier) {
     else if (/\.(astro|ts|js)$/.test(e.name)) res.push(f);
   }
   return res;
-}
-
-function construireTheme(t) {
-  const presets = {
-    lumineux: { fond: '#FFFFFF', fondAlt: '#F6F5F2', surface: '#FFFFFF', texte: '#1C1B19', texteDoux: '#5E5A55', bordure: '#E7E4DF', accent: '#2F6F62', sombre: false },
-    chaleureux: { fond: '#FBF8F3', fondAlt: '#F3EDE3', surface: '#FFFFFF', texte: '#221E19', texteDoux: '#665E54', bordure: '#E8E0D4', accent: '#A84E28', sombre: false },
-    'sombre-elegant': { fond: '#141311', fondAlt: '#1C1A17', surface: '#211F1B', texte: '#F2EDE5', texteDoux: '#B3AA9D', bordure: '#35312B', accent: '#D4B483', sombre: true },
-  };
-  const base = { ...presets[t.preset] };
-  if (t.couleur_accent) base.accent = t.couleur_accent;
-  const lum = (hex) => {
-    const c = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
-    return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
-  };
-  const contraste = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((m, n) => n - m); return (x + 0.05) / (y + 0.05); };
-  const assombrir = (hex, f) => '#' + [1, 3, 5].map((i) => Math.round(parseInt(hex.slice(i, i + 2), 16) * f).toString(16).padStart(2, '0')).join('');
-  const eclaircir = (hex, f) => '#' + [1, 3, 5].map((i) => { const v = parseInt(hex.slice(i, i + 2), 16); return Math.round(v + (255 - v) * f).toString(16).padStart(2, '0'); }).join('');
-  // Texte sur bouton d'accent : blanc ou presque noir selon le meilleur contraste
-  const surAccent = contraste(base.accent, '#FFFFFF') >= 4.5 ? '#FFFFFF' : '#1A1714';
-  if (contraste(base.accent, surAccent) < 4.5) rapport.avertissement(`Thème : la couleur d'accent ${base.accent} offre un contraste faible avec le texte des boutons. Choisissez une couleur plus foncée ou plus claire.`);
-  // Accent utilisé pour les liens sur le fond : assombri/éclairci jusqu'à 4,5:1
-  let lien = base.accent, n = 0;
-  while (contraste(lien, base.fond) < 4.5 && n++ < 30) lien = base.sombre ? eclaircir(lien, 0.08) : assombrir(lien, 0.92);
-  const sombreAuto = !base.sombre && t.mode_sombre_auto ? (() => {
-    let lienSombre = eclaircir(base.accent, 0.15), k = 0;
-    while (contraste(lienSombre, '#151412') < 4.5 && k++ < 30) lienSombre = eclaircir(lienSombre, 0.1);
-    return { fond: '#151412', fondAlt: '#1D1B18', surface: '#22201C', texte: '#F1ECE4', texteDoux: '#B5AC9F', bordure: '#37332D', accent: base.accent, lien: lienSombre, surAccent };
-  })() : null;
-  const polices = {
-    titres: { fraunces: "'Fraunces Variable', Georgia, 'Times New Roman', serif", playfair: "'Playfair Display Variable', Georgia, serif", cormorant: "'Cormorant Garamond Variable', Georgia, serif" }[t.police_titres],
-    texte: { inter: "'Inter Variable', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif", systeme: "system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" }[t.police_texte],
-  };
-  const rayons = { aucun: ['0px', '0px', '0px'], petit: ['4px', '8px', '10px'], moyen: ['8px', '14px', '20px'], grand: ['12px', '22px', '30px'] }[t.arrondi];
-  return { ...base, lien, surAccent, sombreAuto, polices, rayons, policeTitres: t.police_titres, policeTexte: t.police_texte, animations: t.animations };
 }

@@ -8,7 +8,7 @@ import FormulaireDemande from '../components/FormulaireDemande.astro';
 import BlocContact from '../components/BlocContact.astro';
 import BarreContact from '../components/BarreContact.astro';
 import Avantages from '../components/Avantages.astro';
-import { D, C, t, lien, lienRoute, loc, htmlAvecBase, ogPhoto } from '../lib/site';
+import { D, C, t, lien, lienRoute, loc, htmlAvecBase, ogPhoto, titreMarque } from '../lib/site';
 import { filAriane, faq as faqLd, organisation } from '../lib/jsonld';
 
 const { route } = Astro.props;
@@ -25,7 +25,7 @@ const logementsListe = D.logements.map((l: any) => ({ slug: l.slug, nom: loc(l, 
   <div class="conteneur--etroit">
     <FilAriane elements={ariane} libelle={t(langue, 'nav.fil_ariane')} />
     <header style="padding-block: var(--e-5) var(--e-4)">
-      <h1>{txt.titre}</h1>
+      <h1 set:html={titreMarque(txt.titre)} />
       {txt.sous_titre && <p class="chapeau">{txt.sous_titre}</p>}
     </header>
     {page.image && <figure style="margin: 0 0 var(--e-6)"><Photo photo={page.image} tailles="(min-width: 860px) 820px, 100vw" prioritaire largeurCible={1440} class="" /></figure>}
@@ -34,7 +34,7 @@ const logementsListe = D.logements.map((l: any) => ({ slug: l.slug, nom: loc(l, 
     {estContact && (
       <div style="display:grid; gap: var(--e-6); margin-bottom: var(--e-7)">
         <div class="encart">
-          <h2 style="font-size:1.4rem">{t(langue, 'formulaire.titre_contact')}</h2>
+          <h2 style="font-size:1.4rem" set:html={titreMarque(t(langue, 'formulaire.titre_contact'))} />
           <FormulaireDemande langue={langue} mode="contact" logements={logementsListe} id="formulaire-contact" />
         </div>
         <BlocContact langue={langue} titre={t(langue, 'formulaire.autres_moyens')} texte={C.contact.langues_parlees?.join(' · ') || ''} />

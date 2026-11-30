@@ -4,7 +4,7 @@ import Icone from '../components/Icone.astro';
 import FilAriane from '../components/FilAriane.astro';
 import CarteLogement from '../components/CarteLogement.astro';
 import BarreContact from '../components/BarreContact.astro';
-import { D, C, t, tn, lien, lienRoute, loc, fichier, locale, prix } from '../lib/site';
+import { D, C, t, tn, lien, lienRoute, loc, fichier, locale, prix, titreMarque } from '../lib/site';
 import { listeLd, filAriane } from '../lib/jsonld';
 
 const { route } = Astro.props;
@@ -32,7 +32,7 @@ const donneesListe = {
   <div class="conteneur">
     <FilAriane elements={ariane} libelle={t(langue, 'nav.fil_ariane')} />
     <header style="padding-block: var(--e-5) var(--e-4)">
-      <h1>{t(langue, 'liste.titre')}</h1>
+      <h1 set:html={titreMarque(t(langue, 'liste.titre'))} />
       <p class="chapeau">{t(langue, 'liste.description')}</p>
     </header>
   </div>
@@ -81,9 +81,9 @@ const donneesListe = {
         </select>
       </label>
     </div>
-    <div class="grille" data-grille>
+    <div class="eq eq--cartes"><div class="grille eq__liste" data-grille>
       {logements.map((l: any, i: number) => <CarteLogement logement={l} langue={langue} prioritaire={i < 2} titreNiveau="h2" />)}
-    </div>
+    </div></div>
     <div class="vide" data-vide hidden>
       <p style="font-size:1.15rem; color: var(--texte)">{t(langue, 'liste.aucun')}</p>
       <p>{t(langue, 'liste.aucun_conseil')}</p>

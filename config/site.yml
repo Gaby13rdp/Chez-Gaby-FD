@@ -32,12 +32,16 @@ production: false
 #   (y compris avec un nom de domaine personnalisé).
 # • Sur Cloudflare ou Netlify : indiquez-la, ex. "https://www.mes-locations.fr"
 # C'est le SEUL réglage d'adresse : le reste du site s'adapte tout seul.
+# • Chez Gaby (docs/12-cloudflare-et-domaine.md) :
+#   - test sur Cloudflare : "https://chez-gaby.VOTRE-SOUS-DOMAINE.workers.dev"
+#   - puis, une fois le domaine relié : "https://chezgaby.fr"
 url: ""
 
 # Hébergeur utilisé : github-pages (défaut), cloudflare ou netlify.
 # github-pages et cloudflare : le site est construit et publié par GitHub
 # (workflow « Publier le site »). netlify : Netlify construit lui-même.
-# Voir docs/01-mise-en-ligne.md.
+# Voir docs/01-mise-en-ligne.md. Passage à Cloudflare : remplacez
+# github-pages par cloudflare ET renseignez « url » juste au-dessus.
 hebergeur: github-pages
 
 
@@ -48,20 +52,23 @@ hebergeur: github-pages
 marque:
   nom: "Chez Gaby"                            # nom affiché partout
   slogan: "Au Mans et à Bali, réservez en direct avec le propriétaire"
-  # Logo : chemin d'une image placée dans le dossier public/ (ex. "logo.svg").
-  # Laisser vide pour un logo texte élégant généré automatiquement.
+  # Logo personnalisé (rare) : chemin d'une image placée dans public/
+  # (ex. "logo.svg"). Vide = logo choisi dans theme > logo (plus bas).
   logo: ""
   logo_texte: "Chez Gaby"                     # texte du logo si pas d'image
-  # Favicon (icône d'onglet) : vide = icône générée avec l'initiale du nom.
+  # Favicon (icône d'onglet) : vide = icône générée (symbole « G » de la
+  # charte, ou initiale du nom avec l'apparence classique).
   favicon: ""
 
 contact:
-  # À COMPLÉTER : les 4 lignes marquées EXEMPLE ci-dessous (nom, e-mail,
-  # téléphone, WhatsApp). Le passage en mode réel est refusé tant qu'elles restent.
-  nom: "Jean EXEMPLE"                         # votre prénom et nom
-  email: "contact@exemple.fr"                 # EXEMPLE — adresse qui reçoit les demandes
-  telephone: "+33 6 00 00 00 00"              # EXEMPLE — format international conseillé
-  whatsapp: "+33600000000"                    # EXEMPLE — vide = pas de bouton WhatsApp
+  # Coordonnées reprises de l'annonce Airbnb (« Le 37 Gare »).
+  nom: "Franck"                               # prénom affiché
+  # Adresse affichée et utilisée par les formulaires. Quand le renvoi
+  # contact@chezgaby.fr est actif (docs/12-cloudflare-et-domaine.md),
+  # remplacez-la par "contact@chezgaby.fr".
+  email: "sasdeniro@gmail.com"
+  telephone: "+33 6 67 63 24 09"              # format international conseillé
+  whatsapp: "+33667632409"                    # À VÉRIFIER : ce numéro a-t-il WhatsApp ? Vide = pas de bouton
   afficher_telephone: true                    # afficher le numéro sur le site
   delai_reponse: "Réponse en moins de 24 h"
   langues_parlees: ["Français", "English"]
@@ -90,15 +97,48 @@ liens_externes:
 # ----------------------------------------------------------------------------
 
 theme:
-  # Préréglage : lumineux | chaleureux | sombre-elegant
-  preset: chaleureux
+  # ── Identité visuelle (mode d'emploi : docs/05-reglages-et-tarifs.md, partie 1) ─
+  #  chez-gaby = charte graphique « Chez Gaby » : logo, bleu / jaune / crème,
+  #              titres en Fraunces adoucie, texte en Montserrat, illustrations
+  #  classique = apparence d'origine du site (avant la charte)
+  # Pour revenir à l'ancienne apparence : remplacez chez-gaby par classique.
+  identite: chez-gaby
+  # Chaque élément ci-dessous se règle séparément ; « auto » = valeur de
+  # l'identité choisie juste au-dessus.
+  # Couleurs : auto | chez-gaby | chaleureux | lumineux | sombre-elegant
+  preset: auto
   # Couleur d'accent (boutons, liens). Vide = couleur du préréglage.
   # Format "#RRGGBB", ex. "#B4532A" (terre cuite), "#2F6F62" (vert d'eau).
   # Le site vérifie le contraste et adapte le texte des boutons si besoin.
   couleur_accent: ""
-  police_titres: fraunces                     # fraunces | playfair | cormorant
-  police_texte: inter                         # inter | systeme
-  arrondi: moyen                              # aucun | petit | moyen | grand
+  police_titres: auto                         # auto | fraunces-doux | fraunces | playfair | cormorant
+  police_texte: auto                          # auto | montserrat | inter | systeme
+  # Logo : auto | chez-gaby | 24h-du-mans | le-mans-classic | fete-nationale
+  #        | marche-de-noel | texte (nom écrit, sans image)
+  # auto = logo de l'identité, remplacé par le logo de saison pendant les
+  # périodes ci-dessous. Un autre choix impose ce logo toute l'année.
+  logo: auto
+  logos_saison:
+    active: true                              # false = jamais de logo de saison
+    # Dates « MM-JJ » = chaque année ; « AAAA-MM-JJ » = une seule fois.
+    # Le logo change tout seul, au plus tard 4 h après le début de la période.
+    periodes:
+      - logo: 24h-du-mans                     # 24 Heures du Mans 2027 : 9-13 juin (journée test le 6)
+        du: "2027-06-05"
+        au: "2027-06-14"
+      - logo: le-mans-classic                 # Le Mans Classic 2027 : 1er-4 juillet
+        du: "2027-06-28"
+        au: "2027-07-05"
+      - logo: fete-nationale                  # autour du 14 juillet, chaque année
+        du: "07-10"
+        au: "07-15"
+      - logo: marche-de-noel                  # marché de Noël du Mans (2026 : 21 nov. - 27 déc.)
+        du: "11-21"
+        au: "12-27"
+  illustrations: auto                         # auto | oui | non (panorama du Mans, pastilles décoratives)
+  # Cadre des images de partage (Facebook, WhatsApp…) : auto | 1 | 2 | 3 | 4 | aucun
+  cadre_partage: auto
+  arrondi: auto                               # auto | aucun | petit | moyen | grand
   mode_sombre_auto: true                      # suit le réglage clair/sombre du téléphone
   animations: true                            # animations discrètes (coupées si l'appareil le demande)
 

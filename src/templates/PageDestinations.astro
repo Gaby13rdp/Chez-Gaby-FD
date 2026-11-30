@@ -3,7 +3,7 @@ import Base from '../layouts/Base.astro';
 import Photo from '../components/Photo.astro';
 import FilAriane from '../components/FilAriane.astro';
 import BarreContact from '../components/BarreContact.astro';
-import { D, t, tn, lien, lienRoute, loc, logement } from '../lib/site';
+import { D, t, tn, lien, lienRoute, loc, logement, titreMarque } from '../lib/site';
 import { filAriane } from '../lib/jsonld';
 const { route } = Astro.props;
 const langue = route.langue;
@@ -12,8 +12,8 @@ const ariane = [{ nom: t(langue, 'nav.accueil'), chemin: lienRoute('accueil', 'a
 <Base langue={langue} titre={t(langue, 'accueil.destinations_titre')} chemin={route.chemin} alternatives={route.alternatives} noindex={route.noindex} jsonld={[filAriane(ariane)]}>
   <div class="conteneur">
     <FilAriane elements={ariane} libelle={t(langue, 'nav.fil_ariane')} />
-    <h1 style="padding-top: var(--e-5)">{t(langue, 'accueil.destinations_titre')}</h1>
-    <div class="destinations" style="margin-block: var(--e-6) var(--e-8)">
+    <h1 style="padding-top: var(--e-5)" set:html={titreMarque(t(langue, 'accueil.destinations_titre'))} />
+    <div class="eq eq--tuiles"><div class="destinations eq__liste" style="margin-block: var(--e-6) var(--e-8)">
       {D.destinations.map((d: any) => {
         const dt = loc(d, langue);
         const ph = d.photos[0] || logement(d.logements[0])?.photos[0];
@@ -24,7 +24,7 @@ const ariane = [{ nom: t(langue, 'nav.accueil'), chemin: lienRoute('accueil', 'a
           </a>
         );
       })}
-    </div>
+    </div></div>
   </div>
   <BarreContact slot="fin" langue={langue} />
 </Base>

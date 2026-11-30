@@ -323,7 +323,7 @@ export const schemaConfig = objet('Réglages', {
   marque: objet('Marque', {
     nom: texte('Nom', { requis: true }),
     slogan: texte('Slogan'),
-    logo: { type: 'image', label: 'Logo' },
+    logo: { type: 'image', label: 'Logo personnalisé (fichier, facultatif)', aide: 'Vide = logo choisi dans theme > logo' },
     logo_texte: texte('Logo texte'),
     favicon: { type: 'image', label: 'Favicon' },
   }),
@@ -344,12 +344,25 @@ export const schemaConfig = objet('Réglages', {
     google_business: url('Fiche Google'), apple_business: url('Apple Plans'), airbnb: url('Airbnb'), booking: url('Booking'),
     afficher_dans_pied_de_page: booleen('Afficher dans le pied de page', false),
   }),
+  // Apparence (voir scripts/lib/theme.mjs et docs/05) : « auto » = suivre l'identité choisie.
   theme: objet('Thème', {
-    preset: choix('Préréglage', ['lumineux', 'chaleureux', 'sombre-elegant'], { defaut: 'chaleureux' }),
+    identite: choix('Identité visuelle', ['chez-gaby', 'classique'], { defaut: 'classique', aide: 'chez-gaby = charte graphique ; classique = apparence d’origine' }),
+    preset: choix('Couleurs (préréglage)', ['auto', 'chez-gaby', 'chaleureux', 'lumineux', 'sombre-elegant'], { defaut: 'auto' }),
     couleur_accent: { type: 'couleur', label: "Couleur d'accent" },
-    police_titres: choix('Police des titres', ['fraunces', 'playfair', 'cormorant'], { defaut: 'fraunces' }),
-    police_texte: choix('Police du texte', ['inter', 'systeme'], { defaut: 'inter' }),
-    arrondi: choix('Arrondi', ['aucun', 'petit', 'moyen', 'grand'], { defaut: 'moyen' }),
+    police_titres: choix('Police des titres', ['auto', 'fraunces-doux', 'fraunces', 'playfair', 'cormorant'], { defaut: 'auto' }),
+    police_texte: choix('Police du texte', ['auto', 'montserrat', 'inter', 'systeme'], { defaut: 'auto' }),
+    logo: choix('Logo', ['auto', 'chez-gaby', '24h-du-mans', 'le-mans-classic', 'fete-nationale', 'marche-de-noel', 'texte'], { defaut: 'auto' }),
+    logos_saison: objet('Logos de saison automatiques', {
+      active: booleen('Actifs', true),
+      periodes: liste('Périodes', objet('Période', {
+        logo: choix('Logo', ['24h-du-mans', 'le-mans-classic', 'fete-nationale', 'marche-de-noel', 'chez-gaby'], { requis: true }),
+        du: { type: 'jour-ou-date', label: 'Du (inclus)', requis: true, aide: '"12-01" chaque année ou "2027-06-07"' },
+        au: { type: 'jour-ou-date', label: 'Au (inclus)', requis: true },
+      })),
+    }),
+    illustrations: choix('Illustrations', ['auto', 'oui', 'non'], { defaut: 'auto' }),
+    cadre_partage: choix('Cadre des images de partage', ['auto', '1', '2', '3', '4', 'aucun'], { defaut: 'auto' }),
+    arrondi: choix('Arrondi', ['auto', 'aucun', 'petit', 'moyen', 'grand'], { defaut: 'auto' }),
     mode_sombre_auto: booleen('Mode sombre automatique', true),
     animations: booleen('Animations', true),
   }),

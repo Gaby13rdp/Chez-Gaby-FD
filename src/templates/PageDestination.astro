@@ -9,7 +9,7 @@ import Carte from '../components/Carte.astro';
 import Faq from '../components/Faq.astro';
 import BlocContact from '../components/BlocContact.astro';
 import BarreContact from '../components/BarreContact.astro';
-import { D, t, tn, lien, lienRoute, loc, logement, etablissement, htmlAvecBase, ogPhoto, urlAbsolue } from '../lib/site';
+import { D, t, tn, lien, lienRoute, loc, logement, etablissement, htmlAvecBase, ogPhoto, urlAbsolue, titreMarque } from '../lib/site';
 import { listeLd, filAriane, faq as faqLd } from '../lib/jsonld';
 
 const { route } = Astro.props;
@@ -41,7 +41,7 @@ const lieu = {
     <div class="conteneur">
       <FilAriane elements={ariane} libelle={t(langue, 'nav.fil_ariane')} />
       {txt.accroche && <span class="surtitre" style="color: rgb(255 255 255 / .85)">{txt.accroche}</span>}
-      <h1>{txt.nom}</h1>
+      <h1 set:html={titreMarque(txt.nom)} />
       <p>{txt.resume}</p>
     </div>
   </section>
@@ -49,16 +49,16 @@ const lieu = {
   {plusieursAdresses && (
     <section class="section" aria-labelledby="t-adresses">
       <div class="conteneur">
-        <div class="entete-section"><div><h2 id="t-adresses">{t(langue, 'destination.adresses_titre')}</h2><p class="texte-doux" style="margin:0">{tn(langue, 'commun.logement', logements.length)}</p></div></div>
-        <div class="grille">{etabs.map((e: any) => <CarteEtablissement etablissement={e} langue={langue} />)}</div>
+        <div class="entete-section"><div><h2 id="t-adresses" set:html={titreMarque(t(langue, 'destination.adresses_titre'))} /><p class="texte-doux" style="margin:0">{tn(langue, 'commun.logement', logements.length)}</p></div></div>
+        <div class="eq eq--cartes"><div class="grille eq__liste">{etabs.map((e: any) => <CarteEtablissement etablissement={e} langue={langue} />)}</div></div>
       </div>
     </section>
   )}
 
   <section class={plusieursAdresses ? 'section section--compacte' : 'section'} aria-labelledby="t-logements">
     <div class="conteneur">
-      <div class="entete-section"><div><h2 id="t-logements">{plusieursAdresses ? t(langue, 'destination.logements_titre') : t(langue, 'liste.titre')}</h2>{!plusieursAdresses && <p class="texte-doux" style="margin:0">{tn(langue, 'commun.logement', logements.length)}</p>}</div></div>
-      <div class="grille">{logements.map((l: any, i: number) => <CarteLogement logement={l} langue={langue} />)}</div>
+      <div class="entete-section"><div><h2 id="t-logements" set:html={titreMarque(plusieursAdresses ? t(langue, 'destination.logements_titre') : t(langue, 'liste.titre'))} />{!plusieursAdresses && <p class="texte-doux" style="margin:0">{tn(langue, 'commun.logement', logements.length)}</p>}</div></div>
+      <div class="eq eq--cartes"><div class="grille eq__liste">{logements.map((l: any, i: number) => <CarteLogement logement={l} langue={langue} />)}</div></div>
     </div>
   </section>
 
@@ -72,7 +72,7 @@ const lieu = {
       <div>
         {txt.venir?.length > 0 && (
           <>
-            <h2 style="font-size:1.5rem">{t(langue, 'destination.comment_venir')}</h2>
+            <h2 style="font-size:1.5rem" set:html={titreMarque(t(langue, 'destination.comment_venir'))} />
             <ul class="venir">{txt.venir.map((v: any) => <li><Icone nom={iconesVenir[v.mode] || 'route'} /><div><strong>{t(langue, `venir.${v.mode}`)}</strong><p style="margin:0" class="texte-doux">{v.texte}</p></div></li>)}</ul>
           </>
         )}
@@ -83,23 +83,23 @@ const lieu = {
   {txt.points_forts?.length > 0 && (
     <section class="section">
       <div class="conteneur">
-        <div class="points-forts">
+        <div class="eq eq--boites"><div class="points-forts eq__liste">
           {txt.points_forts.map((p: any) => <div class="avantage"><span class="avantage__icone"><Icone nom={p.icone} /></span><h3>{p.titre}</h3>{p.texte && <p>{p.texte}</p>}</div>)}
-        </div>
+        </div></div>
       </div>
     </section>
   )}
 
   <section class="section--compacte">
     <div class="conteneur">
-      <h2>{t(langue, 'logement.emplacement')}</h2>
+      <h2 set:html={titreMarque(t(langue, 'logement.emplacement'))} />
       <Carte points={points} langue={langue} itineraire={points.length === 1} />
     </div>
   </section>
 
   {txt.faq?.length > 0 && (
     <section class="section">
-      <div class="conteneur"><h2>{t(langue, 'logement.faq')}</h2><Faq questions={txt.faq} /></div>
+      <div class="conteneur"><h2 set:html={titreMarque(t(langue, 'logement.faq'))} /><Faq questions={txt.faq} /></div>
     </section>
   )}
   <section class="section--compacte"><div class="conteneur"><BlocContact langue={langue} /></div></section>

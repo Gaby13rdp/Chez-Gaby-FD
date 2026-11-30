@@ -10,7 +10,9 @@ const nom = l.i18n[langue]?.nom ?? l.i18n.fr.nom;
 const barre = C.tarifs.afficher_prix_plateforme && l.prixPlateformeVerifie;
 const remise = l.tarif.remisePct;
 // Réservation « sur demande » (réglage « reservation » du logement) : pas de calendrier en ligne,
-// le voyageur envoie une demande avec ou sans dates ; jamais de paiement en ligne.
+// le voyageur envoie une demande avec ou sans dates ; jamais de paiement en ligne. L'explication
+// s'affiche sous le bouton (à la place de la note « Aucun paiement maintenant… », qu'elle reprend)
+// pour que la carte tienne entière dans l'écran.
 const surDemande = l.reservation === 'sur-demande';
 const cles = ['arrivee', 'depart', 'choisir', 'selection_arrivee', 'selection_depart', 'verifier', 'envoyer_demande', 'demander_dispo',
   'hebergement', 'hebergement_simple', 'remise_semaine', 'remise_mois', 'remise_anticipee', 'remise_derniere-minute', 'menage', 'supplement_voyageurs',
@@ -51,12 +53,7 @@ const voyageursDefaut = Math.min(2, l.capacite);
     <span class="texte-doux">{t(langue, 'commun.par_nuit')}</span>
     {remise > 0 && barre && <span class="reservation__remise">{t(langue, 'reservation.remise_directe', { pct: remise })}</span>}
   </div>
-  {surDemande && (
-    <div class="message reservation__sur-demande">
-      <Icone nom="message-circle" />
-      <span><strong>{t(langue, 'reservation.sur_demande_titre')}</strong> — {t(langue, 'reservation.sur_demande_texte')}</span>
-    </div>
-  )}
+  <div class="reservation__choix">
   <div class="dates-choix">
     <button type="button" data-choisir="arrivee" aria-pressed="false"><span>{t(langue, 'reservation.arrivee')}</span><strong data-valeur-arrivee>{t(langue, 'reservation.choisir')}</strong></button>
     <button type="button" data-choisir="depart" aria-pressed="false"><span>{t(langue, 'reservation.depart')}</span><strong data-valeur-depart>{t(langue, 'reservation.choisir')}</strong></button>
@@ -83,11 +80,14 @@ const voyageursDefaut = Math.min(2, l.capacite);
       ))}
     </div>
   </details>
+  </div>
   <div class="reservation__messages" data-messages aria-live="polite"></div>
   <div class="devis" data-devis hidden aria-live="polite"></div>
   <button type="button" class="bouton bouton--primaire bouton--large" data-action-principale>{t(langue, surDemande ? 'reservation.demander_dispo' : 'reservation.verifier')}</button>
   {C.paiement.niveau === 2 && C.paiement.worker_url && !surDemande && <button type="button" class="bouton bouton--large" data-payer hidden><Icone nom="credit-card" />{t(langue, 'reservation.payer_acompte')}</button>}
-  <p class="reservation__note">{t(langue, 'reservation.pas_de_paiement')}</p>
+  {surDemande
+    ? <p class="reservation__note reservation__sur-demande"><strong>{t(langue, 'reservation.sur_demande_titre')}</strong> — {t(langue, 'reservation.sur_demande_texte')} {t(langue, 'reservation.pas_de_paiement_court')}</p>
+    : <p class="reservation__note">{t(langue, 'reservation.pas_de_paiement')}</p>}
   <div class="reservation__contacts">
     {donnees.whatsapp && <a class="bouton bouton--petit bouton--fantome" href={`https://wa.me/${donnees.whatsapp}`} target="_blank" rel="noopener noreferrer" data-whatsapp><Icone nom="message-circle" />WhatsApp</a>}
     {C.contact.telephone && C.contact.afficher_telephone && C.boutons_contact.appel && <a class="bouton bouton--petit bouton--fantome" href={telLien(C.contact.telephone)}><Icone nom="phone" />{t(langue, 'commun.appeler')}</a>}

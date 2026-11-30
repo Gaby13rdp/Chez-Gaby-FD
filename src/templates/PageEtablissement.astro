@@ -9,7 +9,7 @@ import Faq from '../components/Faq.astro';
 import Avis from '../components/Avis.astro';
 import BlocContact from '../components/BlocContact.astro';
 import BarreContact from '../components/BarreContact.astro';
-import { D, t, tn, lien, lienRoute, loc, logement, destination, htmlAvecBase, ogPhoto } from '../lib/site';
+import { D, t, tn, lien, lienRoute, loc, logement, destination, htmlAvecBase, ogPhoto, titreMarque } from '../lib/site';
 import { etablissementLd, listeLd, filAriane, faq as faqLd } from '../lib/jsonld';
 
 const { route } = Astro.props;
@@ -35,28 +35,28 @@ const proximite = (e.a_proximite || []).reduce((acc: Record<string, any[]>, p: a
     <div class="conteneur">
       <FilAriane elements={ariane} libelle={t(langue, 'nav.fil_ariane')} />
       <span class="surtitre" style="color: rgb(255 255 255 / .85)">{t(langue, `types.${e.type}`)} · {e.ville}</span>
-      <h1>{txt.nom}</h1>
+      <h1 set:html={titreMarque(txt.nom)} />
       {txt.resume && <p>{txt.resume}</p>}
     </div>
   </section>
   <section class="section" aria-labelledby="t-logements">
     <div class="conteneur">
-      <div class="entete-section"><div><h2 id="t-logements">{t(langue, 'logement.logements_etablissement', { nom: txt.nom })}</h2><p class="texte-doux" style="margin:0">{tn(langue, 'commun.logement', logements.length)}</p></div></div>
-      <div class="grille">{logements.map((l: any) => <CarteLogement logement={l} langue={langue} />)}</div>
+      <div class="entete-section"><div><h2 id="t-logements" set:html={titreMarque(t(langue, 'logement.logements_etablissement', { nom: txt.nom }))} /><p class="texte-doux" style="margin:0">{tn(langue, 'commun.logement', logements.length)}</p></div></div>
+      <div class="eq eq--cartes"><div class="grille eq__liste">{logements.map((l: any) => <CarteLogement logement={l} langue={langue} />)}</div></div>
     </div>
   </section>
   <section class="section section--alt">
     <div class="conteneur deux-colonnes">
       <div>
         <div class="prose" set:html={htmlAvecBase(txt.corpsHtml)} />
-        {e.photos.length > 1 && <div class="grille" style="margin-top: var(--e-5); grid-template-columns: repeat(auto-fill, minmax(200px, 1fr))">{e.photos.slice(1, 7).map((p: any) => <Photo photo={p} tailles="300px" class="" />)}</div>}
+        {e.photos.length > 1 && <div class="eq eq--photos"><div class="grille grille-photos eq__liste" style="margin-top: var(--e-5);">{e.photos.slice(1, 7).map((p: any) => <Photo photo={p} tailles="300px" class="" />)}</div></div>}
       </div>
       <div>
-        <h2 style="font-size:1.5rem">{t(langue, 'logement.infos_pratiques')}</h2>
-        <div class="infos-arrivee">
+        <h2 style="font-size:1.5rem" set:html={titreMarque(t(langue, 'logement.infos_pratiques'))} />
+        <div class="eq eq--infos"><div class="infos-arrivee eq__liste">
           <div><span class="texte-doux">{t(langue, 'reservation.arrivee')}</span><strong>{txt.arrivee.heure_arrivee} – {txt.arrivee.heure_arrivee_max}</strong></div>
           <div><span class="texte-doux">{t(langue, 'reservation.depart')}</span><strong>{t(langue, 'logement.depart_avant', { h: txt.arrivee.heure_depart })}</strong></div>
-        </div>
+        </div></div>
         <ul class="liste-puces-icones">
           {txt.arrivee.mode && <li><Icone nom="key-round" />{txt.arrivee.mode}</li>}
           {txt.arrivee.acces && <li><Icone nom="door-open" />{txt.arrivee.acces}</li>}
@@ -68,20 +68,20 @@ const proximite = (e.a_proximite || []).reduce((acc: Record<string, any[]>, p: a
   </section>
   <section class="section--compacte">
     <div class="conteneur">
-      <h2>{t(langue, 'logement.emplacement')}</h2>
+      <h2 set:html={titreMarque(t(langue, 'logement.emplacement'))} />
       <Carte points={[{ lat: e.carte.lat, lng: e.carte.lng, rayon: e.carte.rayon, titre: txt.nom }]} langue={langue} />
       {Object.keys(proximite).length > 0 && (
-        <div class="proximite" style="margin-top: var(--e-6)">
+        <div class="eq eq--groupes"><div class="proximite eq__liste" style="margin-top: var(--e-6)">
           {Object.entries(proximite).map(([cat, liste]) => (
             <div><h3><Icone nom={categoriesProx[cat] || 'map-pin'} />{t(langue, `proximite.${cat}`)}</h3>
               <ul>{(liste as any[]).map((p) => <li><span>{p.nom}</span><span>{p.distance}</span></li>)}</ul></div>
           ))}
-        </div>
+        </div></div>
       )}
     </div>
   </section>
-  {avis.length > 0 && <section class="section"><div class="conteneur"><h2>{t(langue, 'logement.avis')}</h2><Avis avis={avis} langue={langue} /></div></section>}
-  {txt.faq?.length > 0 && <section class="section"><div class="conteneur"><h2>{t(langue, 'logement.faq')}</h2><Faq questions={txt.faq} /></div></section>}
+  {avis.length > 0 && <section class="section"><div class="conteneur"><h2 set:html={titreMarque(t(langue, 'logement.avis'))} /><Avis avis={avis} langue={langue} /></div></section>}
+  {txt.faq?.length > 0 && <section class="section"><div class="conteneur"><h2 set:html={titreMarque(t(langue, 'logement.faq'))} /><Faq questions={txt.faq} /></div></section>}
   <section class="section--compacte"><div class="conteneur"><BlocContact langue={langue} /></div></section>
   <BarreContact slot="fin" langue={langue} />
 </Base>

@@ -2,7 +2,7 @@
 import Base from '../layouts/Base.astro';
 import Photo from '../components/Photo.astro';
 import FilAriane from '../components/FilAriane.astro';
-import { D, C, t, lien, lienRoute, dateLongue, htmlAvecBase, ogPhoto, urlAbsolue } from '../lib/site';
+import { D, C, t, lien, lienRoute, dateLongue, htmlAvecBase, ogPhoto, urlAbsolue, titreMarque } from '../lib/site';
 import { filAriane } from '../lib/jsonld';
 const { route } = Astro.props;
 const langue = route.langue;
@@ -15,7 +15,7 @@ const article = { '@context': 'https://schema.org', '@type': 'Article', headline
     <FilAriane elements={ariane} libelle={t(langue, 'nav.fil_ariane')} />
     <header style="padding-block: var(--e-5) var(--e-4)">
       <p class="texte-doux" style="margin:0 0 var(--e-2)"><time datetime={g.date}>{dateLongue(g.date, langue)}</time></p>
-      <h1>{g.titre}</h1>
+      <h1 set:html={titreMarque(g.titre)} />
       <p class="chapeau">{g.resume}</p>
     </header>
     {g.image && <figure style="margin:0 0 var(--e-6)"><Photo photo={g.image} tailles="(min-width: 860px) 820px, 100vw" prioritaire largeurCible={1440} /></figure>}

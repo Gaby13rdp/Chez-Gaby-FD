@@ -5,7 +5,7 @@ interface Props { avis: any[]; langue: string }
 const { avis, langue } = Astro.props;
 const sources: Record<string, string> = { airbnb: 'Airbnb', booking: 'Booking.com', google: 'Google', direct: '', autre: '' };
 ---
-<div class="avis-liste">
+<div class="eq eq--avis"><div class="avis-liste eq__liste">
   {avis.map((a) => (
     <figure class={`avis ${a.exemple ? 'avis--exemple' : ''}`}>
       {a.noteSur5 != null && (
@@ -21,4 +21,4 @@ const sources: Record<string, string> = { airbnb: 'Airbnb', booking: 'Booking.co
       </figcaption>
     </figure>
   ))}
-</div>
+</div></div>

@@ -347,3 +347,44 @@ villa-sagara:
       - url: https://a0.muscache.com/im/pictures/hosting/Hosting-1675153305410434056/original/1d067509-c2f6-4006-b756-fe9bf8e36100.jpeg
         fichier: 38-abords.jpg
         legende: "Les abords de la villa"
+
+# Le 37 Gare (annonce Airbnb 1821130071540495808) — 01 = photo de couverture (le salon)
+le-37-gare:
+  logements:
+    le-37-gare-appartement:
+      - url: https://a0.muscache.com/im/pictures/hosting/Hosting-1821130071540495808/original/3cb2ed4d-69b7-4a61-a4b9-d299ad39e154.png
+        fichier: 01-salon.jpg
+        legende: "Salon avec canapé-lit"
+      - url: https://a0.muscache.com/im/pictures/hosting/Hosting-1821130071540495808/original/cf11a411-17e7-4dbd-8aa7-824a2f71aee6.png
+        fichier: 02-salon.jpg
+        legende: "Salon, autre vue"
+      - url: https://a0.muscache.com/im/pictures/hosting/Hosting-1821130071540495808/original/c6d20cce-bb1d-4d70-acc2-fffddbbfd8b3.png
+        fichier: 03-cuisine.jpg
+        legende: "Cuisine équipée"
+      - url: https://a0.muscache.com/im/pictures/hosting/Hosting-1821130071540495808/original/b885e657-2a3c-494a-9de7-007d6a0664da.png
+        fichier: 04-cuisine.jpg
+        legende: "Cuisine, autre vue"
+      - url: https://a0.muscache.com/im/pictures/hosting/Hosting-1821130071540495808/original/f1ce59df-6225-4689-939a-273282a0cc2d.png
+        fichier: 05-espace-repas.jpg
+        legende: "Espace repas"
+      - url: https://a0.muscache.com/im/pictures/hosting/Hosting-1821130071540495808/original/35f5c7b2-e624-4d74-8ce4-684ac6961c2e.png
+        fichier: 06-espace-repas.jpg
+        legende: "Espace repas, autre vue"
+      - url: https://a0.muscache.com/im/pictures/hosting/Hosting-1821130071540495808/original/6d7e9566-6c78-4695-a5ba-0e764c55fcd5.png
+        fichier: 07-chambre-1.jpg
+        legende: "Chambre 1 avec deux lits simples rapprochables"
+      - url: https://a0.muscache.com/im/pictures/hosting/Hosting-1821130071540495808/original/9dd3245c-b5f0-4267-8126-bf2cf96c275a.png
+        fichier: 08-chambre-1.jpg
+        legende: "Chambre 1, autre vue"
+      - url: https://a0.muscache.com/im/pictures/hosting/Hosting-1821130071540495808/original/626c81bc-6288-477f-a1bb-98964ea2f977.png
+        fichier: 09-chambre-2.jpg
+        legende: "Chambre 2 avec deux lits simples rapprochables"
+      - url: https://a0.muscache.com/im/pictures/hosting/Hosting-1821130071540495808/original/b23d7980-55e1-4750-9716-d0786b3fc301.png
+        fichier: 10-chambre-2.jpg
+        legende: "Chambre 2, autre vue"
+      - url: https://a0.muscache.com/im/pictures/hosting/Hosting-1821130071540495808/original/fde7739c-2730-4217-9a84-56abf3bed74c.png
+        fichier: 11-salle-de-bain.jpg
+        legende: "Salle de bain avec baignoire"
+      - url: https://a0.muscache.com/im/pictures/hosting/Hosting-1821130071540495808/original/4aceaba0-21cd-47ea-8dd2-6a94a7f8c1ca.png
+        fichier: 12-appartement.jpg
+        legende: "Autre vue de l'appartement"

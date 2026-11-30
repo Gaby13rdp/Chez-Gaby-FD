@@ -9,7 +9,7 @@ import Avis from '../components/Avis.astro';
 import Faq from '../components/Faq.astro';
 import BlocContact from '../components/BlocContact.astro';
 import BarreContact from '../components/BarreContact.astro';
-import { D, C, t, tn, lienRoute, loc, logement, htmlAvecBase, ogPhoto } from '../lib/site';
+import { D, C, t, tn, lienRoute, loc, logement, htmlAvecBase, ogPhoto, titreMarque } from '../lib/site';
 import { organisation, listeLd, faq as faqLd } from '../lib/jsonld';
 
 const { route } = Astro.props;
@@ -30,7 +30,7 @@ const jsonld = [organisation(langue), listeLd(vedette, langue), txt.faq?.length 
     <div class="heros__image"><Photo photo={heros} tailles="100vw" prioritaire largeurCible={1920} /></div>
     <div class="conteneur heros__contenu">
       {C.badges.length > 0 && <div class="badges">{C.badges.map((b: any) => <span class="badge"><Icone nom={b.icone} />{b.texte}</span>)}</div>}
-      <h1 class="apparition">{txt.titre}</h1>
+      <h1 class="apparition" set:html={titreMarque(txt.titre)} />
       {txt.sous_titre && <p class="heros__sous-titre apparition">{txt.sous_titre}</p>}
       <form class="recherche apparition" action={liste} method="get" role="search" aria-label={t(langue, 'accueil.rechercher')}>
         {D.destinations.length > 1 && (
@@ -70,8 +70,8 @@ const jsonld = [organisation(langue), listeLd(vedette, langue), txt.faq?.length 
   {a.sections.destinations && D.destinations.length > 1 && (
     <section class="section section--alt" aria-labelledby="t-destinations">
       <div class="conteneur">
-        <div class="entete-section"><div><span class="surtitre">{t(langue, 'nav.destinations')}</span><h2 id="t-destinations">{t(langue, 'accueil.destinations_titre')}</h2></div></div>
-        <div class="destinations">
+        <div class="entete-section"><div><span class="surtitre">{t(langue, 'nav.destinations')}</span><h2 id="t-destinations" set:html={titreMarque(t(langue, 'accueil.destinations_titre'))} /></div></div>
+        <div class="eq eq--tuiles"><div class="destinations eq__liste">
           {D.destinations.map((d: any) => {
             const dt = loc(d, langue);
             const ph = d.photos[0] || logement(d.logements[0])?.photos[0];
@@ -82,7 +82,7 @@ const jsonld = [organisation(langue), listeLd(vedette, langue), txt.faq?.length 
               </a>
             );
           })}
-        </div>
+        </div></div>
       </div>
     </section>
   )}
@@ -91,10 +91,10 @@ const jsonld = [organisation(langue), listeLd(vedette, langue), txt.faq?.length 
     <section class="section" aria-labelledby="t-adresses">
       <div class="conteneur">
         <div class="entete-section">
-          <div><span class="surtitre">{t(langue, 'accueil.adresses_sous_titre')}</span><h2 id="t-adresses">{t(langue, 'accueil.adresses_titre')}</h2></div>
+          <div><span class="surtitre">{t(langue, 'accueil.adresses_sous_titre')}</span><h2 id="t-adresses" set:html={titreMarque(t(langue, 'accueil.adresses_titre'))} /></div>
           <a class="bouton" href={liste}>{t(langue, 'commun.voir_tout')}<Icone nom="arrow-right" /></a>
         </div>
-        <div class="grille">{adresses.map((e: any) => <CarteEtablissement etablissement={e} langue={langue} />)}</div>
+        <div class="eq eq--cartes"><div class="grille eq__liste">{adresses.map((e: any) => <CarteEtablissement etablissement={e} langue={langue} />)}</div></div>
       </div>
     </section>
   )}
@@ -103,10 +103,10 @@ const jsonld = [organisation(langue), listeLd(vedette, langue), txt.faq?.length 
     <section class="section" aria-labelledby="t-vedette">
       <div class="conteneur">
         <div class="entete-section">
-          <div><span class="surtitre">{t(langue, 'accueil.vedette_sous_titre')}</span><h2 id="t-vedette">{t(langue, 'accueil.vedette_titre')}</h2></div>
+          <div><span class="surtitre">{t(langue, 'accueil.vedette_sous_titre')}</span><h2 id="t-vedette" set:html={titreMarque(t(langue, 'accueil.vedette_titre'))} /></div>
           <a class="bouton" href={liste}>{t(langue, 'commun.voir_tout')}<Icone nom="arrow-right" /></a>
         </div>
-        <div class="grille">{vedette.map((l: any, i: number) => <CarteLogement logement={l} langue={langue} prioritaire={false} />)}</div>
+        <div class="eq eq--cartes"><div class="grille eq__liste">{vedette.map((l: any, i: number) => <CarteLogement logement={l} langue={langue} prioritaire={false} />)}</div></div>
       </div>
     </section>
   )}
@@ -118,7 +118,7 @@ const jsonld = [organisation(langue), listeLd(vedette, langue), txt.faq?.length 
   {a.sections.avis && avis.length > 0 && (
     <section class="section" aria-labelledby="t-avis">
       <div class="conteneur">
-        <div class="entete-section"><div><h2 id="t-avis">{t(langue, 'accueil.avis_titre')}</h2></div></div>
+        <div class="entete-section"><div><h2 id="t-avis" set:html={titreMarque(t(langue, 'accueil.avis_titre'))} /></div></div>
         <Avis avis={avis} langue={langue} />
       </div>
     </section>
@@ -127,7 +127,7 @@ const jsonld = [organisation(langue), listeLd(vedette, langue), txt.faq?.length 
   {a.sections.faq && txt.faq?.length > 0 && (
     <section class="section section--compacte" aria-labelledby="t-faq">
       <div class="conteneur">
-        <div class="entete-section"><div><h2 id="t-faq">{t(langue, 'accueil.faq_titre')}</h2></div>
+        <div class="entete-section"><div><h2 id="t-faq" set:html={titreMarque(t(langue, 'accueil.faq_titre'))} /></div>
           {lienRoute('page', 'faq', langue) && <a class="bouton" href={lienRoute('page', 'faq', langue)}>{t(langue, 'nav.faq')}<Icone nom="arrow-right" /></a>}
         </div>
         <Faq questions={txt.faq} />

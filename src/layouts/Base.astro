@@ -1,7 +1,9 @@
 ---
 // Squelette commun à toutes les pages : <head> (SEO, partage, thème),
 // en-tête, bandeaux, pied de page, mesure d'audience.
+import '../styles/polices.css';
 import '../styles/global.css';
+import '../genere/grilles.css';
 import '../styles/impression.css';
 import Entete from '../components/Entete.astro';
 import PiedDePage from '../components/PiedDePage.astro';
@@ -12,6 +14,8 @@ import frauncesLatin from '@fontsource-variable/fraunces/files/fraunces-latin-wg
 import playfairLatin from '@fontsource-variable/playfair-display/files/playfair-display-latin-wght-normal.woff2?url';
 import cormorantLatin from '@fontsource-variable/cormorant-garamond/files/cormorant-garamond-latin-wght-normal.woff2?url';
 import interLatin from '@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url';
+import frauncesDouxLatin from '@fontsource-variable/fraunces/files/fraunces-latin-soft-normal.woff2?url';
+import montserratLatin from '@fontsource-variable/montserrat/files/montserrat-latin-wght-normal.woff2?url';
 
 interface Props {
   langue: string; titre: string; description?: string; chemin: string; alternatives?: Record<string, string>;
@@ -23,15 +27,22 @@ const titreComplet = titre && titre !== C.marque.nom ? `${titre} | ${C.marque.no
 const canonique = urlAbsolue(chemin);
 const imagePartage = image || imageParDefaut();
 const robots = noindex || D.demo ? 'noindex, nofollow' : 'index, follow, max-image-preview:large';
-const vars = (p: any) => `--fond:${p.fond};--fond-alt:${p.fondAlt};--surface:${p.surface};--texte:${p.texte};--texte-doux:${p.texteDoux};--bordure:${p.bordure};--accent:${p.accent};--lien:${p.lien};--sur-accent:${p.surAccent};`;
-const styleTheme = `:root{${vars(th)}--police-titres:${th.polices.titres};--police-texte:${th.polices.texte};--rayon-s:${th.rayons[0]};--rayon-m:${th.rayons[1]};--rayon-l:${th.rayons[2]};color-scheme:${th.sombre ? 'dark' : 'light'}}`
+// Couleurs du thème (config/site.yml > theme, calculées par scripts/lib/theme.mjs)
+const vars = (p: any) => `--fond:${p.fond};--fond-alt:${p.fondAlt};--surface:${p.surface};--texte:${p.texte};--texte-doux:${p.texteDoux};--bordure:${p.bordure};--accent:${p.accent};--lien:${p.lien};--sur-accent:${p.surAccent};`
+  + `--titres:${p.titres};--vif:${p.vif};--sur-vif:${p.surVif};--erreur:${p.erreur};--succes:${p.succes};--teinte-erreur:${p.teinteErreur};--teinte-succes:${p.teinteSucces};--teinte-attention:${p.teinteAttention};`
+  + `--pied-fond:${p.piedFond};--pied-texte:${p.piedTexte};--pied-texte-doux:${p.piedTexteDoux};--pied-lien:${p.piedLien};--pied-vif:${p.piedVif};`;
+const typo = `--titres-graisse-normale:${th.typo.titresGraisseNormale};--titres-graisse:${th.typo.titresGraisse};--titres-graisse-forte:${th.typo.titresGraisseForte};--titres-variation:${th.typo.titresVariation};--titres-espacement:${th.typo.titresEspacement};--texte-fonctions:${th.typo.texteFonctions};`;
+const styleTheme = `:root{${vars(th)}${typo}--police-titres:${th.polices.titres};--police-texte:${th.polices.texte};--rayon-s:${th.rayons[0]};--rayon-m:${th.rayons[1]};--rayon-l:${th.rayons[2]};color-scheme:${th.sombre ? 'dark' : 'light'}}`
   + (th.sombreAuto ? `@media (prefers-color-scheme: dark){:root{${vars(th.sombreAuto)}color-scheme:dark}}` : '');
-const preload = { fraunces: frauncesLatin, playfair: playfairLatin, cormorant: cormorantLatin }[th.policeTitres as string];
+const preload = { fraunces: frauncesLatin, 'fraunces-doux': frauncesDouxLatin, playfair: playfairLatin, cormorant: cormorantLatin }[th.policeTitres as string];
+const preloadTexte = { inter: interLatin, montserrat: montserratLatin }[th.policeTexte as string];
 const ogLocale = locale(langue).replace('-', '_');
+// Icône d'onglet : fichier choisi, sinon générée (symbole G de la charte, ou initiale du nom)
 const favicon = C.marque.favicon ? lien(C.marque.favicon) : lien('favicon.svg');
+const iconesCharte = !C.marque.favicon && th.logo.type === 'image';
 ---
 <!doctype html>
-<html lang={langue} class={th.animations ? '' : 'pas-d-animation'}>
+<html lang={langue} class={th.animations ? '' : 'pas-d-animation'} data-charte={th.marque ? 'chez-gaby' : undefined} data-illustrations={th.illustrations ? 'oui' : undefined} data-texte={th.policeTexte}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -42,9 +53,12 @@ const favicon = C.marque.favicon ? lien(C.marque.favicon) : lien('favicon.svg');
     {Object.entries(alternatives).length > 1 && Object.entries(alternatives).map(([l, c]) => <link rel="alternate" hreflang={l} href={urlAbsolue(c)} />)}
     {Object.entries(alternatives).length > 1 && alternatives[D.langueDefaut] && <link rel="alternate" hreflang="x-default" href={urlAbsolue(alternatives[D.langueDefaut])} />}
     <link rel="icon" href={favicon} type="image/svg+xml" />
+    {iconesCharte && <link rel="icon" href={lien('marque/favicon-32.png')} sizes="32x32" type="image/png" />}
+    {iconesCharte && <link rel="apple-touch-icon" href={lien('marque/apple-touch-icon.png')} />}
     <meta name="theme-color" content={th.fond} />
+    {th.sombreAuto && <meta name="theme-color" media="(prefers-color-scheme: dark)" content={th.sombreAuto.fond} />}
     {preload && <link rel="preload" href={preload} as="font" type="font/woff2" crossorigin />}
-    {th.policeTexte === 'inter' && <link rel="preload" href={interLatin} as="font" type="font/woff2" crossorigin />}
+    {preloadTexte && <link rel="preload" href={preloadTexte} as="font" type="font/woff2" crossorigin />}
     <meta property="og:site_name" content={C.marque.nom} />
     <meta property="og:title" content={titre || C.marque.nom} />
     <meta property="og:description" content={description} />

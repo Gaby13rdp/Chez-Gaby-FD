@@ -71,3 +71,9 @@ rideaux-occultants: { icone: blinds, categorie: chambre, fr: "Rideaux ou stores 
 menage-quotidien:  { icone: spray-can, categorie: services, fr: "Ménage quotidien inclus", en: "Daily housekeeping included", id: "Pembersihan harian termasuk" }
 bagagerie:         { icone: luggage, categorie: services, fr: "Dépôt de bagages possible", en: "Luggage drop-off", id: "Penitipan bagasi" }
 transfert-aeroport: { icone: plane-landing, categorie: services, fr: "Transfert aéroport (en supplément)", en: "Airport transfer (extra charge)", id: "Antar-jemput bandara (biaya tambahan)" }
+
+# --- Ajouts pour « Le 37 Gare » ---------------------------------------------
+console-jeux:      { icone: gamepad-2, categorie: loisirs, fr: "Console de jeux", en: "Games console", id: "Konsol game" }
+table-a-manger:    { icone: utensils, categorie: cuisine, fr: "Table à manger", en: "Dining table", id: "Meja makan" }
+vue-jardin:        { icone: trees, categorie: exterieur, fr: "Vue sur jardin et espaces verts", en: "Garden view", id: "Pemandangan taman" }
+protections-fenetres: { icone: shield-check, categorie: famille, fr: "Protections aux fenêtres", en: "Window guards", id: "Pengaman jendela" }

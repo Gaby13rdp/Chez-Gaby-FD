@@ -2,7 +2,7 @@
 import Base from '../layouts/Base.astro';
 import Photo from '../components/Photo.astro';
 import FilAriane from '../components/FilAriane.astro';
-import { D, C, t, lien, lienRoute, dateLongue } from '../lib/site';
+import { D, C, t, lien, lienRoute, dateLongue, titreMarque } from '../lib/site';
 import { filAriane } from '../lib/jsonld';
 const { route } = Astro.props;
 const langue = route.langue;
@@ -11,8 +11,8 @@ const ariane = [{ nom: t(langue, 'nav.accueil'), chemin: lienRoute('accueil', 'a
 <Base langue={langue} titre={C.guides_locaux.titre} chemin={route.chemin} alternatives={route.alternatives} noindex={route.noindex} jsonld={[filAriane(ariane)]}>
   <div class="conteneur">
     <FilAriane elements={ariane} libelle={t(langue, 'nav.fil_ariane')} />
-    <h1 style="padding-top: var(--e-5)">{C.guides_locaux.titre}</h1>
-    <div class="grille" style="margin-block: var(--e-6) var(--e-8)">
+    <h1 style="padding-top: var(--e-5)" set:html={titreMarque(C.guides_locaux.titre)} />
+    <div class="eq eq--cartes"><div class="grille eq__liste" style="margin-block: var(--e-6) var(--e-8)">
       {D.guides.map((g: any) => (
         <article class="carte">
           {g.image && <div class="carte__visuel"><Photo photo={g.image} tailles="(min-width: 760px) 33vw, 100vw" alt="" /></div>}
@@ -23,6 +23,6 @@ const ariane = [{ nom: t(langue, 'nav.accueil'), chemin: lienRoute('accueil', 'a
           </div>
         </article>
       ))}
-    </div>
+    </div></div>
   </div>
 </Base>

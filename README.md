@@ -1,6 +1,6 @@
 # Site de réservation directe — locations de vacances
 
-Site « Chez Gaby » pour louer en direct, sans commission, des logements présents par ailleurs sur Airbnb et Booking.com : six studios et appartements au Mans (Le 84, Le 47), la Villa Sagara à Balangan (Bali), et autant d'adresses et de logements que nécessaire ensuite.
+Site « Chez Gaby » pour louer en direct, sans commission, des logements présents par ailleurs sur Airbnb et Booking.com : sept studios et appartements au Mans (Le 84, Le 47, Le 37 Gare), la Villa Sagara à Balangan (Bali), et autant d'adresses et de logements que nécessaire ensuite. Adresse prévue : **https://chezgaby.fr**.
 
 - **Gratuit à héberger** (GitHub Pages ou Cloudflare), rapide, sans serveur à entretenir.
 - **Calendriers synchronisés** avec Airbnb, Booking.com et Google Agenda toutes les 30 minutes : les dates prises sont grisées sur le site.
@@ -22,13 +22,14 @@ Suivez **[docs/01-mise-en-ligne.md](docs/01-mise-en-ligne.md)** : 30 à 45 minut
 | [02 — Utilisation quotidienne](docs/02-utilisation-quotidienne.md) | Pages CMS, prix, logements, avis, traductions, formulaire, aide-mémoire Markdown |
 | [03 — Photos](docs/03-photos.md) | prise de vue, noms, envoi, légendes, import depuis Booking et Airbnb, iPhone |
 | [04 — Calendriers](docs/04-calendriers-ical.md) | Airbnb, Booking, Google Agenda « maître », secrets, délais |
-| [05 — Réglages et tarifs](docs/05-reglages-et-tarifs.md) | apparence, prix, taxe de séjour, règles de séjour, carte, statistiques |
+| [05 — Réglages et tarifs](docs/05-reglages-et-tarifs.md) | apparence (identité « Chez Gaby » ou classique, logos de saison), prix, taxe de séjour, règles de séjour, carte, statistiques |
 | [06 — Référencement](docs/06-referencement-visibilite.md) | Google Search Console, fiches locales, conseils |
 | [07 — Paiement (option)](docs/07-paiement-option.md) | niveaux 0/1/2, Stripe, Bali |
 | [08 — Obligations légales](docs/08-obligations-legales.md) | France (Le Mans) et Bali : repères vérifiés au 31/10/2026 |
 | [09 — Dépannage](docs/09-depannage.md) | messages d'erreur, calendriers, retour en arrière |
 | [10 — Ajouter un logement](docs/10-ajouter-un-logement.md) | mémo pas à pas : un logement de plus à une adresse existante |
 | [11 — Ajouter une adresse](docs/11-ajouter-une-adresse.md) | mémo pas à pas : nouvelle adresse et ses logements (ex. le 37, le 13 Rue de la Paille) |
+| [12 — Cloudflare et domaine](docs/12-cloudflare-et-domaine.md) | pas à pas : hébergement Cloudflare, chezgaby.fr (IONOS), contact@chezgaby.fr, arrêt de GitHub Pages |
 
 ## Au quotidien : où faire quoi
 
@@ -42,6 +43,7 @@ Suivez **[docs/01-mise-en-ligne.md](docs/01-mise-en-ligne.md)** : 30 à 45 minut
 | noter une réservation directe | agenda Google « direct » du logement |
 | mettre à jour les disponibilités tout de suite | Actions › **Synchroniser les calendriers** › Run workflow |
 | afficher une promotion | `config/site.yml` › `annonce` |
+| changer d'apparence ou de logo | `config/site.yml` › `theme` (`identite`, `logo`, `logos_saison`) — [docs/05](docs/05-reglages-et-tarifs.md#1-apparence) |
 | comprendre une erreur | Actions › exécution en rouge › message en français |
 
 ## Organisation des fichiers
@@ -57,6 +59,7 @@ content/avis/              avis réels de voyageurs
 content/pages/             accueil, à propos, FAQ, contact, pages légales, infos voyageurs
 content/guides-locaux/     articles (facultatif)
 content/medias/            images des pages
+public/marque/             logos (dont logos d'événements), symbole « G », panorama du Mans, icônes
 content/_modeles/          modèles commentés pour créer de nouveaux contenus
 donnees/disponibilites.json  dates bloquées (mis à jour automatiquement, aucune donnée personnelle)
 docs/                      guides d'utilisation
@@ -85,21 +88,25 @@ Tant que `production: false`, ces éléments s'affichent comme avertissements da
 
 ### Réglages (`config/site.yml`)
 
-- [x] `marque` : « Chez Gaby », slogan (logo éventuel)
-- [ ] `contact` : votre nom, e-mail, téléphone, WhatsApp (encore ceux d'exemple)
+- [x] `marque` : « Chez Gaby », slogan
+- [x] `theme` : identité visuelle « Chez Gaby » appliquée (`identite: chez-gaby` ; retour à l'apparence d'origine : `classique`), logos de saison avec les dates 2027 des 24 Heures et du Mans Classic (à mettre à jour chaque année)
+- [x] `contact` : coordonnées de l'annonce Airbnb (prénom, e-mail, téléphone)
+- [ ] `contact: whatsapp` : vérifier que le numéro a bien WhatsApp (sinon laisser vide)
+- [ ] `contact: email` : passer à `contact@chezgaby.fr` une fois le renvoi actif ([docs/12](docs/12-cloudflare-et-domaine.md), partie D)
 - [ ] `formulaire: web3forms_cle` (clé gratuite, [docs/02](docs/02-utilisation-quotidienne.md#recevoir-les-demandes-par-e-mail))
 - [x] `seo: description` et `mots_cles`
 - [ ] `legal` : nom de l'éditeur, statut, adresse, directeur de la publication, SIRET éventuel, médiateur (ou `"aucun"`)
 - [ ] `reseaux_sociaux`, `liens_externes` (facultatif)
-- [ ] `url` si nom de domaine personnalisé ou hébergement Cloudflare
+- [ ] `hebergeur: cloudflare` et `url` (adresse `….workers.dev`, puis `https://chezgaby.fr`) : [docs/12](docs/12-cloudflare-et-domaine.md)
 - [ ] `tarifs: remise_directe_pct`, `paiement: acompte_pct` et `solde_jours_avant_arrivee` selon vos pratiques
 - [ ] `langues: actives` si vous publiez l'anglais ou l'indonésien
 
 ### Contenus
 
 - [ ] **Logements** (`content/logements/*`) : créés ; restent les **prix réels** (prix provisoires marqués « À COMPLÉTER » dans `tarifs > remarque`), les prix des dates d'événements du circuit, et le numéro d'enregistrement (vide tant qu'aucun numéro n'est attribué)
-- [ ] **Photos** : lancer **Importer les photos** (liste prête dans `config/photos-a-importer.yml`, légendes prêtes), puis supprimer les images d'exemple
-- [x] **Établissements** (`content/etablissements/*`) : Le 84, Le 47, Villa Sagara (coordonnées de la villa approximatives)
+- [ ] **Le 37 Gare** : prix et frais de ménage, adresse exacte (`content/etablissements/le-37-gare`, champ `adresse`), numéro d'enregistrement, secret `ICAL_LE_37_GARE_APPARTEMENT_AIRBNB`
+- [ ] **Photos** : lancer **Importer les photos** (liste prête dans `config/photos-a-importer.yml`, légendes prêtes, y compris les 12 photos du 37 Gare), puis supprimer les images d'exemple
+- [x] **Établissements** (`content/etablissements/*`) : Le 84, Le 47, Le 37 Gare, Villa Sagara (coordonnées de la villa approximatives)
 - [x] **Destinations** : Le Mans et Balangan
 - [x] **Avis** : 10 vrais avis Booking du 84 ajoutés (note moyenne désactivée)
 - [ ] **Pages** : accueil (titre, image), à propos (votre histoire, photo), FAQ, et pages légales à relire ([docs/08](docs/08-obligations-legales.md)) : délai de restitution de la caution, assurance, acompte ou arrhes, droit applicable pour Bali
@@ -111,7 +118,8 @@ Tant que `production: false`, ces éléments s'affichent comme avertissements da
 - [ ] Secrets GitHub `ICAL_<LOGEMENT>_<SOURCE>` pour chaque calendrier ([docs/04](docs/04-calendriers-ical.md))
 - [ ] Agenda Google « direct » par logement, importé dans Airbnb et Booking
 - [ ] Google Search Console après le passage en mode réel ([docs/06](docs/06-referencement-visibilite.md))
-- [ ] Facultatif : Cloudflare, Stripe, Resend, compte de service Google ([docs/07](docs/07-paiement-option.md))
+- [ ] Hébergement Cloudflare, domaine chezgaby.fr et adresse contact@chezgaby.fr ([docs/12](docs/12-cloudflare-et-domaine.md))
+- [ ] Facultatif : Stripe, Resend, compte de service Google ([docs/07](docs/07-paiement-option.md))
 
 ### Démarches (hors site)
 
@@ -136,4 +144,6 @@ npm run synchro -- --simulation   # synchronisation des calendriers sans écritu
 
 Architecture : Astro (site 100 % statique), couche de données maison (`scripts/preparer.mjs`) qui valide le contenu avec des messages en français et produit `src/genere/donnees.json`, modules de calcul partagés entre le navigateur, la synchronisation et le service de paiement (`src/lib/partage/`), photos optimisées avec Sharp (AVIF, WebP). Le fichier `memoire_site_papa.md`, livré à côté du dépôt, décrit l'ensemble des choix techniques.
 
-Crédits : icônes [Lucide](https://lucide.dev) (licence ISC), polices sous licence SIL Open Font License (Fraunces, Inter, Playfair Display, Cormorant Garamond), cartes © contributeurs [OpenStreetMap](https://www.openstreetmap.org/copyright), [Leaflet](https://leafletjs.com) (licence BSD-2).
+Apparence : `scripts/lib/theme.mjs` (identités, palettes, polices, logos, contrôle des contrastes), `scripts/lib/grilles.mjs` (grilles équilibrées, CSS généré dans `src/genere/grilles.css`), `scripts/lib/cadres-partage.mjs` (cadres des images de partage).
+
+Crédits : identité visuelle « Chez Gaby » (logos, couleurs, illustrations) fournie par le propriétaire du site ; icônes [Lucide](https://lucide.dev) (licence ISC) ; polices sous licence SIL Open Font License (Fraunces, dont la version adoucie utilisée pour les titres de la charte, Montserrat, Inter, Playfair Display, Cormorant Garamond) ; cartes © les contributeurs d'[OpenStreetMap](https://www.openstreetmap.org/copyright), [Leaflet](https://leafletjs.com) (licence BSD-2).

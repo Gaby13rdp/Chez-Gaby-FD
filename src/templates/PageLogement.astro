@@ -12,7 +12,7 @@ import Video from '../components/Video.astro';
 import Photo from '../components/Photo.astro';
 import CarteLogement from '../components/CarteLogement.astro';
 import Avantages from '../components/Avantages.astro';
-import { D, C, t, tn, lien, lienRoute, loc, etablissement, destination, avisDe, prix, libelleType, htmlAvecBase, ogPhoto, urlAbsolue, telAffiche } from '../lib/site';
+import { D, C, t, tn, lien, lienRoute, loc, etablissement, destination, avisDe, prix, libelleType, htmlAvecBase, ogPhoto, urlAbsolue, telAffiche, titreMarque } from '../lib/site';
 import { logementLd, filAriane, faq as faqLd } from '../lib/jsonld';
 
 const { route } = Astro.props;
@@ -57,7 +57,7 @@ const etageTxt = l.etage ? (/^\d+$/.test(l.etage) ? t(langue, 'commun.etage', { 
   <div class="conteneur">
     <FilAriane elements={ariane} libelle={t(langue, 'nav.fil_ariane')} />
     <div class="titre-logement">
-      <h1>{txt.nom}</h1>
+      <h1 set:html={titreMarque(txt.nom)} />
       <div class="titre-logement__meta">
         <span><Icone nom="map-pin" taille={16} />{e.ville}, {e.pays}</span>
         {l.noteMoyenne && <span class="note-moyenne"><Icone nom="star" taille={16} />{l.noteMoyenne.valeur.toLocaleString(langue)} · {t(langue, 'logement.avis_moyenne', { note: l.noteMoyenne.valeur.toLocaleString(langue), n: l.noteMoyenne.nombre })}</span>}
@@ -83,7 +83,7 @@ const etageTxt = l.etage ? (/^\d+$/.test(l.etage) ? t(langue, 'commun.etage', { 
             {surfaceTxt && <li><Icone nom="ruler" />{surfaceTxt}</li>}
             {etageTxt && <li><Icone nom="building" />{etageTxt}{l.ascenseur ? ` · ${t(langue, 'commun.ascenseur')}` : ''}</li>}
           </ul>
-          <h2 id="titre-description">{t(langue, 'logement.description')}</h2>
+          <h2 id="titre-description" set:html={titreMarque(t(langue, 'logement.description'))} />
           {!txt.traduit && <p class="message">{t(langue, 'commun.traduction_absente')}</p>}
           <div class="prose" set:html={htmlAvecBase(txt.corpsHtml)} />
           {l.lits?.length > 0 && (
@@ -97,7 +97,7 @@ const etageTxt = l.etage ? (/^\d+$/.test(l.etage) ? t(langue, 'commun.etage', { 
         </section>
 
         <section class="bloc" aria-labelledby="titre-equipements">
-          <h2 id="titre-equipements">{t(langue, 'logement.equipements')}</h2>
+          <h2 id="titre-equipements" set:html={titreMarque(t(langue, 'logement.equipements'))} />
           <ul class="equipements">
             {principaux.map((q: any) => <li><Icone nom={q.icone} />{q.libelle[langue] || q.libelle.fr}</li>)}
           </ul>
@@ -127,17 +127,17 @@ const etageTxt = l.etage ? (/^\d+$/.test(l.etage) ? t(langue, 'commun.etage', { 
         </section>
 
         <section class="bloc" id="disponibilites" aria-labelledby="titre-dispo">
-          <h2 id="titre-dispo">{t(langue, l.reservation === 'sur-demande' ? 'reservation.choisir_dates' : 'logement.disponibilites')}</h2>
+          <h2 id="titre-dispo" set:html={titreMarque(t(langue, l.reservation === 'sur-demande' ? 'reservation.choisir_dates' : 'logement.disponibilites'))} />
           <Calendrier langue={langue} surDemande={l.reservation === 'sur-demande'} />
         </section>
 
         <section class="bloc" aria-labelledby="titre-infos">
-          <h2 id="titre-infos">{t(langue, 'logement.infos_pratiques')}</h2>
-          <div class="infos-arrivee">
+          <h2 id="titre-infos" set:html={titreMarque(t(langue, 'logement.infos_pratiques'))} />
+          <div class="eq eq--infos"><div class="infos-arrivee eq__liste">
             <div><span class="texte-doux">{t(langue, 'reservation.arrivee')}</span><strong>{etx.arrivee.heure_arrivee} – {etx.arrivee.heure_arrivee_max}</strong></div>
             <div><span class="texte-doux">{t(langue, 'reservation.depart')}</span><strong>{t(langue, 'logement.depart_avant', { h: etx.arrivee.heure_depart })}</strong></div>
             {l.tarif.caution > 0 && <div><span class="texte-doux">{t(langue, 'reservation.caution')}</span><strong>{prix(l.tarif.caution, l.devise, langue)}</strong></div>}
-          </div>
+          </div></div>
           <ul class="liste-puces-icones" style="margin-bottom: var(--e-5)">
             {etx.arrivee.mode && <li><Icone nom="key-round" />{etx.arrivee.mode}</li>}
             {etx.arrivee.acces && <li><Icone nom="door-open" />{etx.arrivee.acces}</li>}
@@ -157,27 +157,27 @@ const etageTxt = l.etage ? (/^\d+$/.test(l.etage) ? t(langue, 'commun.etage', { 
         </section>
 
         <section class="bloc" aria-labelledby="titre-emplacement">
-          <h2 id="titre-emplacement">{t(langue, 'logement.emplacement')}</h2>
+          <h2 id="titre-emplacement" set:html={titreMarque(t(langue, 'logement.emplacement'))} />
           <p>{C.carte.precision === 'exacte' && e.adresse ? `${e.adresse}, ${e.code_postal} ${e.ville}` : `${e.ville}${e.region ? `, ${e.region}` : ''}, ${e.pays}`}</p>
           <Carte points={[{ lat: e.carte.lat, lng: e.carte.lng, rayon: e.carte.rayon, titre: txt.nom }]} langue={langue} />
           {Object.keys(proximite).length > 0 && (
             <>
               <h3 style="margin-top: var(--e-6)">{t(langue, 'logement.a_proximite')}</h3>
-              <div class="proximite">
+              <div class="eq eq--groupes"><div class="proximite eq__liste">
                 {Object.entries(proximite).map(([cat, liste]) => (
                   <div>
                     <h4 class="proximite__titre"><Icone nom={categoriesProx[cat] || 'map-pin'} />{t(langue, `proximite.${cat}`)}</h4>
                     <ul>{(liste as any[]).map((p) => <li><span>{p.nom}{p.description && <><br /><small class="texte-doux">{p.description}</small></>}</span><span>{p.distance}</span></li>)}</ul>
                   </div>
                 ))}
-              </div>
+              </div></div>
             </>
           )}
         </section>
 
         {(l.video || l.visite_virtuelle || l.plan) && (
           <section class="bloc" aria-labelledby="titre-medias">
-            <h2 id="titre-medias">{l.video ? t(langue, 'logement.video') : l.visite_virtuelle ? t(langue, 'logement.visite') : t(langue, 'logement.plan')}</h2>
+            <h2 id="titre-medias" set:html={titreMarque(l.video ? t(langue, 'logement.video') : l.visite_virtuelle ? t(langue, 'logement.visite') : t(langue, 'logement.plan'))} />
             {l.video && <Video url={l.video} titre={txt.nom} langue={langue} />}
             {l.visite_virtuelle && <div style="margin-top: var(--e-4)"><Video url={l.visite_virtuelle} titre={`${t(langue, 'logement.visite')} — ${txt.nom}`} langue={langue} /></div>}
             {l.plan && <figure style="margin: var(--e-4) 0 0"><Photo photo={l.plan} tailles="(min-width: 1024px) 700px, 100vw" /><figcaption class="texte-doux">{t(langue, 'logement.plan')}</figcaption></figure>}
@@ -186,7 +186,7 @@ const etageTxt = l.etage ? (/^\d+$/.test(l.etage) ? t(langue, 'commun.etage', { 
 
         {avis.length > 0 && (
           <section class="bloc" aria-labelledby="titre-avis">
-            <h2 id="titre-avis">{t(langue, 'logement.avis')}</h2>
+            <h2 id="titre-avis" set:html={titreMarque(t(langue, 'logement.avis'))} />
             {l.noteMoyenne && C.avis.afficher_note_moyenne && <p class="note-moyenne"><Icone nom="star" />{t(langue, 'logement.avis_moyenne', { note: l.noteMoyenne.valeur.toLocaleString(langue), n: l.noteMoyenne.nombre })}</p>}
             <Avis avis={avis} langue={langue} />
           </section>
@@ -194,7 +194,7 @@ const etageTxt = l.etage ? (/^\d+$/.test(l.etage) ? t(langue, 'commun.etage', { 
 
         {txt.faq?.length > 0 && (
           <section class="bloc" aria-labelledby="titre-faq">
-            <h2 id="titre-faq">{t(langue, 'logement.faq')}</h2>
+            <h2 id="titre-faq" set:html={titreMarque(t(langue, 'logement.faq'))} />
             <Faq questions={txt.faq} />
           </section>
         )}
@@ -215,8 +215,8 @@ const etageTxt = l.etage ? (/^\d+$/.test(l.etage) ? t(langue, 'commun.etage', { 
 
     {similaires.length > 0 && (
       <section class="section--compacte similaires" aria-labelledby="titre-similaires">
-        <h2 id="titre-similaires">{t(langue, 'logement.similaires')}</h2>
-        <div class="grille">{similaires.map((x: any) => <CarteLogement logement={x} langue={langue} />)}</div>
+        <h2 id="titre-similaires" set:html={titreMarque(t(langue, 'logement.similaires'))} />
+        <div class="eq eq--cartes"><div class="grille eq__liste">{similaires.map((x: any) => <CarteLogement logement={x} langue={langue} />)}</div></div>
       </section>
     )}
   </div>

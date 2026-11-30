@@ -105,6 +105,8 @@ Ensuite : déclarez le site à Google, voir [06-referencement-visibilite.md](06-
 
 ## Utiliser votre propre nom de domaine (facultatif)
 
+> **Chez Gaby (chezgaby.fr, acheté chez IONOS)** : le domaine sera relié au site hébergé chez Cloudflare, pas à GitHub Pages. Suivez [12-cloudflare-et-domaine.md](12-cloudflare-et-domaine.md) et ignorez la méthode ci-dessous.
+
 Exemple : `www.mes-locations.fr` (environ 10 € par an chez OVHcloud, Gandi, IONOS…).
 
 1. Achetez le domaine chez le registraire de votre choix.
@@ -127,6 +129,8 @@ GitHub Pages est gratuit et fiable, mais ses conditions d'utilisation excluent l
 
 ### Cloudflare (alternative recommandée)
 
+> **Chez Gaby : suivez plutôt le pas-à-pas complet [12-cloudflare-et-domaine.md](12-cloudflare-et-domaine.md)** (Cloudflare, domaine chezgaby.fr chez IONOS, adresse contact@chezgaby.fr, arrêt de GitHub Pages). Le résumé ci-dessous reste valable.
+
 Le site est toujours construit par GitHub (même onglet Actions, mêmes automatismes), puis envoyé chez Cloudflare. Les visites de pages statiques sont gratuites et illimitées chez Cloudflare.
 
 1. Créez un compte sur [dash.cloudflare.com](https://dash.cloudflare.com/sign-up).
@@ -136,11 +140,11 @@ Le site est toujours construit par GitHub (même onglet Actions, mêmes automati
 5. Dans GitHub : **Settings › Secrets and variables › Actions › New repository secret**, créez :
    - `CLOUDFLARE_API_TOKEN` = la clé de l'étape 3 ;
    - `CLOUDFLARE_ACCOUNT_ID` = l'identifiant de l'étape 4.
-6. Dans `config/site.yml` : `hebergeur: cloudflare`. Enregistrez : le site est publié sur `https://site-locations.VOTRE-SOUS-DOMAINE.workers.dev` (le nom `site-locations` se change dans `wrangler.jsonc`).
+6. Dans `config/site.yml` : `hebergeur: cloudflare`. Enregistrez : le site est publié sur `https://chez-gaby.VOTRE-SOUS-DOMAINE.workers.dev` (le nom `chez-gaby` se change dans `wrangler.jsonc`).
 7. Reportez cette adresse dans `url:` de `config/site.yml` (obligatoire en mode réel avec Cloudflare).
-8. Nom de domaine : **Workers & Pages › site-locations › Settings › Domains & Routes › Add › Custom domain** (le domaine doit être géré par Cloudflare ; l'assistant guide le transfert des DNS).
+8. Nom de domaine : **Workers & Pages › chez-gaby › Settings › Domains & Routes › Add › Custom domain** (le domaine doit être géré par Cloudflare : voir [12-cloudflare-et-domaine.md](12-cloudflare-et-domaine.md), parties B et C).
 
-Vous pouvez ensuite désactiver GitHub Pages (**Settings › Pages**).
+Vous pouvez ensuite désactiver GitHub Pages (**Settings › Pages** › **⋯** › **Unpublish site**).
 
 ### Netlify (déconseillé)
 

@@ -10,19 +10,86 @@ Ce guide présente les réglages les plus utiles ; le fichier contient les autre
 
 ## 1. Apparence
 
+Tout se règle dans `config/site.yml`, rubrique `theme` (sur Pages CMS : **Réglages**). Après l'enregistrement, le site change d'apparence en 2 à 5 minutes.
+
+### 1.1 Changer d'identité visuelle (une seule ligne)
+
 ```yaml
 theme:
-  preset: chaleureux        # lumineux | chaleureux | sombre-elegant
-  couleur_accent: ""        # ex. "#2F6F62" ; vide = couleur du préréglage
-  police_titres: fraunces   # fraunces | playfair | cormorant
-  police_texte: inter       # inter | systeme
-  arrondi: moyen            # aucun | petit | moyen | grand
-  mode_sombre_auto: true
+  identite: chez-gaby     # chez-gaby = charte graphique « Chez Gaby »
+                          # classique = apparence d'origine du site
 ```
 
-Le site vérifie automatiquement le contraste de la couleur choisie (lisibilité, accessibilité) et ajuste au besoin la teinte des liens et du texte des boutons.
+- **`chez-gaby`** : logo « Chez Gaby », bleu `#123D8D` / jaune `#F5B51B` / crème `#FAF6EE`, titres en Fraunces adoucie, texte en Montserrat, point jaune après les titres, petit trait jaune sous les surtitres, pied de page bleu surmonté du panorama du Mans, images de partage encadrées.
+- **`classique`** : l'apparence d'origine, à l'identique (couleurs « chaleureux », Fraunces + Inter, logo texte).
 
-Logo : déposez votre fichier (SVG ou PNG) dans `public/` et indiquez `logo: "logo.svg"`. Sans logo, un logo texte est généré avec `logo_texte`.
+Ce choix n'est pas un bouton pour les visiteurs : seul le propriétaire le change, dans les réglages.
+
+### 1.2 Régler chaque élément séparément
+
+Chaque ligne vaut `auto` par défaut (= la valeur de l'identité choisie). Remplacez `auto` pour imposer un élément, sans toucher au reste :
+
+```yaml
+  preset: auto              # couleurs : auto | chez-gaby | chaleureux | lumineux | sombre-elegant
+  couleur_accent: ""        # ex. "#2F6F62" ; vide = couleur du préréglage
+  police_titres: auto       # auto | fraunces-doux | fraunces | playfair | cormorant
+  police_texte: auto        # auto | montserrat | inter | systeme
+  logo: auto                # auto | chez-gaby | 24h-du-mans | le-mans-classic | fete-nationale | marche-de-noel | texte
+  illustrations: auto       # auto | oui | non (panorama du Mans, pastilles décoratives)
+  cadre_partage: auto       # cadre des images de partage : auto | 1 | 2 | 3 | 4 | aucun
+  arrondi: auto             # auto | aucun | petit | moyen | grand
+  mode_sombre_auto: true    # suit le réglage clair/sombre du téléphone
+```
+
+Exemples : garder la charte mais avec le logo texte → `logo: texte` ; apparence classique avec le logo de la charte → `identite: classique` et `logo: chez-gaby`. Les décors propres à la charte (point jaune, trait sous les surtitres, pied de page bleu) suivent les **couleurs** `chez-gaby`.
+
+### 1.3 Logos des événements : à la main ou automatiquement
+
+- **À la main** : `logo: 24h-du-mans` (ou `le-mans-classic`, `fete-nationale`, `marche-de-noel`) impose ce logo toute l'année ; `logo: auto` revient au logo normal.
+- **Automatiquement** (avec `logo: auto`) : le logo de l'événement s'affiche pendant les périodes indiquées, puis le logo normal revient tout seul.
+
+```yaml
+  logos_saison:
+    active: true                  # false = jamais de logo de saison
+    periodes:
+      - logo: 24h-du-mans
+        du: "2027-06-05"          # « AAAA-MM-JJ » = une seule fois
+        au: "2027-06-14"
+      - logo: marche-de-noel
+        du: "11-21"               # « MM-JJ » = chaque année
+        au: "12-27"
+```
+
+Le site est republié au moins toutes les 4 heures (synchronisation des calendriers) : le logo change donc au plus tard 4 h après le début de la période (heure de Paris). Pensez à mettre à jour les dates des 24 Heures et du Mans Classic chaque année. Le pied de page affiche la version complète du logo (avec le nom de l'événement).
+
+### 1.4 Accessibilité des couleurs (WCAG 2.2 AA)
+
+À chaque publication, le site vérifie les contrastes de toutes les combinaisons utilisées (mode clair et mode sombre) et signale tout problème dans le rapport. Pour la charte, ces règles ont été appliquées :
+
+| Combinaison de la charte | Contraste | Usage retenu |
+|---|---|---|
+| Bleu `#123D8D` sur crème | 9,4:1 | titres, liens, boutons ✔ |
+| Jaune `#F5B51B` sur bleu (et bleu sur jaune) | 5,5:1 | pastilles d'icônes, liens du pied de page, focus ✔ |
+| Jaune sur crème ou sur blanc | 1,7 à 1,8:1 ✘ | **jamais pour du texte** : seulement décors (point des titres, traits, pastilles) |
+| Bleu gris `#718096` sur crème | 3,7:1 ✘ | remplacé par `#57667B` (5,4:1) pour le texte secondaire |
+| Terracotta `#C86C4A` sur crème | 3,4:1 ✘ | remplacé par `#A34B29` (5,4:1) pour les erreurs |
+| Vert sauge `#A7B89A` sur crème | 2,0:1 ✘ | remplacé par `#5A694E` (5,5:1) pour les confirmations |
+
+Les teintes d'origine restent utilisées en fonds légers (messages, encadrés). En mode sombre, la charte passe en bleu nuit (`#0E2354`) avec texte crème et accents jaunes.
+
+### 1.5 Polices
+
+Toutes sont hébergées dans le site (aucun appel à Google Fonts) et sous licence libre SIL Open Font License : **Fraunces** (titres ; version « adoucie » pour la charte, qui remplace Recoleta, police payante non publiée), **Montserrat** (texte de la charte), **Inter**, **Playfair Display**, **Cormorant Garamond**. Le navigateur ne télécharge que les polices utilisées.
+
+### 1.6 Logo personnalisé, favicon, images de partage
+
+- Logo à vous : déposez le fichier (SVG ou PNG) dans `public/` et indiquez `marque > logo: "mon-logo.svg"` : il remplace tous les autres.
+- Favicon : généré automatiquement (symbole « G » de la charte, ou initiale du nom en apparence classique), sauf si `marque > favicon` indique un fichier.
+- Images de partage (Facebook, WhatsApp…) : avec la charte, la photo est posée dans un cadre bleu portant le logo crème (4 variantes, `cadre_partage: 1` à `4`, ou `aucun`).
+
+### 1.7 Ajouter une troisième identité plus tard
+
+Le mode d'emploi est en tête du fichier `scripts/lib/theme.mjs` : ajouter une entrée dans `IDENTITES` (et, si besoin, une palette dans `PALETTES`, des polices, des logos dans `public/marque/`), puis le nom de l'identité dans la liste `identite` de `scripts/lib/schemas.mjs`, et lancer `npm test` puis `npm run build` (le contrôle des contrastes s'applique automatiquement). C'est un travail technique : demandez-le à votre assistant.
 
 ## 2. Prix : le principe
 
@@ -156,7 +223,12 @@ carte:
   boutons_itineraire: true    # Google Maps, Apple Plans, Waze
 ```
 
-`google-au-clic` affiche Google Maps seulement si le visiteur clique (pas de cookie avant son choix).
+- **`osm` (réglage actuel) : affichage automatique.** La carte OpenStreetMap se charge d'elle-même quand le visiteur arrive à sa hauteur dans la page (rien n'est chargé avant). Aucun cookie, donc aucun consentement à demander. Si le service de cartes ne répond pas, un message s'affiche avec un bouton « Réessayer » et un lien vers OpenStreetMap.
+- **`google-au-clic` : affichage au clic.** Google Maps ne se charge que si le visiteur clique (Google dépose des cookies : il faut donc son accord, donné par ce clic).
+
+En mode `approximative`, la carte montre un cercle d'environ 300 m dont le centre est volontairement décalé : l'adresse exacte n'apparaît nulle part sur le site.
+
+Les tuiles OpenStreetMap sont gratuites pour un site comme celui-ci (faible trafic, attribution « © les contributeurs d'OpenStreetMap » affichée). La carte fonctionne de la même façon sur GitHub Pages et sur Cloudflare.
 
 ## 11. Statistiques de visite
 

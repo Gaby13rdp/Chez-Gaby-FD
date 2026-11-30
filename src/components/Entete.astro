@@ -17,14 +17,20 @@ const estActif = (href: string) => href !== accueil && actuel.startsWith(href);
 const nomsLangues: Record<string, string> = { fr: 'Français', en: 'English', id: 'Indonesia' };
 const autresLangues = D.langues.length > 1 && C.langues.selecteur ? D.langues : [];
 const initiale = (C.marque.logo_texte || C.marque.nom || '?').trim().charAt(0).toUpperCase();
+// Logo : image de la charte (ou de saison), fichier personnalisé, ou nom en texte (config/site.yml > theme > logo)
+const th = D.theme;
+const logo = th.logo;
+const nomLogo = C.marque.logo_texte || C.marque.nom;
+const logoClair = logo.type !== 'texte' ? lien(th.sombre ? logo.sombre : logo.clair) : null;
+const logoSombre = logo.type !== 'texte' && th.sombreAuto && logo.sombre !== logo.clair ? lien(logo.sombre) : null;
 const mail = emailMasque(C.contact.email);
 ---
 <header class="entete" data-entete>
   <div class="conteneur entete__barre">
-    <a class="logo" href={accueil}>
-      {C.marque.logo
-        ? <img src={lien(C.marque.logo)} alt={C.marque.logo_texte || C.marque.nom} width="160" height="40" />
-        : <><span class="logo__marque" aria-hidden="true">{initiale}</span><span>{C.marque.logo_texte || C.marque.nom}</span></>}
+    <a class={logoClair ? 'logo logo--image' : 'logo'} href={accueil}>
+      {logoClair
+        ? <picture>{logoSombre && <source srcset={logoSombre} media="(prefers-color-scheme: dark)" />}<img src={logoClair} alt={nomLogo} width={logo.largeur} height={logo.hauteur} /></picture>
+        : <><span class="logo__marque" aria-hidden="true">{initiale}</span><span>{nomLogo}</span></>}
       <span class="visuellement-cache"> — {t(langue, 'nav.accueil')}</span>
     </a>
     <nav class="nav" aria-label={t(langue, 'nav.principale')}>
@@ -53,7 +59,9 @@ const mail = emailMasque(C.contact.email);
 
 <dialog class="menu-mobile" id="menu-mobile" aria-label={t(langue, 'nav.menu')}>
   <div class="menu-mobile__haut">
-    <span class="logo"><span class="logo__marque" aria-hidden="true">{initiale}</span>{C.marque.logo_texte || C.marque.nom}</span>
+    {logoClair
+      ? <span class="logo logo--image"><picture>{logoSombre && <source srcset={logoSombre} media="(prefers-color-scheme: dark)" />}<img src={logoClair} alt={nomLogo} width={logo.largeur} height={logo.hauteur} /></picture></span>
+      : <span class="logo"><span class="logo__marque" aria-hidden="true">{initiale}</span>{nomLogo}</span>}
     <button class="bouton bouton--icone bouton--fantome" type="button" data-fermer-menu>
       <Icone nom="x" label={t(langue, 'nav.fermer_menu')} taille={24} />
     </button>

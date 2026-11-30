@@ -8,11 +8,19 @@ const sameAs = () => [
   ...['google_business', 'apple_business', 'airbnb', 'booking'].map((k) => C.liens_externes?.[k]),
 ].filter(Boolean);
 
+// Logo pour les moteurs : fichier personnalisé, ou symbole carré de la charte (PNG 192 px)
+const logoOrganisation = () => {
+  const l = D.theme?.logo;
+  if (l?.type === 'fichier') return urlAbsolue(l.clair);
+  if (l?.type === 'image') return urlAbsolue('marque/icone-192.png');
+  return C.marque.logo ? urlAbsolue(C.marque.logo) : null;
+};
+
 export function organisation(langue: string) {
   return {
     '@context': 'https://schema.org', '@type': 'Organization', '@id': urlAbsolue('/') + '#organisation',
     name: C.marque.nom, url: urlAbsolue('/'), description: C.seo.description,
-    ...(C.marque.logo ? { logo: urlAbsolue(C.marque.logo) } : {}),
+    ...(logoOrganisation() ? { logo: logoOrganisation() } : {}),
     ...(C.contact.telephone ? { contactPoint: { '@type': 'ContactPoint', telephone: C.contact.telephone, contactType: 'reservations', availableLanguage: C.contact.langues_parlees } } : {}),
     ...(sameAs().length ? { sameAs: sameAs() } : {}),
     inLanguage: langue,

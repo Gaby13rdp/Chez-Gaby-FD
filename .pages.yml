@@ -305,6 +305,14 @@ content:
               label: Dépôt de bagages possible
             - value: transfert-aeroport
               label: Transfert aéroport (en supplément)
+            - value: console-jeux
+              label: Console de jeux
+            - value: table-a-manger
+              label: Table à manger
+            - value: vue-jardin
+              label: Vue sur jardin et espaces verts
+            - value: protections-fenetres
+              label: Protections aux fenêtres
           multiple: true
       - name: equipements_libres
         label: Autres équipements (texte libre)

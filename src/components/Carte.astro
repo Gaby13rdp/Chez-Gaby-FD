@@ -19,18 +19,23 @@ const urlGoogle = p0 ? (cleGoogle
 {p0 && (
   <div>
     <div class="carte-geo" data-carte-geo data-fournisseur={fournisseur} data-points={JSON.stringify(points)} data-zoom={zoom ?? ''} data-google={urlGoogle}
-      data-titre-iframe={t(langue, 'logement.carte_titre')}>
+      data-titre-iframe={t(langue, 'logement.carte_titre')} data-attribution={t(langue, 'logement.carte_attribution')}
+      data-texte-chargement={t(langue, 'logement.carte_chargement')} data-texte-erreur={t(langue, 'logement.carte_erreur')} data-texte-reessayer={t(langue, 'logement.carte_reessayer')}>
       <div class="carte-geo__fond">
         <Icone nom="map-pin" />
         {fournisseur === 'osm'
-          ? <button type="button" class="bouton bouton--petit" data-charger-carte>{t(langue, 'logement.afficher_carte')}</button>
+          ? <>
+              <button type="button" class="bouton bouton--petit" data-charger-carte>{t(langue, 'logement.afficher_carte')}</button>
+              <small data-carte-message aria-live="polite" hidden></small>
+              <a data-carte-secours hidden href={`https://www.openstreetmap.org/#map=${approx ? 15 : 16}/${p0.lat}/${p0.lng}`} target="_blank" rel="noopener noreferrer">{t(langue, 'logement.carte_ouvrir_osm')}</a>
+            </>
           : <>
               <button type="button" class="bouton bouton--petit" data-charger-carte>{t(langue, 'logement.charger_google')}</button>
               <small>{t(langue, 'logement.google_consentement')}</small>
             </>}
       </div>
     </div>
-    {approx && <p class="texte-doux" style="font-size:.9rem; margin-top: var(--e-3)"><Icone nom="info" taille={16} class="" /> {t(langue, 'logement.zone_approx')}</p>}
+    {approx && <p class="texte-doux carte-note"><Icone nom="info" taille={16} class="" /><span>{t(langue, 'logement.zone_approx')}</span></p>}
     {itineraire && C.carte.boutons_itineraire && liens && (
       <div class="itineraires ne-pas-imprimer">
         <a class="bouton bouton--petit" href={liens.google} target="_blank" rel="noopener noreferrer"><Icone nom="navigation" />Google Maps</a>

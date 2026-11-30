@@ -4,6 +4,21 @@
 
 ---
 
+## 0 bis. Mise à jour du 30 novembre 2026 — identité visuelle, Le 37 Gare, Cloudflare et chezgaby.fr
+
+- **Identité visuelle « Chez Gaby »** (charte fournie par le propriétaire) appliquée et **réversible en une ligne** : `config/site.yml` › `theme` › `identite: chez-gaby` (ou `classique` = apparence d'origine : premier écran de l'accueil identique au pixel près ; seules les corrections communes — grilles, carte de réservation, carte géographique — diffèrent). Éléments réglables séparément (`preset`, `police_titres`, `police_texte`, `logo`, `illustrations`, `cadre_partage`, `arrondi`), `auto` = valeur de l'identité. Code : `scripts/lib/theme.mjs` (identités, palettes clair/sombre, polices, logos, contrôle WCAG 2.2 AA de toutes les combinaisons à chaque build), variables CSS dans `src/layouts/Base.astro`, décors de la charte dans `src/styles/global.css` (section finale, attribut `data-charte`).
+  - Couleurs : bleu `#123D8D`, jaune `#F5B51B` (jamais en texte sur fond clair : 1,7:1), crème `#FAF6EE` ; variantes accessibles `#57667B` (bleu gris), `#A34B29` (terracotta), `#5A694E` (vert sauge) ; mode sombre « bleu nuit » `#0E2354`.
+  - Polices : Recoleta (payante, non publiée) remplacée par **Fraunces adoucie** (axe SOFT, choix B du propriétaire) ; texte en **Montserrat** ; toutes hébergées (OFL), `src/styles/polices.css`.
+  - Logos : `public/marque/` (logo de base, 24h du Mans, Le Mans Classic, Fête nationale, Marché de Noël : versions bleue, crème et « complète » ; symbole G ; favicon, icônes 32/180/192 ; panorama du Mans). Fichiers optimisés (SVGO), extraits des fichiers de la charte.
+  - **Logos de saison** : manuels (`logo: 24h-du-mans`…) ou automatiques par périodes (`logos_saison`) ; dates 2027 renseignées (24 Heures 5-14 juin, Le Mans Classic 28 juin-5 juillet, Fête nationale 10-15 juillet, Marché de Noël 21 novembre-27 décembre chaque année). Le site étant republié au moins toutes les 4 h, le logo change seul. **Le logo du Marché de Noël s'affiche donc dès la mise en ligne (période en cours).**
+  - Titres : point jaune décoratif (`titreMarque()` dans `src/lib/site.ts`, aucun point si le titre finit par une ponctuation), espaces fines insécables avant « ? ! : ; ». Images de partage encadrées (4 variantes, `scripts/lib/cadres-partage.mjs`).
+- **Grilles équilibrées** (`scripts/lib/grilles.mjs` → `src/genere/grilles.css`) : jamais un élément seul sur sa ligne (4 encadrés = 4 en ligne, 2 × 2 ou 1 colonne ; 7 cartes = 4 + 3…), hauteurs égales pour les encadrés, sans JavaScript (requêtes de conteneur + `:has()`), filtres de la liste compris ; repli automatique sur l'ancienne grille pour les vieux navigateurs.
+- **Carte de réservation compacte** : tient entière (prix, dates, voyageurs, devis complet avec taxe et dépôt de garantie, mention, bouton, contacts) à 1366 × 768, 1440 × 900 et 1920 × 1080 (zoom 100 %), y compris la Villa Sagara « sur demande » (explication placée sous le bouton) ; cas exceptionnels (liste des voyageurs ouverte, dates en conflit) : défilement interne, bouton toujours visible.
+- **Carte géographique réparée** (elle ne s'affichait jamais) : deux causes, la feuille de style de Leaflet jamais publiée (`inlineStylesheets: 'always'`) et le cadrage d'un cercle calculé avant que la carte ait une vue. Chargement automatique, message + « Réessayer » en cas de panne, attribution en français. Testée sur GitHub Pages (sous-dossier) et à la racine (Cloudflare).
+- **Nouvelle adresse « Le 37 Gare »** (annonce Airbnb 1821130071540495808) : `content/etablissements/le-37-gare/`, `content/logements/le-37-gare-appartement/` (6 voyageurs dont 2 sur le canapé-lit sans supplément, 66 m², 5e étage avec ascenseur, caution 500 € non encaissée), 4 équipements ajoutés au catalogue, 12 photos à importer (`config/photos-a-importer.yml`, couverture = salon). Données de compte Airbnb jamais copiées dans le dépôt.
+- **Cloudflare + chezgaby.fr** : mémo `docs/12-cloudflare-et-domaine.md` ; `wrangler.jsonc` (`chez-gaby`) ; reste `hebergeur: github-pages` tant que le propriétaire n'a pas créé le compte. Contact affiché : coordonnées de l'annonce, puis `contact@chezgaby.fr` (Cloudflare Email Routing → Gmail ; réponses depuis Gmail, la fonction « Envoyer en tant que » disparaissant en janvier 2027).
+- Tests : `tests/theme.test.mjs` (contrastes de toutes les identités, logos de saison, grilles) ; correction de 2 tests qui échouaient déjà (images des pages absentes du site temporaire de test).
+
 ## 0. Mise à jour du 20 novembre 2026 — les vrais logements « Chez Gaby »
 
 - **Site** : https://gaby13rdp.github.io/Chez-Gaby-FD/ (dépôt `Gaby13rdp/Chez-Gaby-FD`), marque « Chez Gaby », toujours en `production: false`.
@@ -167,7 +182,8 @@ Donnez : ce fichier ; l'objectif (« ajouter un logement à Annecy », « passer
 | Champs et validation | `scripts/lib/schemas.mjs`, `scripts/preparer.mjs` |
 | Prix / disponibilités | `src/lib/partage/tarifs.js`, `disponibilites.js` |
 | Calendriers | `scripts/synchro-calendriers.mjs`, `.github/workflows/sync-calendriers.yml` |
-| Apparence | `src/styles/global.css`, `src/templates/`, `src/components/` |
+| Apparence | `config/site.yml` (`theme`), `scripts/lib/theme.mjs`, `scripts/lib/grilles.mjs`, `src/styles/global.css`, `src/layouts/Base.astro`, `src/templates/`, `src/components/` |
+| Hébergement, domaine, e-mail | `docs/12-cloudflare-et-domaine.md`, `wrangler.jsonc`, `.github/workflows/deploy.yml` |
 | Paiement | `paiement-worker/src/`, `docs/07-paiement-option.md` |
 
 Règles à rappeler à l'assistant : réponses en français, livrables testés, rien de secret dans le dépôt, données publiques = dates seulement, coordonnées bancaires uniquement par e-mail, versions épinglées, ne pas modifier `.pages.yml` à la main (`npm run cms`), lancer `npm test` et `npm run build` avant toute livraison.
