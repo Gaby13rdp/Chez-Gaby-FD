@@ -35,14 +35,14 @@ production: false
 # • Chez Gaby (docs/12-cloudflare-et-domaine.md) :
 #   - test sur Cloudflare : "https://chez-gaby.VOTRE-SOUS-DOMAINE.workers.dev"
 #   - puis, une fois le domaine relié : "https://chezgaby.fr"
-url: ""
+url: "https://chez-gaby.gd13rdp.workers.dev"
 
 # Hébergeur utilisé : github-pages (défaut), cloudflare ou netlify.
 # github-pages et cloudflare : le site est construit et publié par GitHub
 # (workflow « Publier le site »). netlify : Netlify construit lui-même.
 # Voir docs/01-mise-en-ligne.md. Passage à Cloudflare : remplacez
 # github-pages par cloudflare ET renseignez « url » juste au-dessus.
-hebergeur: github-pages
+hebergeur: cloudflare
 
 
 # ----------------------------------------------------------------------------
