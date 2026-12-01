@@ -257,7 +257,7 @@ formulaire:
   #  worker (votre service Cloudflare, dossier paiement-worker/) | mailto (ouvre la messagerie du visiteur)
   # Tant que la clé n'est pas renseignée, le site utilise automatiquement « mailto ».
   prestataire: web3forms
-  web3forms_cle: ""                           # « Access Key » reçue par e-mail (clé publique, sans risque)
+  web3forms_cle: "0529233d-b6df-4eab-a9db-e1df32921506"                           # « Access Key » reçue par e-mail (clé publique, sans risque)
   formspree_id: ""                            # ex. "xyzabcde" (fin de l'adresse formspree.io/f/…)
   getform_id: ""                              # ex. "abcd1234" (fin de l'adresse getform.io/f/…)
   worker_url: ""                              # ex. "https://mon-service.mon-compte.workers.dev"
