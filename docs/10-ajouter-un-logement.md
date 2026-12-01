@@ -1,7 +1,7 @@
 # 10 — Mémo : ajouter un logement à une adresse existante
 
 Exemple suivi tout au long du mémo : un **2e studio au 47** (l'adresse `le-47` existe déjà).
-Comptez 15 minutes, plus le temps des photos. Aucun menu, aucune liste, aucun réglage n'est à modifier : la page de l'adresse, la destination, l'accueil et la liste des logements se mettent à jour toutes seules.
+Comptez 15 minutes, plus le temps des photos. La page de l'adresse, la destination, l'accueil et la liste des logements se mettent à jour toutes seules. **Seule exception : les calendriers synchronisés** demandent une ligne dans le workflow de synchronisation (étape 4).
 
 > **Règle de nommage.** Dossier du logement = dossier de l'adresse + une précision : `le-47-studio-2`, `le-84-studio-3`. Minuscules, chiffres et tirets, sans accents ni espaces.
 > Le nom affiché suit la même logique : « Le 47 – Studio 2 ».
@@ -47,7 +47,7 @@ Ouvrez `content/logements/le-47-studio-2/index.md` (crayon ✏️ sur github.com
 | `tarifs > prix_nuit` | Prix **plateforme** par nuit | `45` |
 | `tarifs > remarque` | Effacez le texte « À COMPLÉTER » quand le prix est bon | `""` |
 | `tarifs > caution` | Dépôt de garantie affiché | `300` |
-| `calendriers` | Booking et/ou Airbnb (le lien va dans un secret, étape 4) | — |
+| `calendriers` | Booking, Airbnb et/ou réservations directes (les liens vont dans des secrets, étape 4) | — |
 | `numero_enregistrement` | Numéro de déclaration en mairie, s'il existe | — |
 | texte sous le second `---` | Description chaleureuse | — |
 
@@ -98,10 +98,36 @@ Détails et conseils : [03-photos.md](03-photos.md).
 
 ## Étape 4 — Relier les calendriers (réservation directe)
 
-Le nom du secret se déduit du dossier : `ICAL_` + dossier en MAJUSCULES (tirets → `_`) + `_AIRBNB` ou `_BOOKING`.
-Pour `le-47-studio-2` : **`ICAL_LE_47_STUDIO_2_AIRBNB`** et **`ICAL_LE_47_STUDIO_2_BOOKING`**.
+Chaque calendrier demande **trois choses** : un secret GitHub, une ligne dans le workflow de synchronisation, une entrée dans la fiche. Détails : [04-calendriers-ical.md](04-calendriers-ical.md).
 
-GitHub › **Settings** › **Secrets and variables** › **Actions** › **New repository secret** : le nom ci-dessus, et comme valeur le lien iCal copié sur Airbnb ou Booking ([04-calendriers-ical.md](04-calendriers-ical.md)). **Jamais de lien iCal dans un fichier du dépôt.**
+**Les noms des secrets** : `ICAL_` + dossier en MAJUSCULES (tirets → `_`) + la source : `_AIRBNB`, `_BOOKING` ou `_DIRECT` (agenda Google des réservations directes).
+Pour `le-47-studio-2` : **`ICAL_LE_47_STUDIO_2_AIRBNB`**, **`ICAL_LE_47_STUDIO_2_BOOKING`**, **`ICAL_LE_47_STUDIO_2_DIRECT`**.
+
+**1. Google Agenda (conseillé).** Dans votre compte Google habituel, créez un agenda « Le 47 – Studio 2 – direct » et copiez son **adresse secrète au format iCal** (docs/04, « Créer un agenda »).
+
+**2. GitHub, secrets.** **Settings** › **Secrets and variables** › **Actions** › **New repository secret** : un secret par lien (lien Google, lien d'export Airbnb, lien d'export Booking). **Jamais de lien iCal dans un fichier du dépôt.**
+
+**3. GitHub, liste du workflow.** `.github/workflows/sync-calendriers.yml` › crayon ✏️ › dans l'étape « Préparer les liens des calendriers », sous `env:`, ajoutez une ligne par secret, alignée exactement sous les autres (10 espaces au début), même nom à gauche et à droite :
+
+```yaml
+          # Le 47 – Studio 2
+          ICAL_LE_47_STUDIO_2_AIRBNB: ${{ secrets.ICAL_LE_47_STUDIO_2_AIRBNB }}
+          ICAL_LE_47_STUDIO_2_DIRECT: ${{ secrets.ICAL_LE_47_STUDIO_2_DIRECT }}
+```
+
+Sans cette ligne, le secret est ignoré (« secret absent ») : GitHub n'accepte plus qu'un workflow public lise tous les secrets d'un coup.
+
+**4. Fiche du logement.** Rubrique `calendriers` : une entrée par calendrier réellement en place, et pas de calendrier « au cas où ».
+
+```yaml
+calendriers:
+  - nom: Airbnb
+    type: airbnb
+  - nom: Réservations directes
+    type: direct
+```
+
+**5. Airbnb et Booking.** Importez le lien Google dans l'annonce du logement. Si le logement est sur les deux plateformes, importez aussi l'export de l'une dans l'autre (docs/04, étape 6).
 
 ---
 
@@ -114,7 +140,7 @@ reservation: sur-demande
 calendriers: []
 ```
 
-La page du logement remplace alors la réservation directe par un bouton **« Demander les disponibilités »** : le voyageur peut écrire sans choisir de dates (ou avec des dates souhaitées et un devis indicatif). Vous vérifiez la disponibilité, puis confirmez par écrit. Aucun paiement en ligne n'est proposé pour ce logement. Pour revenir au calendrier : `reservation: directe` et remettez les calendriers.
+La page du logement remplace alors la réservation directe par un bouton **« Demander les disponibilités »** : le voyageur peut écrire sans choisir de dates (ou avec des dates souhaitées et un devis indicatif). Vous vérifiez la disponibilité, puis confirmez par écrit. Aucun paiement en ligne n'est proposé pour ce logement. Aucun secret ni ligne de workflow n'est nécessaire. Pour revenir au calendrier : `reservation: directe` et remettez les calendriers (étape 4).
 
 ---
 
@@ -129,5 +155,6 @@ La page du logement remplace alors la réservation directe par un bouton **« De
 
 1. Onglet **Actions** : la dernière exécution de **Publier le site** est verte ✅.
 2. Ouvrez le site : le logement apparaît sur la page de l'adresse, sur la page Le Mans, dans « Nos logements » et dans le compteur de la carte « Le 47 » de l'accueil.
+3. Onglet **Actions** › **Synchroniser les calendriers** › **Run workflow** : dans le résumé, la ligne du logement doit être « ok », sans « secret … absent ».
 
-> **Quand une adresse passe de 1 à 2 logements** (c'est le cas ici), sa page « Le 47 » apparaît automatiquement. Renommez alors le **nom affiché** du premier logement pour les distinguer : `nom: "Le 47 – Studio 1"` dans `content/logements/le-47-studio/index.md`. Ne renommez pas son dossier.
+> **Quand une adresse passe de 1 à 2 logements** (c'est le cas ici), sa page « Le 47 » apparaît automatiquement. Renommez alors le **nom affiché** du premier logement pour les distinguer : `nom: "Le 47 – Studio 1"` dans `content/logements/le-47-studio/index.md`. Ne renommez pas son dossier : les noms de ses secrets en dépendent.
