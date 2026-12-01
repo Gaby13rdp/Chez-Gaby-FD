@@ -4,6 +4,9 @@
 # • À la demande : Actions > « Synchroniser les calendriers » > Run workflow.
 # Les liens iCal sont lus dans les secrets du dépôt (jamais écrits dans les
 # fichiers). Seules les dates bloquées sont enregistrées.
+# NOUVEAU CALENDRIER (logement ou plateforme ajoutés) : après avoir créé son
+# secret ICAL_…, ajoutez-le aussi à la liste de l'étape « Préparer les liens
+# des calendriers » plus bas, sinon il reste « secret absent ».
 # Pour changer la fréquence : modifiez la 1re ligne « cron » ci-dessous
 # (ex. '*/15 * * * *' = toutes les 15 min, '0 * * * *' = toutes les heures).
 # ─────────────────────────────────────────────────────────────────────────────
@@ -64,13 +67,33 @@ jobs:
         run: npm ci --no-audit --no-fund --ignore-scripts
 
       - name: Préparer les liens des calendriers
-        # Seuls les secrets dont le nom commence par ICAL_ sont extraits, dans un
-        # fichier temporaire hors du dépôt (les autres secrets ne sont jamais lus).
+        # Liste explicite des secrets de calendrier : GitHub bloque les workflows
+        # publics qui transmettent tous les secrets d'un coup (toJSON(secrets)).
+        # Une ligne par calendrier, même nom à gauche et à droite.
+        # Un secret pas encore créé est ignoré (« secret absent » dans le résumé).
+        # Les liens sont écrits dans un fichier temporaire hors du dépôt.
         env:
-          TOUS_LES_SECRETS: ${{ toJSON(secrets) }}
+          # Le 84
+          ICAL_LE_84_STUDIO_STANDARD_BOOKING: ${{ secrets.ICAL_LE_84_STUDIO_STANDARD_BOOKING }}
+          ICAL_LE_84_STUDIO_STANDARD_DIRECT: ${{ secrets.ICAL_LE_84_STUDIO_STANDARD_DIRECT }}
+          ICAL_LE_84_APPARTEMENT_1_CHAMBRE_BOOKING: ${{ secrets.ICAL_LE_84_APPARTEMENT_1_CHAMBRE_BOOKING }}
+          ICAL_LE_84_APPARTEMENT_1_CHAMBRE_DIRECT: ${{ secrets.ICAL_LE_84_APPARTEMENT_1_CHAMBRE_DIRECT }}
+          ICAL_LE_84_STUDIO_BOOKING: ${{ secrets.ICAL_LE_84_STUDIO_BOOKING }}
+          ICAL_LE_84_STUDIO_DIRECT: ${{ secrets.ICAL_LE_84_STUDIO_DIRECT }}
+          ICAL_LE_84_GRAND_APPARTEMENT_BOOKING: ${{ secrets.ICAL_LE_84_GRAND_APPARTEMENT_BOOKING }}
+          ICAL_LE_84_GRAND_APPARTEMENT_DIRECT: ${{ secrets.ICAL_LE_84_GRAND_APPARTEMENT_DIRECT }}
+          ICAL_LE_84_STUDIO_CANAPE_LIT_BOOKING: ${{ secrets.ICAL_LE_84_STUDIO_CANAPE_LIT_BOOKING }}
+          ICAL_LE_84_STUDIO_CANAPE_LIT_DIRECT: ${{ secrets.ICAL_LE_84_STUDIO_CANAPE_LIT_DIRECT }}
+          # Le 47
+          ICAL_LE_47_STUDIO_AIRBNB: ${{ secrets.ICAL_LE_47_STUDIO_AIRBNB }}
+          ICAL_LE_47_STUDIO_BOOKING: ${{ secrets.ICAL_LE_47_STUDIO_BOOKING }}
+          ICAL_LE_47_STUDIO_DIRECT: ${{ secrets.ICAL_LE_47_STUDIO_DIRECT }}
+          # Le 37 Gare
+          ICAL_LE_37_GARE_APPARTEMENT_AIRBNB: ${{ secrets.ICAL_LE_37_GARE_APPARTEMENT_AIRBNB }}
+          ICAL_LE_37_GARE_APPARTEMENT_DIRECT: ${{ secrets.ICAL_LE_37_GARE_APPARTEMENT_DIRECT }}
         run: |
           umask 077
-          printf '%s' "$TOUS_LES_SECRETS" | jq 'with_entries(select(.key | startswith("ICAL_")))' > "$RUNNER_TEMP/calendriers.json"
+          jq -n 'env | with_entries(select((.key | startswith("ICAL_")) and .value != ""))' > "$RUNNER_TEMP/calendriers.json"
           echo "$(jq 'length' "$RUNNER_TEMP/calendriers.json") lien(s) de calendrier enregistré(s) dans les secrets."
 
       - name: Synchroniser
