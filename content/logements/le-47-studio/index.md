@@ -78,6 +78,8 @@ calendriers:
     type: airbnb
   - nom: Booking.com
     type: booking
+  - nom: Réservations directes
+    type: direct
 
 labels: ["Près de la gare"]
 mots_cles: ["studio Le Mans gare", "location pas cher Le Mans", "studio Le Mans parc du Gué-de-Maulny"]
