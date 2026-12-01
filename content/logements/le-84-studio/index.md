@@ -79,6 +79,8 @@ tarifs:
 calendriers:
   - nom: Booking.com
     type: booking
+  - nom: Réservations directes
+    type: direct
 
 labels: []
 mots_cles: ["studio meublé Le Mans", "location courte durée Le Mans centre", "studio Le Mans gare tramway"]
