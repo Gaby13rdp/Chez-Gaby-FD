@@ -79,6 +79,8 @@ tarifs:
 calendriers:
   - nom: Booking.com
     type: booking
+  - nom: Réservations directes
+    type: direct
 
 labels: ["Petit prix"]
 mots_cles: ["studio pas cher Le Mans", "logement voyageur seul Le Mans", "studio Le Mans centre petit prix"]
