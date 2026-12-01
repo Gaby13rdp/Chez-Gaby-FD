@@ -66,7 +66,7 @@ contact:
   # Adresse affichée et utilisée par les formulaires. Quand le renvoi
   # contact@chezgaby.fr est actif (docs/12-cloudflare-et-domaine.md),
   # remplacez-la par "contact@chezgaby.fr".
-  email: "sasdeniro@gmail.com"
+  email: "contact@chezgaby.fr"
   telephone: "+33 6 67 63 24 09"              # format international conseillé
   whatsapp: "+33667632409"                    # À VÉRIFIER : ce numéro a-t-il WhatsApp ? Vide = pas de bouton
   afficher_telephone: true                    # afficher le numéro sur le site
