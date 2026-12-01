@@ -1,1 +1,47 @@
-{"version":1,"logements":{}}
+{
+ "version": 1,
+ "genereLe": "2026-12-01T14:46:08.187Z",
+ "publieLe": "2026-12-01T14:46:08.187Z",
+ "logements": {
+  "le-37-gare-appartement": {
+   "statut": "ok",
+   "verifieLe": "2026-12-01T14:46:08.187Z",
+   "plages": []
+  },
+  "le-47-studio": {
+   "statut": "ok",
+   "verifieLe": "2026-12-01T14:46:08.187Z",
+   "plages": []
+  },
+  "le-84-appartement-1-chambre": {
+   "statut": "ok",
+   "verifieLe": "2026-12-01T14:46:08.187Z",
+   "plages": []
+  },
+  "le-84-grand-appartement": {
+   "statut": "ok",
+   "verifieLe": "2026-12-01T14:46:08.187Z",
+   "plages": []
+  },
+  "le-84-studio": {
+   "statut": "ok",
+   "verifieLe": "2026-12-01T14:46:08.187Z",
+   "plages": []
+  },
+  "le-84-studio-canape-lit": {
+   "statut": "ok",
+   "verifieLe": "2026-12-01T14:46:08.187Z",
+   "plages": []
+  },
+  "le-84-studio-standard": {
+   "statut": "ok",
+   "verifieLe": "2026-12-01T14:46:08.187Z",
+   "plages": []
+  },
+  "villa-sagara-2-chambres": {
+   "statut": "sur-demande",
+   "verifieLe": null,
+   "plages": []
+  }
+ }
+}
