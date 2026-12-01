@@ -61,6 +61,10 @@ faq:
     reponse: "Sans voiture : le tramway passe au pied de l'immeuble. Pour le circuit, prenez la ligne T1 jusqu'au terminus Antarès, à deux pas de la Porte Est."
   - question: "Les logements sont-ils accessibles aux personnes à mobilité réduite ?"
     reponse: "Non : les logements sont au 1er et au 3e étage et l'immeuble n'a pas d'ascenseur."
+# Référencement : titre et description pour Google (vides = générés automatiquement)
+seo:
+  titre: "Le 84, studios et appartements au centre du Mans"
+  description: "Cinq studios et appartements équipés rue Gambetta, au centre du Mans, tramway au pied de l'immeuble : arrivée autonome, ménage inclus, réservation en direct."
 ---
 
 Le 84 se trouve rue Gambetta, dans l'un des quartiers les plus pratiques du centre-ville du Mans. Les logements occupent le 1er et le 3e étage d'un immeuble calme et sécurisé ; les parties communes sont propres et bien entretenues, et l'on y entre directement depuis la rue.

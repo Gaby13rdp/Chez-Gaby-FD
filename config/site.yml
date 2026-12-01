@@ -136,6 +136,9 @@ theme:
         du: "11-21"
         au: "12-27"
   illustrations: auto                         # auto | oui | non (panorama du Mans, pastilles décoratives)
+  # Croquis du Mans (panorama du pied de page) sur fond sombre, c'est-à-dire en
+  # mode sombre : jaune | creme. Sur fond clair, il reste bleu.
+  croquis_fond_sombre: jaune
   # Cadre des images de partage (Facebook, WhatsApp…) : auto | 1 | 2 | 3 | 4 | aucun
   cadre_partage: auto
   arrondi: auto                               # auto | aucun | petit | moyen | grand
@@ -156,11 +159,13 @@ maintenance:
 
 langues:
   defaut: fr
-  # Langues publiées. Ajoutez en (anglais) et/ou id (indonésien).
-  # Les textes non traduits s'affichent en français avec une mention.
-  actives: [fr]
-  selecteur: true                             # menu de choix de la langue
-  # Rediriger automatiquement vers la langue du navigateur (première visite)
+  # Langues publiées : [fr] = français seul ; [fr, en] = français et anglais.
+  # Textes anglais : fichiers « .en.md » (Pages CMS, rubriques « Anglais · … »)
+  # et rubrique « traductions » en bas de ce fichier (voir docs/02).
+  actives: [fr, en]
+  selecteur: true                             # lien « English » / « Français » en haut des pages
+  # Redirection automatique selon la langue du navigateur : non proposée
+  # (déconseillée par Google, qui doit pouvoir lire chaque langue). Laisser false.
   detecter_langue_navigateur: false
 
 
@@ -246,6 +251,20 @@ tarifs:
     active: true                              # devis automatique sur la page logement
     mention: "Devis indicatif et non contractuel. Le prix définitif vous est confirmé par écrit avec la réservation."
 
+# ÉQUIVALENT EN EUROS des prix dans une autre devise (Villa Sagara, en roupies) :
+# « ≈ 135 € (indicatif) » à côté des prix « à partir de », du total et de la
+# caution du devis. Le prix en roupies reste le prix de référence (docs/08).
+equivalent_euros:
+  active: true                                # false = jamais d'équivalent en euros
+  # bce  = taux de référence de la Banque centrale européenne, relu à chaque
+  #        publication du site ; s'il ne répond pas, le taux de secours
+  #        ci-dessous est utilisé (avertissement dans l'onglet Actions).
+  # fixe = toujours le taux de secours ci-dessous (à mettre à jour vous-même).
+  source: bce
+  taux_secours:
+    - devise: IDR
+      taux: 20136.83                          # roupies pour 1 € (taux BCE du 27/11/2026)
+      date: "2026-11-27"
 
 # ----------------------------------------------------------------------------
 # 6. DEMANDES DE RÉSERVATION ET CONTACT
@@ -316,8 +335,12 @@ badges: []
 #    texte: "Superhôte Airbnb"
 
 guides_locaux:
-  active: false                               # rubrique « Guides » (blog local)
+  active: true                                # rubrique « Guides » (blog local) : false = masquée partout
   titre: "Guides locaux"
+  description: "Nos guides pour préparer votre séjour au Mans : aller au circuit des 24 Heures en tramway et idées de visites pour un week-end."
+  # Liste des guides en bas de la page de leur destination (« Nos guides pour
+  # préparer votre séjour ») : false = pas de liste sur les destinations.
+  sur_les_destinations: true
 
 # Page d'informations voyageurs non listée (/infos-voyageurs/).
 # ⚠ Cette page n'est PAS protégée : toute personne qui a le lien peut la
@@ -420,3 +443,48 @@ legal:
   # au sens du Code de la consommation. Indiquez son nom et son site, ou
   # "aucun" si vous louez en simple particulier (voir docs/08).
   mediateur_consommation: ""
+
+
+# ----------------------------------------------------------------------------
+# 12. TEXTES EN ANGLAIS (affichés quand « en » figure dans langues › actives)
+# ----------------------------------------------------------------------------
+# Version anglaise des textes de ce fichier. Seuls les textes listés ici sont
+# traduits ; tout le reste (cases à cocher, prix, coordonnées…) est commun aux
+# deux langues. Si vous modifiez un texte français plus haut, modifiez aussi
+# sa traduction ici. Listes (arguments…) : même ordre qu'en français.
+traductions:
+  en:
+    marque:
+      slogan: "In Le Mans and Bali, book direct with the owner"
+    contact:
+      delai_reponse: "Reply within 24 hours"
+      langues_parlees: ["French", "English"]
+    annonce:
+      texte: "10% off stays of 7 nights or more this winter"
+    maintenance:
+      message: "Our website is getting a makeover. To book, contact us by phone or WhatsApp."
+    tarifs:
+      devis:
+        mention: "Indicative, non-binding quote. The final price is confirmed to you in writing with the booking."
+    boutons_contact:
+      message_whatsapp: "Hello, I'm interested in {logement} from {arrivee} to {depart} for {voyageurs}. Is it available?"
+    pourquoi_reserver_en_direct:
+      titre: "Why book direct?"
+      arguments:
+        - titre: "The best price"
+          texte: "No service fees: you pay less than on the platforms."
+        - titre: "Direct contact"
+          texte: "You deal with the owner, not a call centre."
+        - titre: "Flexible arrangements"
+          texte: "Dates, times, special requests: we work it out together."
+        - titre: "Book with confidence"
+          texte: "The same homes as on Airbnb and Booking, with their reviews."
+    guides_locaux:
+      titre: "Local guides"
+      description: "Our guides to help you prepare your stay in Le Mans: getting to the 24 Hours circuit by tram and ideas for a weekend."
+    newsletter:
+      texte: "Get our offers and last-minute availability (2 e-mails a year at most)."
+    seo:
+      description: "Studios and apartments in Le Mans, a villa with a pool in Balangan (Bali): book direct with the owner, with no service fees."
+    legal:
+      editeur_statut: "Private individual, non-professional landlord of furnished accommodation (loueur en meublé non professionnel)"

@@ -78,6 +78,12 @@
     "voyageurs_plage": "{min} to {max} guests",
     "reservation_sur_demande": "Booking on request"
   },
+  "prix": {
+    "indicatif": "indicative",
+    "equivalent_lecteur": "about {montant}, indicative equivalent",
+    "note_equivalent_bce": "Euro equivalents are indicative (ECB rate of {date}); only the price in {devise} is binding.",
+    "note_equivalent": "Euro equivalents are indicative (rate of {date}); only the price in {devise} is binding."
+  },
   "demo": {
     "bandeau": "Website in preparation: prices, availability and details are not final yet.",
     "maintenance_titre": "Website under maintenance"
@@ -134,6 +140,7 @@
     "photo_x_sur_y": "Photo {x} of {y}",
     "description": "The place",
     "equipements": "Amenities",
+    "tous_equipements": "All amenities",
     "voir_equipements": "Show all {n} amenities",
     "autres_equipements": "Other",
     "disponibilites": "Availability",
@@ -336,7 +343,7 @@
     "heure_inconnue": "Not sure yet",
     "message": "Message",
     "message_aide": "Questions, special requests, purpose of your stay…",
-    "consentement": "I agree that my data will be used to answer my request (see the Privacy page).",
+    "consentement": "I agree that my data will be used to answer my request (see the {lien} page).",
     "obligatoire": "required",
     "envoyer": "Send my request",
     "envoyer_message": "Send message",
@@ -350,13 +357,10 @@
     "erreur_requis": "This field is required.",
     "erreur_consentement": "Please tick the consent box.",
     "mailto_info": "Your email app will open with a pre-filled message: just press send.",
-    "objet_demande": "Booking request — {logement} — {arrivee} to {depart}",
-    "objet_contact": "Message from the website",
     "anti_spam": "Leave this field empty",
     "autres_moyens": "Or contact us directly",
     "recapitulatif": "Summary",
-    "nouvelle_demande": "New request",
-    "objet_sur_demande": "Availability request — {logement}"
+    "nouvelle_demande": "New request"
   },
   "avantages": {
     "titre": "Why book direct?"
@@ -410,7 +414,8 @@
     "quand_venir": "When to visit?",
     "comment_venir": "Getting there",
     "adresses_titre": "Our places",
-    "logements_titre": "All our rentals"
+    "logements_titre": "All our rentals",
+    "guides_titre": "Our guides to plan your stay"
   },
   "etablissement": {
     "voir": "See this place",

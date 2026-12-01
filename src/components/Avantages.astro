@@ -1,9 +1,9 @@
 ---
 import Icone from './Icone.astro';
-import { C, titreMarque } from '../lib/site';
-interface Props { titreNiveau?: 'h2' | 'h3'; afficherTitre?: boolean }
-const { afficherTitre = true } = Astro.props;
-const p = C.pourquoi_reserver_en_direct;
+import { Cl, titreMarque } from '../lib/site';
+interface Props { langue: string; titreNiveau?: 'h2' | 'h3'; afficherTitre?: boolean }
+const { langue, afficherTitre = true } = Astro.props;
+const p = Cl(langue).pourquoi_reserver_en_direct;
 ---
 {p.active && p.arguments.length > 0 && (
   <div>

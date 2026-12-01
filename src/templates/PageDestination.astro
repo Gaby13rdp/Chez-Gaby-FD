@@ -9,7 +9,7 @@ import Carte from '../components/Carte.astro';
 import Faq from '../components/Faq.astro';
 import BlocContact from '../components/BlocContact.astro';
 import BarreContact from '../components/BarreContact.astro';
-import { D, t, tn, lien, lienRoute, loc, logement, etablissement, htmlAvecBase, ogPhoto, urlAbsolue, titreMarque } from '../lib/site';
+import { D, C, t, tn, lien, lienRoute, loc, logement, etablissement, htmlAvecBase, ogPhoto, urlAbsolue, titreMarque } from '../lib/site';
 import { listeLd, filAriane, faq as faqLd } from '../lib/jsonld';
 
 const { route } = Astro.props;
@@ -29,6 +29,12 @@ const ariane = [
 const iconesVenir: Record<string, string> = { train: 'train-front', avion: 'plane', voiture: 'car', bus: 'bus', bateau: 'ship', autre: 'route' };
 const points = etabs.map((e: any) => ({ lat: e.carte.lat, lng: e.carte.lng, rayon: e.carte.rayon, titre: loc(e, langue).nom, url: e.aUnePage ? lienRoute('etablissement', e.slug, langue) : lien(logement(e.logements[0]).url[langue] ?? logement(e.logements[0]).url.fr) }));
 const titre = txt.seo?.titre || `${t(langue, 'nav.logements')} — ${txt.nom}`;
+// Titre affiché (H1) : champ « titre_page », sinon le nom de la destination
+const h1 = txt.titre_page || txt.nom;
+// Section « Où loger ? » (case « Afficher la section » de la destination)
+const ouLoger = txt.ou_loger?.afficher ? txt.ou_loger : null;
+// Guides locaux de cette destination (réglage guides_locaux > sur_les_destinations)
+const guides = C.guides_locaux.active && C.guides_locaux.sur_les_destinations !== false ? D.guides.filter((g: any) => g.destination === d.slug && (langue === D.langueDefaut || g.i18n?.[langue]?.traduit)) : [];
 const lieu = {
   '@context': 'https://schema.org', '@type': 'TouristDestination', name: txt.nom, description: txt.resume, url: urlAbsolue(route.chemin),
   ...(d.latitude != null ? { geo: { '@type': 'GeoCoordinates', latitude: d.latitude, longitude: d.longitude } } : {}),
@@ -41,7 +47,7 @@ const lieu = {
     <div class="conteneur">
       <FilAriane elements={ariane} libelle={t(langue, 'nav.fil_ariane')} />
       {txt.accroche && <span class="surtitre" style="color: rgb(255 255 255 / .85)">{txt.accroche}</span>}
-      <h1 set:html={titreMarque(txt.nom)} />
+      <h1 set:html={titreMarque(h1)} />
       <p>{txt.resume}</p>
     </div>
   </section>
@@ -49,7 +55,8 @@ const lieu = {
   {plusieursAdresses && (
     <section class="section" aria-labelledby="t-adresses">
       <div class="conteneur">
-        <div class="entete-section"><div><h2 id="t-adresses" set:html={titreMarque(t(langue, 'destination.adresses_titre'))} /><p class="texte-doux" style="margin:0">{tn(langue, 'commun.logement', logements.length)}</p></div></div>
+        <div class="entete-section"><div><h2 id="t-adresses" set:html={titreMarque(ouLoger?.titre || t(langue, 'destination.adresses_titre'))} /><p class="texte-doux" style="margin:0">{tn(langue, 'commun.logement', logements.length)}</p></div></div>
+        {ouLoger?.texteHtml && <div class="prose ou-loger" set:html={htmlAvecBase(ouLoger.texteHtml)} />}
         <div class="eq eq--cartes"><div class="grille eq__liste">{etabs.map((e: any) => <CarteEtablissement etablissement={e} langue={langue} />)}</div></div>
       </div>
     </section>
@@ -57,7 +64,8 @@ const lieu = {
 
   <section class={plusieursAdresses ? 'section section--compacte' : 'section'} aria-labelledby="t-logements">
     <div class="conteneur">
-      <div class="entete-section"><div><h2 id="t-logements" set:html={titreMarque(plusieursAdresses ? t(langue, 'destination.logements_titre') : t(langue, 'liste.titre'))} />{!plusieursAdresses && <p class="texte-doux" style="margin:0">{tn(langue, 'commun.logement', logements.length)}</p>}</div></div>
+      <div class="entete-section"><div><h2 id="t-logements" set:html={titreMarque(plusieursAdresses ? t(langue, 'destination.logements_titre') : (ouLoger?.titre || t(langue, 'liste.titre')))} />{!plusieursAdresses && <p class="texte-doux" style="margin:0">{tn(langue, 'commun.logement', logements.length)}</p>}</div></div>
+      {!plusieursAdresses && ouLoger?.texteHtml && <div class="prose ou-loger" set:html={htmlAvecBase(ouLoger.texteHtml)} />}
       <div class="eq eq--cartes"><div class="grille eq__liste">{logements.map((l: any, i: number) => <CarteLogement logement={l} langue={langue} />)}</div></div>
     </div>
   </section>
@@ -66,7 +74,7 @@ const lieu = {
     <div class="conteneur deux-colonnes">
       <div>
         {!txt.traduit && <p class="message">{t(langue, 'commun.traduction_absente')}</p>}
-        <div class="prose" set:html={htmlAvecBase(txt.corpsHtml)} />
+        <div class="prose" lang={txt.traduit === false ? D.langueDefaut : undefined} set:html={htmlAvecBase(txt.corpsHtml)} />
         {txt.meilleure_periode && <div class="encart" style="margin-top: var(--e-5); background: var(--surface)"><h3>{t(langue, 'destination.quand_venir')}</h3><p style="margin:0">{txt.meilleure_periode}</p></div>}
       </div>
       <div>
@@ -96,6 +104,17 @@ const lieu = {
       <Carte points={points} langue={langue} itineraire={points.length === 1} />
     </div>
   </section>
+
+  {guides.length > 0 && (
+    <section class="section--compacte" aria-labelledby="t-guides">
+      <div class="conteneur">
+        <h2 id="t-guides" set:html={titreMarque(t(langue, 'destination.guides_titre'))} />
+        <ul class="guides-destination">
+          {guides.map((g: any) => <li><a href={lienRoute('guide', g.slug, langue)}>{loc(g, langue).titre}</a><p class="texte-doux">{loc(g, langue).resume}</p></li>)}
+        </ul>
+      </div>
+    </section>
+  )}
 
   {txt.faq?.length > 0 && (
     <section class="section">

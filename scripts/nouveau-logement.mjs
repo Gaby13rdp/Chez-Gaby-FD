@@ -100,9 +100,11 @@ if (etab) {
   resume.push(`Nouvelle adresse créée : **${etab}** (\`content/etablissements/${etab}/index.md\`) — complétez l'adresse, les coordonnées GPS, les horaires et le texte.`);
 }
 
-// --- Logement : dossier = dossier de l'adresse + précision (convention) ---
-const base = slugifier(E('DOSSIER') || nom);
-if (!base) erreur(`Le nom « ${nom} » ne permet pas de créer un dossier : utilisez des lettres et des chiffres.`);
+// --- Logement : dossier = dossier de l'adresse + numéro de porte (ou nom) + type,
+// tiré du nom interne (ex. « Le 84 – 2 – Studio » → le-84-2-studio) ---
+const nomInterne = E('NOM_INTERNE');
+const base = slugifier(nomInterne || E('DOSSIER') || nom);
+if (!base) erreur(`Le nom « ${nomInterne || nom} » ne permet pas de créer un dossier : utilisez des lettres et des chiffres.`);
 const slug = base === etab ? `${etab}-${type}` : base.startsWith(`${etab}-`) ? base : `${etab}-${base}`;
 if (existsSync(chemin('content/logements', slug))) erreur(`Un logement « ${slug} » existe déjà (content/logements/${slug}). Choisissez un autre nom.`);
 
@@ -110,7 +112,7 @@ const surDemande = E('RESERVATION') === 'sur-demande';
 const capacite = Math.max(1, Math.round(nombre(E('CAPACITE'), 2)));
 const dossier = chemin('content/logements', slug);
 let f = modele('logement/index.md');
-f = fixer(f, 'nom', nom); f = fixer(f, 'etablissement', etab);
+f = fixer(f, 'nom', nom); f = fixer(f, 'nom_interne', nomInterne); f = fixer(f, 'etablissement', etab);
 f = fixer(f, 'publie', E('PUBLIER', 'true') !== 'false'); f = fixer(f, 'ordre', (listerDossiers(chemin('content/logements')).length + 1) * 10);
 f = fixer(f, 'type', type); f = fixer(f, 'reservation', surDemande ? 'sur-demande' : 'directe');
 f = fixer(f, 'capacite', capacite); f = fixer(f, 'chambres', Math.max(0, Math.round(nombre(E('CHAMBRES'), type === 'studio' ? 0 : 1))));
@@ -120,18 +122,27 @@ mkdirSync(`${dossier}/photos`, { recursive: true });
 writeFileSync(`${dossier}/index.md`, f);
 copyFileSync(chemin('content/_modeles/logement/photos/photos.yml'), `${dossier}/photos/photos.yml`);
 const secret = slug.toUpperCase().replace(/-/g, '_');
+const lignesWorkflow = [
+  `          # ${nomInterne || nom} (${slug})`,
+  ...['BOOKING', 'AIRBNB', 'DIRECT'].map((s) => `          ICAL_${secret}_${s}: \${{ secrets.ICAL_${secret}_${s} }}`),
+];
 
 const texte = [
   `## ✅ Logement « ${nom} » créé`, '',
-  `- Fiche : \`content/logements/${slug}/index.md\``,
+  `- Fiche : \`content/logements/${slug}/index.md\`${nomInterne ? ` (nom interne : « ${nomInterne} »)` : ''}`,
   `- Photos : \`content/logements/${slug}/photos/\` (vide pour l'instant : le logement reste masqué jusqu'à sa photo 01)`,
   `- Réservation : ${surDemande ? 'sur demande (pas de calendrier)' : 'directe (calendriers synchronisés)'}`,
   ...resume.map((r) => `- ${r}`), '',
   '### Prochaines étapes (docs/10)', '',
   `1. Ouvrez \`content/logements/${slug}/index.md\` et remplacez les « À COMPLÉTER » (résumé, description, équipements, prix).`,
   `2. Photos : ajoutez leurs lignes dans \`config/photos-a-importer.yml\` puis lancez « Importer les photos », ou déposez-les dans \`content/logements/${slug}/photos/\` (01 = couverture) avec leurs légendes dans \`photos.yml\` (docs/03).`,
-  ...(surDemande ? [] : ['3. Créez les secrets des calendriers dans **Settings > Secrets and variables > Actions** (docs/04) :',
-    `   - \`ICAL_${secret}_AIRBNB\``, `   - \`ICAL_${secret}_BOOKING\``]),
+  ...(surDemande
+    ? ['3. Calendriers : aucun tant que le logement reste « sur demande » (pas de ligne à ajouter dans le workflow de synchronisation).']
+    : [
+      '3. **À faire à la main : ajoutez les 3 lignes du logement** dans `.github/workflows/sync-calendriers.yml` (crayon ✏️ sur la branche `main`), étape « Préparer les liens des calendriers », sous les autres lignes `ICAL_…`, avec exactement 10 espaces au début. Un workflow ne peut pas modifier lui-même un fichier de workflow : ce formulaire ne peut donc pas le faire pour vous.',
+      '', '```yaml', ...lignesWorkflow, '```', '',
+      `4. Pour chaque calendrier réel : le secret dans **Settings > Secrets and variables > Actions** (\`ICAL_${secret}_DIRECT\` pour l'agenda Google, \`ICAL_${secret}_BOOKING\`, \`ICAL_${secret}_AIRBNB\`), puis la plateforme dans la rubrique \`calendriers\` de la fiche (« Réservations directes » y est déjà). Détails : docs/04.`,
+    ]),
 ].join('\n');
 console.log(texte);
 if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, texte + '\n');

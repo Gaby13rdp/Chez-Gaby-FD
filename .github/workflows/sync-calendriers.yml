@@ -4,9 +4,14 @@
 # • À la demande : Actions > « Synchroniser les calendriers » > Run workflow.
 # Les liens iCal sont lus dans les secrets du dépôt (jamais écrits dans les
 # fichiers). Seules les dates bloquées sont enregistrées.
-# NOUVEAU CALENDRIER (logement ou plateforme ajoutés) : après avoir créé son
-# secret ICAL_…, ajoutez-le aussi à la liste de l'étape « Préparer les liens
-# des calendriers » plus bas, sinon il reste « secret absent ».
+# RÈGLE : chaque logement a ses 3 secrets listés plus bas (…_BOOKING, …_AIRBNB,
+# …_DIRECT), même ceux pas encore créés (ils sont alors ignorés).
+# • Logement existant sur une nouvelle plateforme : rien à changer ici ;
+#   créez le secret et ajoutez la plateforme dans la fiche du logement.
+# • NOUVEAU LOGEMENT : ajoutez ses 3 lignes dans l'étape « Préparer les liens
+#   des calendriers » (un workflow ne peut pas modifier ce fichier lui-même),
+#   puis secret + ligne de fiche pour chaque plateforme réelle (docs/04).
+# • Logement supprimé : retirez ses 3 lignes et ses secrets.
 # Pour changer la fréquence : modifiez la 1re ligne « cron » ci-dessous
 # (ex. '*/15 * * * *' = toutes les 15 min, '0 * * * *' = toutes les heures).
 # ─────────────────────────────────────────────────────────────────────────────
@@ -69,28 +74,39 @@ jobs:
       - name: Préparer les liens des calendriers
         # Liste explicite des secrets de calendrier : GitHub bloque les workflows
         # publics qui transmettent tous les secrets d'un coup (toJSON(secrets)).
-        # Une ligne par calendrier, même nom à gauche et à droite.
-        # Un secret pas encore créé est ignoré (« secret absent » dans le résumé).
+        # 3 lignes par logement (_BOOKING, _AIRBNB, _DIRECT), même nom à gauche
+        # et à droite. Un secret pas encore créé est ignoré ; seuls les
+        # calendriers déclarés dans la fiche du logement sont lus.
         # Les liens sont écrits dans un fichier temporaire hors du dépôt.
         env:
-          # Le 84
-          ICAL_LE_84_STUDIO_STANDARD_BOOKING: ${{ secrets.ICAL_LE_84_STUDIO_STANDARD_BOOKING }}
-          ICAL_LE_84_STUDIO_STANDARD_DIRECT: ${{ secrets.ICAL_LE_84_STUDIO_STANDARD_DIRECT }}
-          ICAL_LE_84_APPARTEMENT_1_CHAMBRE_BOOKING: ${{ secrets.ICAL_LE_84_APPARTEMENT_1_CHAMBRE_BOOKING }}
-          ICAL_LE_84_APPARTEMENT_1_CHAMBRE_DIRECT: ${{ secrets.ICAL_LE_84_APPARTEMENT_1_CHAMBRE_DIRECT }}
-          ICAL_LE_84_STUDIO_BOOKING: ${{ secrets.ICAL_LE_84_STUDIO_BOOKING }}
-          ICAL_LE_84_STUDIO_DIRECT: ${{ secrets.ICAL_LE_84_STUDIO_DIRECT }}
-          ICAL_LE_84_GRAND_APPARTEMENT_BOOKING: ${{ secrets.ICAL_LE_84_GRAND_APPARTEMENT_BOOKING }}
-          ICAL_LE_84_GRAND_APPARTEMENT_DIRECT: ${{ secrets.ICAL_LE_84_GRAND_APPARTEMENT_DIRECT }}
-          ICAL_LE_84_STUDIO_CANAPE_LIT_BOOKING: ${{ secrets.ICAL_LE_84_STUDIO_CANAPE_LIT_BOOKING }}
-          ICAL_LE_84_STUDIO_CANAPE_LIT_DIRECT: ${{ secrets.ICAL_LE_84_STUDIO_CANAPE_LIT_DIRECT }}
-          # Le 47
-          ICAL_LE_47_STUDIO_AIRBNB: ${{ secrets.ICAL_LE_47_STUDIO_AIRBNB }}
-          ICAL_LE_47_STUDIO_BOOKING: ${{ secrets.ICAL_LE_47_STUDIO_BOOKING }}
-          ICAL_LE_47_STUDIO_DIRECT: ${{ secrets.ICAL_LE_47_STUDIO_DIRECT }}
-          # Le 37 Gare
-          ICAL_LE_37_GARE_APPARTEMENT_AIRBNB: ${{ secrets.ICAL_LE_37_GARE_APPARTEMENT_AIRBNB }}
-          ICAL_LE_37_GARE_APPARTEMENT_DIRECT: ${{ secrets.ICAL_LE_37_GARE_APPARTEMENT_DIRECT }}
+          # Le 84 – 1 – Studio standard (le-84-1-studio-standard)
+          ICAL_LE_84_1_STUDIO_STANDARD_BOOKING: ${{ secrets.ICAL_LE_84_1_STUDIO_STANDARD_BOOKING }}
+          ICAL_LE_84_1_STUDIO_STANDARD_AIRBNB: ${{ secrets.ICAL_LE_84_1_STUDIO_STANDARD_AIRBNB }}
+          ICAL_LE_84_1_STUDIO_STANDARD_DIRECT: ${{ secrets.ICAL_LE_84_1_STUDIO_STANDARD_DIRECT }}
+          # Le 84 – 3 – Appartement 1 chambre (le-84-3-appartement-1-chambre)
+          ICAL_LE_84_3_APPARTEMENT_1_CHAMBRE_BOOKING: ${{ secrets.ICAL_LE_84_3_APPARTEMENT_1_CHAMBRE_BOOKING }}
+          ICAL_LE_84_3_APPARTEMENT_1_CHAMBRE_AIRBNB: ${{ secrets.ICAL_LE_84_3_APPARTEMENT_1_CHAMBRE_AIRBNB }}
+          ICAL_LE_84_3_APPARTEMENT_1_CHAMBRE_DIRECT: ${{ secrets.ICAL_LE_84_3_APPARTEMENT_1_CHAMBRE_DIRECT }}
+          # Le 84 – 5 – Grand appartement (le-84-5-grand-appartement)
+          ICAL_LE_84_5_GRAND_APPARTEMENT_BOOKING: ${{ secrets.ICAL_LE_84_5_GRAND_APPARTEMENT_BOOKING }}
+          ICAL_LE_84_5_GRAND_APPARTEMENT_AIRBNB: ${{ secrets.ICAL_LE_84_5_GRAND_APPARTEMENT_AIRBNB }}
+          ICAL_LE_84_5_GRAND_APPARTEMENT_DIRECT: ${{ secrets.ICAL_LE_84_5_GRAND_APPARTEMENT_DIRECT }}
+          # Le 84 – 7 – Studio (le-84-7-studio)
+          ICAL_LE_84_7_STUDIO_BOOKING: ${{ secrets.ICAL_LE_84_7_STUDIO_BOOKING }}
+          ICAL_LE_84_7_STUDIO_AIRBNB: ${{ secrets.ICAL_LE_84_7_STUDIO_AIRBNB }}
+          ICAL_LE_84_7_STUDIO_DIRECT: ${{ secrets.ICAL_LE_84_7_STUDIO_DIRECT }}
+          # Le 84 – 8 – Studio canapé-lit (le-84-8-studio-canape-lit)
+          ICAL_LE_84_8_STUDIO_CANAPE_LIT_BOOKING: ${{ secrets.ICAL_LE_84_8_STUDIO_CANAPE_LIT_BOOKING }}
+          ICAL_LE_84_8_STUDIO_CANAPE_LIT_AIRBNB: ${{ secrets.ICAL_LE_84_8_STUDIO_CANAPE_LIT_AIRBNB }}
+          ICAL_LE_84_8_STUDIO_CANAPE_LIT_DIRECT: ${{ secrets.ICAL_LE_84_8_STUDIO_CANAPE_LIT_DIRECT }}
+          # Le 47 – Sagebien (le-47-sagebien-studio)
+          ICAL_LE_47_SAGEBIEN_STUDIO_BOOKING: ${{ secrets.ICAL_LE_47_SAGEBIEN_STUDIO_BOOKING }}
+          ICAL_LE_47_SAGEBIEN_STUDIO_AIRBNB: ${{ secrets.ICAL_LE_47_SAGEBIEN_STUDIO_AIRBNB }}
+          ICAL_LE_47_SAGEBIEN_STUDIO_DIRECT: ${{ secrets.ICAL_LE_47_SAGEBIEN_STUDIO_DIRECT }}
+          # Le 37 Gare – Sable d'or (le-37-gare-sable-d-or-appartement)
+          ICAL_LE_37_GARE_SABLE_D_OR_APPARTEMENT_BOOKING: ${{ secrets.ICAL_LE_37_GARE_SABLE_D_OR_APPARTEMENT_BOOKING }}
+          ICAL_LE_37_GARE_SABLE_D_OR_APPARTEMENT_AIRBNB: ${{ secrets.ICAL_LE_37_GARE_SABLE_D_OR_APPARTEMENT_AIRBNB }}
+          ICAL_LE_37_GARE_SABLE_D_OR_APPARTEMENT_DIRECT: ${{ secrets.ICAL_LE_37_GARE_SABLE_D_OR_APPARTEMENT_DIRECT }}
         run: |
           umask 077
           jq -n 'env | with_entries(select((.key | startswith("ICAL_")) and .value != ""))' > "$RUNNER_TEMP/calendriers.json"

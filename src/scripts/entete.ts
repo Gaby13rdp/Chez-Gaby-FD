@@ -1,4 +1,4 @@
-// En-tête : menu mobile, choix de langue, ombre au défilement, e-mails masqués.
+// En-tête : menu mobile, ombre au défilement, e-mails masqués.
 
 const entete = document.querySelector<HTMLElement>('[data-entete]');
 const menu = document.getElementById('menu-mobile') as HTMLDialogElement | null;
@@ -8,10 +8,14 @@ document.querySelector('[data-fermer-menu]')?.addEventListener('click', () => me
 menu?.addEventListener('click', (e) => { if (e.target === menu) menu.close(); });
 menu?.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => menu.close()));
 
-document.querySelector<HTMLSelectElement>('[data-choix-langue]')?.addEventListener('change', (e) => {
-  const valeur = (e.target as HTMLSelectElement).value;
-  try { localStorage.setItem('langue-choisie', '1'); } catch { /* stockage indisponible */ }
-  window.location.href = valeur;
+// Changement de langue : la page traduite garde les dates et voyageurs choisis
+// (paramètres de l'adresse, identiques dans toutes les langues).
+document.querySelectorAll<HTMLAnchorElement>('.langues__lien').forEach((a) => {
+  a.addEventListener('click', () => {
+    if (!location.search) return;
+    const u = new URL(a.href, location.href);
+    if (!u.search) { u.search = location.search; a.href = u.toString(); }
+  });
 });
 
 if (entete) {

@@ -1,0 +1,15 @@
+# English photo captions — le-37-gare-sable-d-or-appartement
+# Légendes en anglais : mêmes noms de fichiers que photos.yml, une ligne par photo.
+# Voir docs/03 (« Légendes en anglais »).
+01-salon.jpg: "Living room with sofa bed"
+02-salon.jpg: "Living room, another view"
+03-cuisine.jpg: "Equipped kitchen"
+04-cuisine.jpg: "Kitchen, another view"
+05-espace-repas.jpg: "Dining area"
+06-espace-repas.jpg: "Dining area, another view"
+07-chambre-1.jpg: "Bedroom 1 with two single beds that can be pushed together"
+08-chambre-1.jpg: "Bedroom 1, another view"
+09-chambre-2.jpg: "Bedroom 2 with two single beds that can be pushed together"
+10-chambre-2.jpg: "Bedroom 2, another view"
+11-salle-de-bain.jpg: "Bathroom with bath"
+12-appartement.jpg: "Another view of the apartment"

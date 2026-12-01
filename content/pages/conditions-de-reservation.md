@@ -3,7 +3,9 @@ titre: "Conditions de réservation"
 description: "Conditions de réservation, de paiement et d'annulation des locations en direct."
 ---
 
-> **Modèle à faire valider** par un professionnel (avocat, notaire ou association de propriétaires). Ces conditions s'appliquent aux réservations faites **en direct** ; les réservations faites sur Airbnb ou Booking.com restent soumises aux conditions de ces plateformes.
+> **Modèle à faire valider** par un professionnel (avocat, notaire ou association de propriétaires).
+
+Ces conditions s'appliquent aux réservations faites **en direct** ; les réservations faites sur Airbnb ou Booking.com restent soumises aux conditions de ces plateformes.
 
 ## 1. Parties
 
@@ -15,7 +17,7 @@ La demande envoyée depuis le site **n'engage aucune des deux parties**. Le Prop
 
 ## 3. Prix
 
-Les prix sont indiqués toutes taxes comprises, à l'exception de la **taxe de séjour**, indiquée séparément et reversée à la commune. Le devis affiché sur le site est indicatif ; seul le prix confirmé par écrit fait foi.
+Les prix sont indiqués toutes taxes comprises, à l'exception de la **taxe de séjour**, indiquée séparément et reversée à la collectivité (au Mans : Le Mans Métropole). Le devis affiché sur le site est indicatif ; seul le prix confirmé par écrit fait foi.
 
 ## 4. Paiement
 

@@ -1,0 +1,63 @@
+---
+// SÉLECTEUR DE DATES de la recherche (accueil) et des filtres (liste).
+// Un bouton ouvre le calendrier des fiches logement dans une fenêtre :
+// 1er clic = arrivée, 2e clic = départ, la fenêtre se ferme seule.
+// Script : src/scripts/choix-dates.ts (moteur : calendrier-plage.ts).
+// Les dates sont transmises comme avant, dans les champs « arrivee » et
+// « depart » (AAAA-MM-JJ) du formulaire. Sans JavaScript, ces deux champs de
+// date restent affichés (classe « js » posée par Base.astro).
+import Icone from './Icone.astro';
+import Calendrier from './Calendrier.astro';
+import { C, D, t, locale } from '../lib/site';
+interface Props { langue: string; variante: 'recherche' | 'filtre'; id: string }
+const { langue, variante, id } = Astro.props;
+// Horizon : le plus lointain des logements (réservable jusqu'à N mois)
+const horizonMois = Math.max(...D.logements.map((l: any) => Number(l.reglesSejour?.horizon_mois) || 18));
+const textes = {
+  choisir: t(langue, 'reservation.choisir'), dates: t(langue, 'liste.dates'),
+  arrivee: t(langue, 'reservation.arrivee'), depart: t(langue, 'reservation.depart'),
+  selection_arrivee: t(langue, 'reservation.selection_arrivee'), selection_depart: t(langue, 'reservation.selection_depart'),
+  nuit_un: t(langue, 'commun.nuit_un'), nuit_plusieurs: t(langue, 'commun.nuit_plusieurs'),
+};
+const titre = `${id}-titre-dates`;
+---
+<div class={`choix-dates choix-dates--${variante}`} data-choix-dates data-locale={locale(langue)} data-premier-jour={C.calendrier.premier_jour_semaine} data-mois-ordi={C.calendrier.mois_affiches_ordinateur} data-mois-mobile={C.calendrier.mois_affiches_mobile} data-horizon-mois={horizonMois} data-textes={JSON.stringify(textes)}>
+  <div class="choix-dates__natif">
+    {variante === 'recherche' ? (
+      <>
+        <div class="recherche__champ">
+          <label for={`${id}-arrivee`}>{t(langue, 'reservation.arrivee')}</label>
+          <input id={`${id}-arrivee`} name="arrivee" type="date" data-date-arrivee />
+        </div>
+        <div class="recherche__champ">
+          <label for={`${id}-depart`}>{t(langue, 'reservation.depart')}</label>
+          <input id={`${id}-depart`} name="depart" type="date" data-date-depart />
+        </div>
+      </>
+    ) : (
+      <>
+        <label class="puce"><Icone nom="calendar-days" /><span class="visuellement-cache">{t(langue, 'reservation.arrivee')}</span><input type="date" name="arrivee" data-f="arrivee" data-date-arrivee style="border:0;background:transparent;min-width:9.5rem" aria-label={t(langue, 'reservation.arrivee')} /></label>
+        <label class="puce"><span class="visuellement-cache">{t(langue, 'reservation.depart')}</span><input type="date" name="depart" data-f="depart" data-date-depart style="border:0;background:transparent;min-width:9.5rem" aria-label={t(langue, 'reservation.depart')} /></label>
+      </>
+    )}
+  </div>
+  {variante === 'recherche' ? (
+    <button type="button" class="choix-dates__bouton" data-ouvrir-dates aria-haspopup="dialog" aria-controls={`${id}-dates`}>
+      <span class="recherche__champ" data-moitie="arrivee"><span class="choix-dates__titre">{t(langue, 'reservation.arrivee')}</span><span class="choix-dates__valeur" data-valeur-arrivee>{t(langue, 'reservation.choisir')}</span></span>
+      <span class="recherche__champ" data-moitie="depart"><span class="choix-dates__titre">{t(langue, 'reservation.depart')}</span><span class="choix-dates__valeur" data-valeur-depart>{t(langue, 'reservation.choisir')}</span></span>
+    </button>
+  ) : (
+    <button type="button" class="puce choix-dates__bouton" data-ouvrir-dates aria-haspopup="dialog" aria-controls={`${id}-dates`}>
+      <Icone nom="calendar-days" /><span class="visuellement-cache" data-prefixe-dates>{t(langue, 'liste.dates')} : </span><span data-valeur-plage>{t(langue, 'liste.dates')}</span>
+    </button>
+  )}
+  <dialog class="dialogue dialogue--dates" id={`${id}-dates`} aria-labelledby={titre}>
+    <div class="dialogue__haut">
+      <h2 id={titre}>{t(langue, 'reservation.choisir_dates')}</h2>
+      <button type="button" class="bouton bouton--icone bouton--fantome" data-fermer-dates><Icone nom="x" label={t(langue, 'commun.fermer')} taille={22} /></button>
+    </div>
+    <div class="dialogue__corps">
+      <Calendrier langue={langue} recherche />
+    </div>
+  </dialog>
+</div>

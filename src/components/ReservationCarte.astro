@@ -3,7 +3,8 @@
 // et fenêtre de demande. Toute la logique est dans src/scripts/reservation.ts.
 import Icone from './Icone.astro';
 import FormulaireDemande from './FormulaireDemande.astro';
-import { D, C, ICONES, t, prix, telLien, waNumero, emailMasque, locale } from '../lib/site';
+import Equivalent from './Equivalent.astro';
+import { D, C, Cl, ICONES, t, prix, telLien, waNumero, emailMasque, locale, equivalent, noteEquivalent } from '../lib/site';
 interface Props { logement: any; etablissement: any; langue: string }
 const { logement: l, etablissement: e, langue } = Astro.props;
 const nom = l.i18n[langue]?.nom ?? l.i18n.fr.nom;
@@ -23,19 +24,23 @@ const cles = ['arrivee', 'depart', 'choisir', 'selection_arrivee', 'selection_de
   'sur_demande_calendrier', 'dates_a_preciser'];
 const textes: Record<string, string> = Object.fromEntries(cles.map((k) => [k, t(langue, `reservation.${k}`)]));
 for (const k of ['nuit_un', 'nuit_plusieurs', 'voyageur_un', 'voyageur_plusieurs']) textes[k] = t(langue, `commun.${k}`);
-textes.objet = t(langue, 'formulaire.objet_demande');
-textes.objetSurDemande = t(langue, 'formulaire.objet_sur_demande');
-textes.mention = C.tarifs.devis.mention;
+textes.mention = Cl(langue).tarifs.devis.mention;
+// Équivalent indicatif en euros (prix en roupies…) : total et caution du devis, résumé de la demande
+textes.indicatif = t(langue, 'prix.indicatif');
+textes.equivalentLecteur = t(langue, 'prix.equivalent_lecteur');
+textes.noteEquivalent = noteEquivalent(l.devise, langue);
 textes.paiementErreur = t(langue, 'paiement.erreur');
 textes.redirection = t(langue, 'paiement.redirection');
 const donnees = {
-  slug: l.slug, nom, langue, locale: locale(langue), devise: l.devise, fuseau: l.fuseau, capacite: l.capacite, animaux: l.regles.animaux, surDemande,
+  // nomEmail : nom en français, pour l'objet et le contenu de l'e-mail (lus par le propriétaire)
+  slug: l.slug, nom, nomEmail: l.i18n[D.langueDefaut]?.nom ?? nom, langue, locale: locale(langue), devise: l.devise, fuseau: l.fuseau, capacite: l.capacite, animaux: l.regles.animaux, surDemande,
   tarif: l.tarif, regles: l.reglesSejour, dispo: l.disponibilites, fraicheurMax: C.calendrier.fraicheur_max_heures,
   moisOrdi: C.calendrier.mois_affiches_ordinateur, moisMobile: C.calendrier.mois_affiches_mobile, premierJour: C.calendrier.premier_jour_semaine,
   suggerer: C.calendrier.suggerer_dates_alternatives, tempsReel: C.calendrier.temps_reel.active ? C.calendrier.temps_reel.url : null,
   devis: C.tarifs.devis.active, afficherPlateforme: barre, paiementNiveau: C.paiement.niveau, workerPaiement: C.paiement.worker_url || null,
-  whatsapp: C.contact.whatsapp && C.boutons_contact.whatsapp ? waNumero(C.contact.whatsapp) : null, messageWhatsapp: C.boutons_contact.message_whatsapp,
+  whatsapp: C.contact.whatsapp && C.boutons_contact.whatsapp ? waNumero(C.contact.whatsapp) : null, messageWhatsapp: Cl(langue).boutons_contact.message_whatsapp,
   textes, formulaireId: 'formulaire-reservation', demo: D.demo,
+  conversion: D.conversion?.[l.devise] ? { [l.devise]: D.conversion[l.devise] } : null,
   icones: Object.fromEntries(Object.entries({ info: 'info', attention: 'triangle-alert', erreur: 'circle-alert', fleche: 'arrow-right' })
     .map(([k, n]) => [k, `<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${ICONES[n] || ''}</svg>`])),
 };
@@ -52,6 +57,7 @@ const voyageursDefaut = Math.min(2, l.capacite);
     <strong>{prix(l.prixAPartirDe.direct, l.devise, langue)}</strong>
     <span class="texte-doux">{t(langue, 'commun.par_nuit')}</span>
     {remise > 0 && barre && <span class="reservation__remise">{t(langue, 'reservation.remise_directe', { pct: remise })}</span>}
+    <Equivalent montant={l.prixAPartirDe.direct} devise={l.devise} langue={langue} class="equivalent--ligne" />
   </div>
   <div class="reservation__choix">
   <div class="dates-choix">
@@ -95,9 +101,10 @@ const voyageursDefaut = Math.min(2, l.capacite);
   </div>
 </aside>
 
-<div class="barre-mobile ne-pas-imprimer" data-barre-mobile>
+<div class={`barre-mobile ne-pas-imprimer${equivalent(l.prixAPartirDe.direct, l.devise) != null ? ' barre-mobile--equivalent' : ''}`} data-barre-mobile>
   <div class="barre-mobile__prix">
     <strong data-barre-prix>{prix(l.prixAPartirDe.direct, l.devise, langue)} <small class="texte-doux">{t(langue, 'commun.par_nuit')}</small></strong>
+    <Equivalent montant={l.prixAPartirDe.direct} devise={l.devise} langue={langue} class="barre-mobile__equivalent" />
     <span data-barre-dates>{t(langue, 'reservation.choisir_dates')}</span>
   </div>
   <button type="button" class="bouton bouton--primaire" data-action-mobile>{t(langue, surDemande ? 'reservation.demander_dispo' : 'reservation.verifier')}</button>

@@ -3,4 +3,20 @@
 # redirections:
 #   - de: /logements/le-mans/ancien-studio/
 #     vers: /logements/le-mans/residence-cathedrale/
-redirections: []
+redirections:
+  # Dossiers des logements renommés le 1er décembre 2026 (numéro de porte ou
+  # nom dans l'identifiant) : les anciennes adresses mènent aux nouvelles.
+  - de: /logements/le-mans/le-84-studio-standard/
+    vers: /logements/le-mans/le-84-1-studio-standard/
+  - de: /logements/le-mans/le-84-appartement-1-chambre/
+    vers: /logements/le-mans/le-84-3-appartement-1-chambre/
+  - de: /logements/le-mans/le-84-grand-appartement/
+    vers: /logements/le-mans/le-84-5-grand-appartement/
+  - de: /logements/le-mans/le-84-studio/
+    vers: /logements/le-mans/le-84-7-studio/
+  - de: /logements/le-mans/le-84-studio-canape-lit/
+    vers: /logements/le-mans/le-84-8-studio-canape-lit/
+  - de: /logements/le-mans/le-47-studio/
+    vers: /logements/le-mans/le-47-sagebien-studio/
+  - de: /logements/le-mans/le-37-gare-appartement/
+    vers: /logements/le-mans/le-37-gare-sable-d-or-appartement/

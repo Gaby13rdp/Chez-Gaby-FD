@@ -57,11 +57,21 @@ Dans le dossier `photos/` de chaque logement, le fichier `photos.yml` contient u
 
 Les légendes décrivent la photo pour les personnes malvoyantes (lecteurs d'écran) et aident Google à comprendre vos images. Une photo sans légende reçoit automatiquement un texte de remplacement (« Studio Cathédrale — photo 3 ») et un avertissement est affiché lors de la publication.
 
+**Légendes en anglais** : même principe dans le fichier `photos.en.yml`, à côté de `photos.yml`, avec les mêmes noms de fichiers :
+
+```yaml
+01-salon.jpg: "Bright living room with sofa bed"
+02-chambre.jpg: "Bedroom with 160 × 200 double bed"
+```
+
+Une photo ajoutée, renommée ou supprimée se reporte dans les deux fichiers. Sans légende anglaise, la page anglaise reprend la légende française.
+
 ### 7. Remplacer ou supprimer une photo
 
 - **Remplacer** : envoyez la nouvelle photo **avec exactement le même nom** : elle remplace l'ancienne.
 - **Supprimer** : sur github.com, cliquez sur la photo, puis sur l'icône **corbeille** (*Delete file*, ou menu **⋯** › *Delete file*) › **Commit changes**. Dans Pages CMS : bibliothèque de photos › photo › **Delete**.
 - Après une suppression, retirez sa ligne dans `photos.yml` (sinon un avertissement vous le rappelle).
+- **Changer la photo de couverture** (de préférence une photo horizontale, mieux cadrée sur les cartes et les aperçus de partage) : envoyez la nouvelle photo sous un nom qui commence par `00-` (ex. `00-piece-de-vie.jpg`), qui passe avant `01-…`, et ajoutez sa légende dans `photos.yml` et `photos.en.yml`. Ou placez-la en premier dans **Photos : légendes et ordre** (Pages CMS). Ne renommez pas les photos importées : le prochain import retéléchargerait les noms qui manquent (`config/photos-a-importer.yml`). Une photo ajoutée à la main n'est jamais touchée par l'import.
 
 ### 8. Droits à l'image
 
@@ -105,7 +115,7 @@ le-84:                                   # dossier de l'adresse (content/etablis
       fichier: 01-facade.jpg
       legende: "Façade de l'immeuble du 84 rue Gambetta"
   logements:
-    le-84-studio-standard:               # dossier du logement (content/logements/le-84-studio-standard)
+    le-84-1-studio-standard:             # dossier du logement (content/logements/le-84-1-studio-standard)
       - url: https://cf.bstatic.com/…
         fichier: 01-piece-de-vie.jpg     # 01 = photo de couverture
         legende: "Pièce de vie avec lit double et vue sur la ville"

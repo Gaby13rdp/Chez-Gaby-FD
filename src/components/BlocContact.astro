@@ -1,6 +1,6 @@
 ---
 import Icone from './Icone.astro';
-import { C, t, lienRoute, telLien, telAffiche, waNumero, emailMasque, titreMarque } from '../lib/site';
+import { C, Cl, t, lienRoute, telLien, telAffiche, waNumero, emailMasque, titreMarque } from '../lib/site';
 interface Props { langue: string; titre?: string; texte?: string }
 const { langue, titre = t(langue, 'accueil.contact_titre'), texte = t(langue, 'accueil.contact_texte') } = Astro.props;
 const mail = emailMasque(C.contact.email);
@@ -9,7 +9,7 @@ const contact = lienRoute('page', 'contact', langue);
 <div class="contact-bloc">
   <div>
     <h2 set:html={titreMarque(titre)} />
-    <p class="chapeau" style="margin:0">{texte} {C.contact.delai_reponse && <span>{C.contact.delai_reponse}.</span>}</p>
+    <p class="chapeau" style="margin:0">{texte} {Cl(langue).contact.delai_reponse && <span>{Cl(langue).contact.delai_reponse}.</span>}</p>
   </div>
   <div class="contact-boutons">
     {C.contact.whatsapp && C.boutons_contact.whatsapp && <a class="bouton bouton--primaire" href={`https://wa.me/${waNumero(C.contact.whatsapp)}`} target="_blank" rel="noopener noreferrer"><Icone nom="message-circle" />WhatsApp</a>}

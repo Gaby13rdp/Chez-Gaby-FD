@@ -4,7 +4,8 @@
 // en a une (2 logements ou plus), sinon directement vers son logement unique.
 import Icone from './Icone.astro';
 import Photo from './Photo.astro';
-import { C, t, tn, lien, prix, logement, loc } from '../lib/site';
+import Equivalent from './Equivalent.astro';
+import { nomPays, C, t, tn, lien, prix, logement, loc } from '../lib/site';
 interface Props { etablissement: any; langue: string; titreNiveau?: 'h2' | 'h3' }
 const { etablissement: e, langue, titreNiveau = 'h3' } = Astro.props;
 const txt = loc(e, langue);
@@ -21,10 +22,10 @@ const Titre = titreNiveau;
 ---
 <article class="carte carte--adresse" data-adresse={e.slug}>
   <div class="carte__visuel">
-    <Photo photo={photo} tailles="(min-width: 1240px) 380px, (min-width: 700px) 45vw, 100vw" largeurCible={480} />
+    <Photo photo={photo} langue={langue} tailles="(min-width: 1240px) 380px, (min-width: 700px) 45vw, 100vw" largeurCible={480} />
   </div>
   <div class="carte__corps">
-    <span class="carte__lieu"><Icone nom="map-pin" taille={14} />{e.ville}, {e.pays}</span>
+    <span class="carte__lieu"><Icone nom="map-pin" taille={14} />{e.ville}, {nomPays(e, langue)}</span>
     <Titre class="carte__titre"><a href={url}>{txt.nom}</a></Titre>
     <div class="carte__infos">
       <span>{t(langue, `types.${e.type}`)}</span>
@@ -37,6 +38,7 @@ const Titre = titreNiveau;
         <span class="texte-doux">{t(langue, 'commun.a_partir_de')}</span>
         <strong>{prix(prixMin, e.devise, langue)}</strong>
         <span class="texte-doux">{t(langue, 'commun.par_nuit')}</span>
+        <Equivalent montant={prixMin} devise={e.devise} langue={langue} class="equivalent--ligne" />
       </div>
     )}
     {surDemande && <span class="carte__mention"><Icone nom="message-circle" taille={14} />{t(langue, 'commun.reservation_sur_demande')}</span>}

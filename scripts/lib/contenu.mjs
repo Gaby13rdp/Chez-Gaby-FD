@@ -41,6 +41,12 @@ function chargerDossiers(collection, schema, quoi, ctx, rapport, type) {
     const fichier = C(collection, dossier, 'index.md');
     if (!existsSync(fichier)) {
       const autres = listerFichiers(C(collection, dossier), ['md']);
+      // Dossier qui ne contient qu'une traduction (ex. créé par erreur depuis
+      // la rubrique « Anglais · … » de Pages CMS) : ignoré, sans bloquer le site.
+      if (autres.length && autres.every((f) => /^index\.(en|id)\.md$/.test(f))) {
+        rapport.avertissement(`Le dossier « content/${collection}/${dossier} » ne contient qu'une traduction (${autres.join(', ')}) : il est ignoré. Une traduction se place dans le dossier de la fiche en français, à côté de son index.md (docs/02, « Traduire le site »).`, C(collection, dossier));
+        continue;
+      }
       rapport.erreur(`Le dossier « content/${collection}/${dossier} » ne contient pas de fichier « index.md »${autres.length ? ` (trouvé : ${autres.join(', ')} — renommez-le en index.md)` : ''}.`, C(collection, dossier));
       continue;
     }
@@ -99,7 +105,20 @@ export function listerPhotos(dossier, legendesFormulaire = [], rapport, fichierC
       rapport.avertissement(`Nom de photo à simplifier : « ${f} » (minuscules, sans accents ni espaces, ex. « ${slugifier(f.replace(/\.[^.]+$/, ''))}.${f.split('.').pop().toLowerCase()} »).`, `${dossierPhotos}/${f}`);
     }
   }
-  return tries.map((f) => ({ fichier: `${dossierPhotos}/${f}`, nom: f, legende: legendes[f] || '' }));
+  // Légendes traduites : photos.en.yml (et photos.id.yml), même format que photos.yml
+  const traduites = {};
+  for (const l of ['en', 'id']) {
+    const f = `${dossierPhotos}/photos.${l}.yml`;
+    if (!existsSync(f)) continue;
+    try {
+      const y = lireYaml(f);
+      if (estObjet(y)) for (const [k, v] of Object.entries(y)) {
+        if (!fichiers.includes(k)) rapport.avertissement(`photos.${l}.yml : la légende de « ${k} » ne correspond à aucune photo du dossier.`, f);
+        else if (String(v ?? '').trim()) (traduites[k] ||= {})[l] = String(v).trim();
+      }
+    } catch (e) { rapport.erreur(e.message, f); }
+  }
+  return tries.map((f) => ({ fichier: `${dossierPhotos}/${f}`, nom: f, legende: legendes[f] || '', legendesTraduites: traduites[f] || null }));
 }
 
 export function chargerContenus(ctx, rapport) {
@@ -123,8 +142,17 @@ export function chargerContenus(ctx, rapport) {
     avis.push({ id: nom.replace(/\.md$/, ''), fichier, ...d, texte: lu.corps.trim() });
   }
 
+  // Traductions sans version française (ex. « faq.en.md » sans « faq.md ») : signalées
+  const orphelines = (dossier, fichiers) => {
+    for (const nom of fichiers) {
+      const m = /^(.+)\.(en|id)\.md$/.exec(nom);
+      if (m && !fichiers.includes(`${m[1]}.md`)) rapport.avertissement(`La traduction « content/${dossier}/${nom} » n'a pas de version française (« ${m[1]}.md ») : elle est ignorée. Le nom d'une traduction reprend celui du fichier français, suivi de .${m[2]}.md.`, C(dossier, nom));
+    }
+  };
+
   // Guides locaux
   const guides = [];
+  orphelines('guides-locaux', listerFichiers(C('guides-locaux'), ['md']));
   for (const nom of listerFichiers(C('guides-locaux'), ['md'])) {
     if (/\.(en|id)\.md$/.test(nom)) continue;
     const fichier = C('guides-locaux', nom);
@@ -133,12 +161,13 @@ export function chargerContenus(ctx, rapport) {
     const slug = nom.replace(/\.md$/, '');
     if (slugifier(slug) !== slug) { rapport.erreur(`Nom de fichier de guide invalide « ${nom} » (minuscules, sans accents ni espaces).`, fichier); continue; }
     const d = valider(lu.donnees, schemaGuide, { ...ctx, fichier, quoi: `Guide « ${slug} »` });
-    guides.push({ slug, fichier, ...d, corps: lu.corps.trim() });
+    guides.push({ slug, fichier, ...d, corps: lu.corps.trim(), traductions: lireTraductions(C('guides-locaux', slug), 'guide', ctx, rapport) });
   }
 
   // Pages
   const pages = {};
   let accueil = null;
+  orphelines('pages', listerFichiers(C('pages'), ['md']));
   for (const nom of listerFichiers(C('pages'), ['md'])) {
     if (/\.(en|id)\.md$/.test(nom)) continue;
     const fichier = C('pages', nom);

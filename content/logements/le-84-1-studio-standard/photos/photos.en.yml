@@ -1,0 +1,10 @@
+# English photo captions — le-84-1-studio-standard
+# Légendes en anglais : mêmes noms de fichiers que photos.yml, une ligne par photo.
+# Voir docs/03 (« Légendes en anglais »).
+01-piece-de-vie.jpg: "Living area with double bed and view over the city"
+02-coin-nuit.jpg: "Sleeping area with double bed"
+03-coin-cuisine.jpg: "Equipped kitchen area"
+04-salle-d-eau.jpg: "Shower room"
+05-studio.jpg: "Another view of the studio"
+06-studio.jpg: "Another view of the studio"
+07-studio.jpg: "Another view of the studio"

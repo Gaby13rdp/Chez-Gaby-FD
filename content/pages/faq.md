@@ -22,13 +22,17 @@ questions:
     reponse: "Les horaires d'arrivée et de départ figurent sur chaque logement. Au Mans, l'arrivée est autonome : vous recevez toutes les instructions avant votre venue. À la Villa Sagara, l'équipe vous accueille sur place. Une arrivée plus tôt ou un départ plus tard est souvent possible : demandez-nous."
   - categorie: Séjour
     question: "Les animaux sont-ils acceptés ?"
-    reponse: "Au 84, les animaux sont acceptés sur demande, sans supplément. Ils ne sont pas acceptés au 47 ni à la Villa Sagara."
+    reponse: "Au 84, les animaux sont acceptés sur demande, sans supplément. Ils ne sont pas acceptés au 47, au 37 Gare ni à la Villa Sagara."
   - categorie: Séjour
     question: "Le linge est-il fourni ?"
     reponse: "Oui, les draps et serviettes sont fournis et les lits sont faits à votre arrivée, sauf mention contraire."
   - categorie: Annulation
     question: "Que se passe-t-il si j'annule ?"
     reponse: "Les conditions d'annulation dépendent du logement et figurent sur sa page ainsi que dans nos conditions de réservation."
+# Référencement : titre et description pour Google
+seo:
+  titre: "Questions fréquentes : réserver en direct"
+  description: "Réservation, paiement, arrivée, annulation : toutes les réponses à vos questions sur nos locations au Mans et à Bali, réservées en direct."
 ---
 
 Vous ne trouvez pas votre réponse ? [Contactez-nous](/contact/) : nous répondons rapidement.

@@ -6,7 +6,7 @@
 // 4. aucune donnée secrète ou privée dans les fichiers publiés ;
 // 5. aucune métadonnée (EXIF/GPS) dans les images publiées.
 
-import { readFileSync, writeFileSync, existsSync, readdirSync, mkdirSync, statSync } from 'node:fs';
+import { readFileSync, writeFileSync, existsSync, readdirSync, mkdirSync, statSync, renameSync, rmSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import sharp from 'sharp';
 import { chemin, lireYaml, relatif } from './lib/outils.mjs';
@@ -29,6 +29,16 @@ function lister(dossier) {
   return res;
 }
 
+// 0. Pages 404 des autres langues : dist/en/404/index.html → dist/en/404.html
+//    (Cloudflare sert la page 404 la plus proche de l'adresse demandée).
+for (const l of donnees.langues.filter((x) => x !== donnees.langueDefaut)) {
+  const dossier404 = join(DIST, l, '404');
+  if (existsSync(join(dossier404, 'index.html'))) {
+    renameSync(join(dossier404, 'index.html'), join(DIST, l, '404.html'));
+    rmSync(dossier404, { recursive: true, force: true });
+  }
+}
+
 // 1. Redirections ------------------------------------------------------------
 const redirections = [];
 if (existsSync(chemin('config/redirections.yml'))) {
@@ -38,11 +48,16 @@ if (existsSync(chemin('config/redirections.yml'))) {
       if (!x?.de || !x?.vers) continue;
       const de = '/' + String(x.de).replace(/^\/+|\/+$/g, '') + '/';
       const vers = '/' + String(x.vers).replace(/^\/+|\/+$/g, '') + '/';
-      if (existsSync(join(DIST, de, 'index.html'))) { rapport.avertissement(`Redirection ignorée : la page « ${de} » existe toujours.`); continue; }
+      // Une page de redirection créée lors d'un passage précédent (npm run
+      // verifier-liens sur un dist/ existant) est simplement réécrite.
+      const pageExistante = join(DIST, de, 'index.html');
+      const estRedirection = existsSync(pageExistante) && /<title>Page déplacée<\/title>[\s\S]*http-equiv="refresh"/.test(readFileSync(pageExistante, 'utf8'));
+      if (existsSync(pageExistante) && !estRedirection) { rapport.avertissement(`Redirection ignorée : la page « ${de} » existe toujours.`); continue; }
       redirections.push({ de, vers });
       const cible = `${base}${vers}`;
       mkdirSync(join(DIST, de), { recursive: true });
-      writeFileSync(join(DIST, de, 'index.html'), `<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Page déplacée</title><meta name="robots" content="noindex"><link rel="canonical" href="${adresse.origine}${cible}"><meta http-equiv="refresh" content="0; url=${cible}"></head><body><p>Cette page a été déplacée : <a href="${cible}">continuer</a>.</p></body></html>`);
+      // DOCTYPE en majuscules : règle « doctype-style » de html-validate (Contrôle qualité)
+      writeFileSync(join(DIST, de, 'index.html'), `<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><title>Page déplacée</title><meta name="robots" content="noindex"><link rel="canonical" href="${adresse.origine}${cible}"><meta http-equiv="refresh" content="0; url=${cible}"></head><body><p>Cette page a été déplacée : <a href="${cible}">continuer</a>.</p></body></html>`);
     }
   } catch (e) { rapport.erreur(e.message, chemin('config/redirections.yml')); }
 }

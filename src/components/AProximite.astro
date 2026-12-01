@@ -1,0 +1,42 @@
+---
+// « À PROXIMITÉ » : lieux autour d'une adresse (rubrique « a_proximite » de
+// l'établissement), regroupés par catégorie. Utilisé par la fiche logement et
+// par la page d'une adresse.
+// Mise en page régulière : la catégorie à gauche (au-dessus sur téléphone) ;
+// pour chaque lieu, le nom, la distance toujours en haut à droite sur la ligne
+// du nom, et la précision éventuelle dessous. Un trait entre deux catégories,
+// un pointillé entre deux lieux.
+import Icone from './Icone.astro';
+import { t } from '../lib/site';
+interface Props { lieux: any[]; langue: string; niveau?: 3 | 4 }
+const { lieux = [], langue, niveau = 3 } = Astro.props;
+const ICONES: Record<string, string> = {
+  transports: 'tram-front', commerces: 'shopping-bag', restaurants: 'utensils', activites: 'compass', nature: 'trees',
+  plages: 'waves-horizontal', culture: 'landmark', sante: 'heart-pulse', autre: 'map-pin',
+};
+// Catégories dans l'ordre de leur première apparition (ordre saisi dans la fiche)
+const groupes: [string, any[]][] = [];
+for (const lieu of lieux) {
+  const g = groupes.find(([c]) => c === lieu.categorie);
+  if (g) g[1].push(lieu); else groupes.push([lieu.categorie, [lieu]]);
+}
+const Titre = `h${niveau}`;
+---
+{groupes.length > 0 && (
+  <div class="proximite">
+    {groupes.map(([categorie, liste]) => (
+      <div class="proximite__groupe">
+        <Titre class="proximite__titre"><Icone nom={ICONES[categorie] || 'map-pin'} taille={18} />{t(langue, `proximite.${categorie}`)}</Titre>
+        <ul class="proximite__lieux">
+          {liste.map((lieu) => (
+            <li class="proximite__lieu">
+              <span class="proximite__nom">{lieu.nom}</span>
+              {lieu.distance && <span class="proximite__distance">{lieu.distance}</span>}
+              {lieu.description && <span class="proximite__precision">{lieu.description}</span>}
+            </li>
+          ))}
+        </ul>
+      </div>
+    ))}
+  </div>
+)}

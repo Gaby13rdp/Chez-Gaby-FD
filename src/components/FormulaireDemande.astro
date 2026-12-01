@@ -2,19 +2,21 @@
 // Formulaire de demande (réservation) ou de contact. L'envoi est géré par
 // src/scripts/formulaire.ts selon le prestataire choisi (config/site.yml).
 import Icone from './Icone.astro';
-import { D, C, t, lienRoute, telLien, telAffiche, waNumero, emailMasque } from '../lib/site';
-interface Props { langue: string; mode: 'reservation' | 'contact'; logements?: { slug: string; nom: string }[]; id?: string }
+import { D, C, Cl, t, lienRoute, telLien, telAffiche, waNumero, emailMasque } from '../lib/site';
+interface Props { langue: string; mode: 'reservation' | 'contact'; logements?: { slug: string; nom: string; nomEmail?: string }[]; id?: string }
 const { langue, mode, logements = [], id = `formulaire-${mode}` } = Astro.props;
 const f = D.formulaire;
 const heures = Array.from({ length: 16 }, (_, i) => `${String(8 + i).padStart(2, '0')}:00`);
 const mail = emailMasque(C.contact.email);
 const confidentialite = lienRoute('page', 'confidentialite', langue);
+// Case de consentement : le lien « Confidentialité » s'insère à la place de {lien} (une seule mention)
+const [consentementAvant, consentementApres = ''] = t(langue, 'formulaire.consentement').split('{lien}');
 const textes = {
   envoi: t(langue, 'formulaire.envoi'), erreur: t(langue, 'formulaire.erreur'), erreurChamp: t(langue, 'formulaire.erreur_champ'),
   erreurEmail: t(langue, 'formulaire.erreur_email'), erreurRequis: t(langue, 'formulaire.erreur_requis'), erreurConsentement: t(langue, 'formulaire.erreur_consentement'),
   succesTitre: t(langue, 'formulaire.succes_titre'), succesTexte: t(langue, 'formulaire.succes_texte'), succesMessage: t(langue, 'formulaire.succes_message'),
-  mailtoInfo: t(langue, 'formulaire.mailto_info'), objetDemande: t(langue, 'formulaire.objet_demande'), objetContact: t(langue, 'formulaire.objet_contact'),
-  delai: C.contact.delai_reponse || '', nouvelle: t(langue, 'formulaire.nouvelle_demande'),
+  mailtoInfo: t(langue, 'formulaire.mailto_info'),
+  delai: Cl(langue).contact.delai_reponse || '', nouvelle: t(langue, 'formulaire.nouvelle_demande'),
 };
 const configEnvoi = {
   prestataire: f.prestataire, action: f.action, cle: f.cle || '', destinataire: [mail.u, mail.d], marque: C.marque.nom, langue,
@@ -28,7 +30,7 @@ const configEnvoi = {
       <label for={`${id}-logement`}>{t(langue, 'nav.logements')}</label>
       <select id={`${id}-logement`} name="logement">
         <option value="">—</option>
-        {logements.map((l) => <option value={l.nom}>{l.nom}</option>)}
+        {logements.map((l) => <option value={l.nomEmail || l.nom}>{l.nom}</option>)}
       </select>
     </div>
   )}
@@ -74,7 +76,7 @@ const configEnvoi = {
   <div class="champ">
     <label class="case">
       <input type="checkbox" name="consentement" required aria-describedby={`${id}-consentement-err`} />
-      <span>{t(langue, 'formulaire.consentement')} {confidentialite && <a href={confidentialite} target="_blank">{t(langue, 'pied.confidentialite')}</a>}</span>
+      <span>{consentementAvant}{confidentialite ? <a href={confidentialite} target="_blank">{t(langue, 'pied.confidentialite')}</a> : t(langue, 'pied.confidentialite')}{consentementApres}</span>
     </label>
     <span class="champ__erreur" id={`${id}-consentement-err`} hidden></span>
   </div>

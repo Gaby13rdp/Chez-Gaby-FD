@@ -4,6 +4,9 @@
 # Copie le modèle prêt à l'emploi (content/_modeles/logement, et l'adresse si
 # elle est nouvelle) puis met le site à jour. Sans photo, le logement reste
 # masqué jusqu'à l'arrivée de sa photo 01. Voir docs/10 et docs/11.
+# Calendriers : ce workflow ne peut pas modifier sync-calendriers.yml (GitHub
+# interdit à un workflow de modifier un fichier de workflow). Le résumé de
+# l'exécution donne les 3 lignes à y ajouter à la main.
 # ─────────────────────────────────────────────────────────────────────────────
 name: Créer un logement
 
@@ -11,7 +14,11 @@ on:
   workflow_dispatch:
     inputs:
       nom:
-        description: "Nom affiché (ex. « Le 37 » ou « 13 Rue de la Paille – Studio 1 »)"
+        description: "Nom affiché, sans numéro de porte (ex. « Le 84 – Studio », « Le 37 »)"
+        type: string
+        required: true
+      nom_interne:
+        description: "Nom interne, jamais affiché : adresse – porte (ou nom) – type (ex. « Le 84 – 2 – Studio »). Donne le dossier et les secrets"
         type: string
         required: true
       etablissement:
@@ -108,6 +115,7 @@ jobs:
         run: node scripts/nouveau-logement.mjs
         env:
           NOM: ${{ inputs.nom }}
+          NOM_INTERNE: ${{ inputs.nom_interne }}
           ETABLISSEMENT: ${{ inputs.etablissement }}
           TYPE: ${{ inputs.type }}
           CAPACITE: ${{ inputs.capacite }}

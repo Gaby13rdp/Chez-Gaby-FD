@@ -7,9 +7,10 @@ import CarteEtablissement from '../components/CarteEtablissement.astro';
 import Avantages from '../components/Avantages.astro';
 import Avis from '../components/Avis.astro';
 import Faq from '../components/Faq.astro';
+import ChoixDates from '../components/ChoixDates.astro';
 import BlocContact from '../components/BlocContact.astro';
 import BarreContact from '../components/BarreContact.astro';
-import { D, C, t, tn, lienRoute, loc, logement, htmlAvecBase, ogPhoto, titreMarque } from '../lib/site';
+import { Cl, D, C, t, tn, lienRoute, loc, logement, htmlAvecBase, ogPhoto, titreMarque } from '../lib/site';
 import { organisation, listeLd, faq as faqLd } from '../lib/jsonld';
 
 const { route } = Astro.props;
@@ -24,12 +25,14 @@ const avis = D.avis.slice(0, C.avis.nombre_accueil);
 const liste = lienRoute('liste', 'logements', langue);
 const capaciteMax = Math.max(...D.logements.map((l: any) => l.capacite));
 const jsonld = [organisation(langue), listeLd(vedette, langue), txt.faq?.length ? faqLd(txt.faq) : null];
+// Paragraphe « Nos adresses » (case « Paragraphe Nos adresses » des sections de l'accueil)
+const paragrapheAdresses = a.sections?.paragraphe_adresses !== false ? (txt.paragrapheAdressesHtml || '') : '';
 ---
-<Base langue={langue} titre={txt.seo?.titre || ''} description={txt.seo?.description || C.seo.description} chemin={route.chemin} alternatives={route.alternatives} noindex={route.noindex} image={ogPhoto(heros)} jsonld={jsonld}>
+<Base langue={langue} titre={txt.seo?.titre || ''} description={txt.seo?.description || Cl(langue).seo.description} chemin={route.chemin} alternatives={route.alternatives} noindex={route.noindex} image={ogPhoto(heros)} jsonld={jsonld}>
   <section class="heros">
-    <div class="heros__image"><Photo photo={heros} tailles="100vw" prioritaire largeurCible={1920} /></div>
+    <div class="heros__image"><Photo photo={heros} tailles="100vw" prioritaire largeurCible={1920} alt={a.image ? txt.image_alt : undefined} langue={langue} /></div>
     <div class="conteneur heros__contenu">
-      {C.badges.length > 0 && <div class="badges">{C.badges.map((b: any) => <span class="badge"><Icone nom={b.icone} />{b.texte}</span>)}</div>}
+      {Cl(langue).badges.length > 0 && <div class="badges">{Cl(langue).badges.map((b: any) => <span class="badge"><Icone nom={b.icone} />{b.texte}</span>)}</div>}
       <h1 class="apparition" set:html={titreMarque(txt.titre)} />
       {txt.sous_titre && <p class="heros__sous-titre apparition">{txt.sous_titre}</p>}
       <form class="recherche apparition" action={liste} method="get" role="search" aria-label={t(langue, 'accueil.rechercher')}>
@@ -42,14 +45,7 @@ const jsonld = [organisation(langue), listeLd(vedette, langue), txt.faq?.length 
             </select>
           </div>
         )}
-        <div class="recherche__champ">
-          <label for="r-arrivee">{t(langue, 'reservation.arrivee')}</label>
-          <input id="r-arrivee" name="arrivee" type="date" data-date-min />
-        </div>
-        <div class="recherche__champ">
-          <label for="r-depart">{t(langue, 'reservation.depart')}</label>
-          <input id="r-depart" name="depart" type="date" data-date-min />
-        </div>
+        <ChoixDates langue={langue} variante="recherche" id="r" />
         <div class="recherche__champ">
           <label for="r-voyageurs">{t(langue, 'reservation.voyageurs')}</label>
           <select id="r-voyageurs" name="voyageurs">
@@ -61,9 +57,9 @@ const jsonld = [organisation(langue), listeLd(vedette, langue), txt.faq?.length 
     </div>
   </section>
 
-  {txt.corpsHtml && (
+  {(txt.corpsHtml || paragrapheAdresses) && (
     <section class="section--compacte">
-      <div class="conteneur--etroit prose" style="text-align:center; margin-inline:auto; font-size: 1.1rem" set:html={htmlAvecBase(txt.corpsHtml)} />
+      <div class="conteneur--etroit prose" style="text-align:center; margin-inline:auto; font-size: 1.1rem" set:html={htmlAvecBase((txt.corpsHtml || "") + paragrapheAdresses)} />
     </section>
   )}
 
@@ -112,7 +108,7 @@ const jsonld = [organisation(langue), listeLd(vedette, langue), txt.faq?.length 
   )}
 
   {a.sections.avantages && C.pourquoi_reserver_en_direct.active && (
-    <section class="section section--alt"><div class="conteneur"><Avantages /></div></section>
+    <section class="section section--alt"><div class="conteneur"><Avantages langue={langue} /></div></section>
   )}
 
   {a.sections.avis && avis.length > 0 && (
@@ -140,16 +136,8 @@ const jsonld = [organisation(langue), listeLd(vedette, langue), txt.faq?.length 
   )}
   <BarreContact slot="fin" langue={langue} />
   <script>
-    // Dates minimales (aujourd'hui) et départ après l'arrivée
-    const aujourd = new Date().toISOString().slice(0, 10);
-    const arr = document.getElementById('r-arrivee') as HTMLInputElement | null;
-    const dep = document.getElementById('r-depart') as HTMLInputElement | null;
-    document.querySelectorAll<HTMLInputElement>('[data-date-min]').forEach((i) => { i.min = aujourd; });
-    arr?.addEventListener('change', () => {
-      if (!dep || !arr.value) return;
-      const lendemain = new Date(Date.parse(arr.value) + 86400000).toISOString().slice(0, 10);
-      dep.min = lendemain;
-      if (!dep.value || dep.value <= arr.value) dep.value = lendemain;
-    });
+    // Choix des dates : calendrier des fiches (arrivée puis départ en 2 clics)
+    import { brancherChoixDates } from '../scripts/choix-dates';
+    document.querySelectorAll<HTMLElement>('[data-choix-dates]').forEach((r) => brancherChoixDates(r));
   </script>
 </Base>

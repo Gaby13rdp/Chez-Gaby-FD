@@ -36,12 +36,15 @@ Chaque ligne vaut `auto` par défaut (= la valeur de l'identité choisie). Rempl
   police_texte: auto        # auto | montserrat | inter | systeme
   logo: auto                # auto | chez-gaby | 24h-du-mans | le-mans-classic | fete-nationale | marche-de-noel | texte
   illustrations: auto       # auto | oui | non (panorama du Mans, pastilles décoratives)
+  croquis_fond_sombre: jaune # panorama du Mans en mode sombre : jaune | creme
   cadre_partage: auto       # cadre des images de partage : auto | 1 | 2 | 3 | 4 | aucun
   arrondi: auto             # auto | aucun | petit | moyen | grand
   mode_sombre_auto: true    # suit le réglage clair/sombre du téléphone
 ```
 
 Exemples : garder la charte mais avec le logo texte → `logo: texte` ; apparence classique avec le logo de la charte → `identite: classique` et `logo: chez-gaby`. Les décors propres à la charte (point jaune, trait sous les surtitres, pied de page bleu) suivent les **couleurs** `chez-gaby`.
+
+**Croquis du Mans en mode sombre** (`croquis_fond_sombre`) : sur fond clair, le panorama du pied de page reste bleu. En mode sombre (téléphone ou ordinateur réglé en sombre), il passe en **jaune** (réglage par défaut) ou en **crème** : remplacez `jaune` par `creme` pour changer, et inversement. Les deux dessins sont dans `public/marque/` (`illustration-panorama-le-mans-jaune.svg`, `illustration-panorama-le-mans-creme.svg`).
 
 ### 1.3 Logos des événements : à la main ou automatiquement
 
@@ -130,6 +133,26 @@ Pour une saison ou une période spéciale, `au` est la **dernière nuit** compri
 Par défaut, une seule remise s'applique (la plus avantageuse). `remises_cumulables: true` les additionne (plafond 90 %).
 
 Les prix sont arrondis selon l'établissement (`arrondi_prix` : `1` = à l'euro ; `1000` pour les roupies indonésiennes).
+
+### Équivalent en euros des prix en roupies
+
+Pour la Villa Sagara, chaque prix en roupies est suivi de son **équivalent indicatif en euros** : « ≈ 127 € (indicatif) » sous le prix « à partir de », sur les cartes de la liste, dans la barre du téléphone, et dans le devis (total et dépôt de garantie seulement). Une phrase rappelle que **seul le prix en roupies fait foi**. Les montants sont arrondis à l'euro (à la dizaine d'euros au-delà de 1 000 €).
+
+Réglage dans `config/site.yml`, rubrique `equivalent_euros` :
+
+```yaml
+equivalent_euros:
+  active: true            # false = jamais d'équivalent en euros
+  source: bce             # bce = taux de la Banque centrale européenne ; fixe = taux de secours
+  taux_secours:
+    - devise: IDR
+      taux: 20136.83      # roupies pour 1 €
+      date: "2026-11-27"
+```
+
+- Avec `source: bce`, le site lit le **taux de référence de la BCE** (publié chaque jour ouvré vers 16 h) à chaque publication du site, c'est-à-dire au moins toutes les 4 heures grâce à la synchronisation des calendriers (`synchronisation: republier_toutes_les_heures`). Si la BCE ne répond pas, il prend le **taux de secours** et l'onglet Actions affiche un avertissement : rien à faire si c'est ponctuel.
+- Avec `source: fixe`, le taux de secours est toujours utilisé. Un avertissement apparaît s'il date de plus de 3 mois : mettez-le à jour (taux du jour sur le site de la BCE, page « Euro foreign exchange reference rates »).
+- Les prix en euros (Le Mans) ne sont jamais convertis.
 
 ## 4. Le devis affiché aux voyageurs
 

@@ -132,6 +132,12 @@ Les transactions réalisées en Indonésie doivent en principe se faire en **rou
 - [ ] Conditions de réservation relues : acompte ou arrhes, annulation, caution, dépôt.
 - [ ] Modèle de fiche de police prêt pour les voyageurs étrangers.
 - [ ] Villa à Bali : NIB et KBLI via l'exploitant ou la société, PBJT, APOA organisés.
+- [ ] Téléservice national d'enregistrement (annoncé pour le 4e trimestre 2026) : vérifier s'il est ouvert ; enregistrer chaque logement du Mans et reporter le numéro dans sa fiche (champ « Numéro d'enregistrement »).
+- [ ] Mentions légales : la phrase « Les logements situés en France sont déclarés en mairie » doit être vraie au moment du passage en mode réel (déclarations faites).
+- [ ] Confidentialité : faire valider la mention des destinataires situés hors de l'Union européenne (Cloudflare, Google, prestataire du formulaire) et, le cas échéant, le cadre de ces transferts.
+- [ ] Villa Sagara : préciser dans les conditions la monnaie et le moyen de paiement (prix en roupies) et le droit applicable (article 11).
+
+Revue des pages légales du 1er décembre 2026 : les mentions « À COMPLÉTER » restantes (éditeur, adresse, directeur de la publication, médiateur, acompte ou arrhes, délai de restitution de la caution, assurance, droit applicable hors de France) bloquent volontairement le passage en mode réel tant qu'elles ne sont pas remplies.
 
 ## Sources principales (consultées en octobre 2026)
 

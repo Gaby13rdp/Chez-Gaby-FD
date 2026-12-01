@@ -23,11 +23,9 @@ Lorsque vous envoyez une demande, nous recevons : votre nom, votre adresse e-mai
 
 ## Destinataires
 
-Vos données ne sont ni vendues ni cédées. Elles transitent par notre service d'envoi de formulaires : {{formulaire.prestataire_texte}}
+Vos données ne sont ni vendues ni cédées. Elles transitent par notre service d'envoi de formulaires : {{formulaire.prestataire_texte}} Le site est hébergé par Cloudflare, qui transfère aussi les e-mails adressés à {{contact.email_texte}} vers notre messagerie Gmail (Google).
 
 ## Cookies et mesure d'audience
-
-## Mesure d'audience
 
 Le site utilise Cloudflare Web Analytics pour mesurer sa fréquentation (pages consultées, site de provenance, pays, type d'appareil, temps de chargement). Ce service ne dépose aucun cookie et ne suit pas les visiteurs individuellement. Les données sont traitées par Cloudflare, hébergeur du site.
 

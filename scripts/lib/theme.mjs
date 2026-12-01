@@ -110,6 +110,21 @@ const assombrir = (hex, f) => '#' + [1, 3, 5].map((i) => Math.round(parseInt(hex
 const eclaircir = (hex, f) => '#' + [1, 3, 5].map((i) => { const v = parseInt(hex.slice(i, i + 2), 16); return Math.round(v + (255 - v) * f).toString(16).padStart(2, '0'); }).join('');
 
 /**
+ * Bordure des champs de saisie (formulaires, cases de dates, filtres) :
+ * contraste d'au moins 3:1 avec la carte et avec le fond (WCAG 2.2, critère
+ * 1.4.11). Teinte du texte secondaire mélangée à la carte, le moins foncée
+ * possible pour garder des contours discrets.
+ */
+export function bordureChamp(p) {
+  if (p.bordureChamp) return p.bordureChamp;
+  for (let i = 0; i <= 50; i++) {
+    const c = melange(p.texteDoux, Math.min(1, 0.3 + i * 0.02), p.surface);
+    if (contraste(c, p.surface) >= 3 && contraste(c, p.fond) >= 3) return c;
+  }
+  return p.texteDoux;
+}
+
+/**
  * Paires texte / fond à contrôler (WCAG 2.2 AA : 4,5:1 pour le texte,
  * 3:1 pour les icônes et éléments d'interface). Renvoie les paires en défaut.
  */
@@ -132,6 +147,7 @@ export function verifierContrastes(p) {
     ['icônes des encadrés', p.lien, melange(p.accent, 0.12, p.surface), 3],
     ['texte du pied de page', p.piedTexte, p.piedFond, 4.5], ['texte secondaire du pied de page', p.piedTexteDoux, p.piedFond, 4.5],
     ['liens du pied de page', p.piedLien, p.piedFond, 4.5], ['contour de focus (pied de page)', p.piedVif, p.piedFond, 3],
+    ['bordure des champs de saisie', bordureChamp(p), p.surface, 3], ['bordure des champs sur le fond', bordureChamp(p), p.fond, 3],
   );
   return paires.map(([nom, a, b, min]) => ({ nom, a, b, min, ratio: Math.round(contraste(a, b) * 100) / 100 })).filter((x) => x.ratio < x.min);
 }
@@ -206,6 +222,9 @@ export function construireTheme(t, { rapport = null, marque = {}, aujourdhui = n
   const base = completerPalette(PALETTES[preset] || PALETTES.chaleureux, t, signaler);
   if (contraste(base.accent, base.surAccent) < 4.5) signaler(`la couleur d'accent ${base.accent} offre un contraste faible avec le texte des boutons. Choisissez une couleur plus foncée ou plus claire.`);
   const sombreAuto = paletteSombre(base, t);
+  // Bordure des champs de saisie (3:1), mode clair et mode sombre
+  base.bordureChamp = bordureChamp(base);
+  if (sombreAuto) sombreAuto.bordureChamp = bordureChamp(sombreAuto);
   // Pied de page foncé ? (choix du logo crème ou du logo bleu)
   base.piedSombre = luminance(base.piedFond) < 0.2;
   if (sombreAuto) sombreAuto.piedSombre = luminance(sombreAuto.piedFond) < 0.2;
@@ -223,5 +242,7 @@ export function construireTheme(t, { rapport = null, marque = {}, aujourdhui = n
     typo: { titresGraisseNormale: pt.graisseNormale, titresGraisse: pt.graisse, titresGraisseForte: pt.graisseForte, titresVariation: pt.variation, titresEspacement: pt.espacement, texteFonctions: px.fonctions },
     rayons: RAYONS[arrondi] || RAYONS.moyen, policeTitres, policeTexte, animations: t.animations,
     marque: !!base.marque, illustrations, cadrePartage: cadrePartage === 'aucun' ? null : cadrePartage, logo,
+    // Panorama du Mans sur fond sombre : version jaune (par défaut) ou crème (public/marque/)
+    croquisSombre: t.croquis_fond_sombre === 'creme' ? 'creme' : 'jaune',
   };
 }

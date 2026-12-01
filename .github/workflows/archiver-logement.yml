@@ -3,6 +3,9 @@
 # • masquer   : le logement disparaît du site, rien n'est effacé (réversible).
 # • supprimer : efface définitivement le dossier — tapez SUPPRIMER pour confirmer.
 # L'ancienne adresse peut rediriger vers l'établissement ou la destination.
+# Calendriers : ce workflow ne peut pas modifier sync-calendriers.yml (GitHub
+# interdit à un workflow de modifier un fichier de workflow). Le résumé de
+# l'exécution rappelle les 3 lignes du logement à y retirer à la main.
 # ─────────────────────────────────────────────────────────────────────────────
 name: Archiver ou supprimer un logement
 
@@ -10,7 +13,7 @@ on:
   workflow_dispatch:
     inputs:
       logement:
-        description: "Nom du dossier du logement (ex. le-84-studio)"
+        description: "Nom du dossier du logement (ex. le-84-7-studio)"
         type: string
         required: true
       action:

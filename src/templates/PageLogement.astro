@@ -6,13 +6,16 @@ import Galerie from '../components/Galerie.astro';
 import ReservationCarte from '../components/ReservationCarte.astro';
 import Calendrier from '../components/Calendrier.astro';
 import Carte from '../components/Carte.astro';
+import AProximite from '../components/AProximite.astro';
+import Equivalent from '../components/Equivalent.astro';
 import Avis from '../components/Avis.astro';
 import Faq from '../components/Faq.astro';
 import Video from '../components/Video.astro';
 import Photo from '../components/Photo.astro';
 import CarteLogement from '../components/CarteLogement.astro';
 import Avantages from '../components/Avantages.astro';
-import { D, C, t, tn, lien, lienRoute, loc, etablissement, destination, avisDe, prix, libelleType, htmlAvecBase, ogPhoto, urlAbsolue, telAffiche, titreMarque } from '../lib/site';
+import { nomPays, D, C, t, tn, lien, lienRoute, loc, etablissement, destination, avisDe, prix, libelleType, htmlAvecBase, ogPhoto, urlAbsolue, telAffiche, titreMarque } from '../lib/site';
+import { aVille } from '../lib/partage/lieux.js';
 import { logementLd, filAriane, faq as faqLd } from '../lib/jsonld';
 
 const { route } = Astro.props;
@@ -32,7 +35,8 @@ const ariane = [
   ...(e.aUnePage ? [{ nom: etx.nom, chemin: lienRoute('etablissement', e.slug, langue) }] : []),
   { nom: txt.nom, chemin: lien(route.chemin) },
 ];
-const titre = txt.seo?.titre || `${txt.nom} — ${libelleType(l.type, langue)} ${langue === 'fr' ? 'à' : langue === 'en' ? 'in' : 'di'} ${e.ville}`;
+// Titre automatique (si « Titre pour Google » est vide) : « Le 47 — Studio au Mans »
+const titre = txt.seo?.titre || `${txt.nom} — ${libelleType(l.type, langue)} ${aVille(e.ville, langue)}`;
 const description = txt.seo?.description || txt.resume;
 const parCategorie = l.equipements.reduce((acc: Record<string, any[]>, q: any) => { (acc[q.categorie] ||= []).push(q); return acc; }, {});
 const principaux = l.equipements.slice(0, 10);
@@ -47,8 +51,6 @@ const regles = [
   ...(txt.regles_autres || []).map((r: string) => ({ icone: 'info', texte: r })),
 ];
 const annulation = l.annulation.modele === 'personnalisee' && l.annulation.texte ? l.annulation.texte : t(langue, `annulation.${l.annulation.modele === 'personnalisee' ? 'moderee' : l.annulation.modele}`);
-const categoriesProx: Record<string, string> = { transports: 'tram-front', commerces: 'shopping-bag', restaurants: 'utensils', activites: 'compass', nature: 'trees', plages: 'waves-horizontal', culture: 'landmark', sante: 'heart-pulse', autre: 'map-pin' };
-const proximite = (e.a_proximite || []).reduce((acc: Record<string, any[]>, p: any) => { (acc[p.categorie] ||= []).push(p); return acc; }, {});
 const jsonld = [logementLd(l, langue, route.chemin), filAriane(ariane), faqLd(txt.faq)];
 const surfaceTxt = l.surface_m2 ? t(langue, 'commun.m2', { n: l.surface_m2 }) : null;
 const etageTxt = l.etage ? (/^\d+$/.test(l.etage) ? t(langue, 'commun.etage', { n: l.etage }) : l.etage) : null;
@@ -59,10 +61,10 @@ const etageTxt = l.etage ? (/^\d+$/.test(l.etage) ? t(langue, 'commun.etage', { 
     <div class="titre-logement">
       <h1 set:html={titreMarque(txt.nom)} />
       <div class="titre-logement__meta">
-        <span><Icone nom="map-pin" taille={16} />{e.ville}, {e.pays}</span>
+        <span><Icone nom="map-pin" taille={16} />{e.ville}, {nomPays(e, langue)}</span>
         {l.noteMoyenne && <span class="note-moyenne"><Icone nom="star" taille={16} />{l.noteMoyenne.valeur.toLocaleString(langue)} · {t(langue, 'logement.avis_moyenne', { note: l.noteMoyenne.valeur.toLocaleString(langue), n: l.noteMoyenne.nombre })}</span>}
         {e.aUnePage && <span><Icone nom="building" taille={16} /><a href={lienRoute('etablissement', e.slug, langue)}>{t(langue, 'logement.dans_etablissement', { nom: etx.nom })}</a></span>}
-        {l.labels?.map((x: string) => <span class="etiquette">{x}</span>)}
+        {txt.labels?.map((x: string) => <span class="etiquette">{x}</span>)}
         <span class="titre-logement__actions ne-pas-imprimer">
           <button type="button" class="bouton bouton--petit bouton--fantome" data-partager data-titre={txt.nom} data-copie={t(langue, 'commun.lien_copie')}><Icone nom="share-2" />{t(langue, 'commun.partager')}</button>
           {C.impression.active && <button type="button" class="bouton bouton--petit bouton--fantome" data-imprimer><Icone nom="printer" />{t(langue, 'commun.imprimer')}</button>}
@@ -85,12 +87,12 @@ const etageTxt = l.etage ? (/^\d+$/.test(l.etage) ? t(langue, 'commun.etage', { 
           </ul>
           <h2 id="titre-description" set:html={titreMarque(t(langue, 'logement.description'))} />
           {!txt.traduit && <p class="message">{t(langue, 'commun.traduction_absente')}</p>}
-          <div class="prose" set:html={htmlAvecBase(txt.corpsHtml)} />
+          <div class="prose" lang={txt.traduit === false ? D.langueDefaut : undefined} set:html={htmlAvecBase(txt.corpsHtml)} />
           {l.lits?.length > 0 && (
             <>
               <h3 style="margin-top: var(--e-5)">{t(langue, 'logement.lits_detail')}</h3>
               <ul class="liste-puces-icones">
-                {l.lits.map((b: any) => <li><Icone nom="bed-double" />{b.nombre} × {t(langue, `lits.${b.type}`)}{b.piece ? ` — ${b.piece}` : ''}</li>)}
+                {l.lits.map((b: any, i: number) => <li><Icone nom="bed-double" />{b.nombre} × {t(langue, `lits.${b.type}`)}{txt.lits_pieces?.[i] ? ` — ${txt.lits_pieces[i]}` : ''}</li>)}
               </ul>
             </>
           )}
@@ -106,7 +108,7 @@ const etageTxt = l.etage ? (/^\d+$/.test(l.etage) ? t(langue, 'commun.etage', { 
           )}
           <dialog class="dialogue" id="dialogue-equipements" aria-labelledby="titre-dialogue-equipements">
             <div class="dialogue__haut">
-              <h2 id="titre-dialogue-equipements">{t(langue, 'logement.equipements')}</h2>
+              <h2 id="titre-dialogue-equipements">{t(langue, 'logement.tous_equipements')}</h2>
               <button type="button" class="bouton bouton--icone bouton--fantome" data-fermer-dialogue><Icone nom="x" label={t(langue, 'commun.fermer')} taille={22} /></button>
             </div>
             <div class="dialogue__corps">
@@ -136,7 +138,7 @@ const etageTxt = l.etage ? (/^\d+$/.test(l.etage) ? t(langue, 'commun.etage', { 
           <div class="eq eq--infos"><div class="infos-arrivee eq__liste">
             <div><span class="texte-doux">{t(langue, 'reservation.arrivee')}</span><strong>{etx.arrivee.heure_arrivee} – {etx.arrivee.heure_arrivee_max}</strong></div>
             <div><span class="texte-doux">{t(langue, 'reservation.depart')}</span><strong>{t(langue, 'logement.depart_avant', { h: etx.arrivee.heure_depart })}</strong></div>
-            {l.tarif.caution > 0 && <div><span class="texte-doux">{t(langue, 'reservation.caution')}</span><strong>{prix(l.tarif.caution, l.devise, langue)}</strong></div>}
+            {l.tarif.caution > 0 && <div><span class="texte-doux">{t(langue, 'reservation.caution')}</span><strong>{prix(l.tarif.caution, l.devise, langue)}</strong><Equivalent montant={l.tarif.caution} devise={l.devise} langue={langue} class="equivalent--ligne" /></div>}
           </div></div>
           <ul class="liste-puces-icones" style="margin-bottom: var(--e-5)">
             {etx.arrivee.mode && <li><Icone nom="key-round" />{etx.arrivee.mode}</li>}
@@ -148,29 +150,22 @@ const etageTxt = l.etage ? (/^\d+$/.test(l.etage) ? t(langue, 'commun.etage', { 
           <ul class="regles">{regles.map((r) => <li><Icone nom={r.icone} />{r.texte}</li>)}</ul>
           <h3>{t(langue, 'logement.annulation')}</h3>
           <p>{annulation}</p>
-          {(l.numero_enregistrement || e.taxe_sejour?.texte) && (
+          {(l.numero_enregistrement || etx.taxe_sejour_texte) && (
             <p class="texte-doux" style="font-size:.9rem">
               {l.numero_enregistrement && <>{t(langue, 'logement.numero_enregistrement', { n: l.numero_enregistrement })}<br /></>}
-              {e.taxe_sejour?.texte}
+              {etx.taxe_sejour_texte}
             </p>
           )}
         </section>
 
         <section class="bloc" aria-labelledby="titre-emplacement">
           <h2 id="titre-emplacement" set:html={titreMarque(t(langue, 'logement.emplacement'))} />
-          <p>{C.carte.precision === 'exacte' && e.adresse ? `${e.adresse}, ${e.code_postal} ${e.ville}` : `${e.ville}${e.region ? `, ${e.region}` : ''}, ${e.pays}`}</p>
+          <p>{C.carte.precision === 'exacte' && e.adresse ? `${e.adresse}, ${e.code_postal} ${e.ville}` : `${e.ville}${etx.region ? `, ${etx.region}` : ''}, ${nomPays(e, langue)}`}</p>
           <Carte points={[{ lat: e.carte.lat, lng: e.carte.lng, rayon: e.carte.rayon, titre: txt.nom }]} langue={langue} />
-          {Object.keys(proximite).length > 0 && (
+          {etx.a_proximite?.length > 0 && (
             <>
               <h3 style="margin-top: var(--e-6)">{t(langue, 'logement.a_proximite')}</h3>
-              <div class="eq eq--groupes"><div class="proximite eq__liste">
-                {Object.entries(proximite).map(([cat, liste]) => (
-                  <div>
-                    <h4 class="proximite__titre"><Icone nom={categoriesProx[cat] || 'map-pin'} />{t(langue, `proximite.${cat}`)}</h4>
-                    <ul>{(liste as any[]).map((p) => <li><span>{p.nom}{p.description && <><br /><small class="texte-doux">{p.description}</small></>}</span><span>{p.distance}</span></li>)}</ul>
-                  </div>
-                ))}
-              </div></div>
+              <AProximite lieux={etx.a_proximite} langue={langue} niveau={4} />
             </>
           )}
         </section>
@@ -200,7 +195,7 @@ const etageTxt = l.etage ? (/^\d+$/.test(l.etage) ? t(langue, 'commun.etage', { 
         )}
 
         <section class="bloc ne-pas-imprimer">
-          <Avantages />
+          <Avantages langue={langue} />
         </section>
       </div>
 

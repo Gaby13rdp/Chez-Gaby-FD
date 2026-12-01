@@ -2,9 +2,10 @@
 // Image responsive : AVIF + WebP en plusieurs tailles, dimensions réservées
 // (pas de décalage de mise en page), chargement différé par défaut.
 import { srcset, srcPhoto } from '../lib/site';
-interface Props { photo: any; tailles?: string; prioritaire?: boolean; class?: string; alt?: string; largeurCible?: number }
-const { photo, tailles = '(min-width: 1024px) 33vw, 100vw', prioritaire = false, class: classe = '', alt, largeurCible = 960 } = Astro.props;
-const texteAlt = alt ?? photo?.alt ?? '';
+interface Props { photo: any; tailles?: string; prioritaire?: boolean; class?: string; alt?: string; largeurCible?: number; langue?: string }
+const { photo, tailles = '(min-width: 1024px) 33vw, 100vw', prioritaire = false, class: classe = '', alt, largeurCible = 960, langue } = Astro.props;
+// Texte alternatif : imposé, sinon traduit (photos.en.yml), sinon la légende d'origine
+const texteAlt = alt ?? (langue ? photo?.alts?.[langue] : undefined) ?? photo?.alt ?? '';
 ---
 {photo && (
   <picture>

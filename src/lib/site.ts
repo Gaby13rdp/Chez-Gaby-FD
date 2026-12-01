@@ -6,10 +6,29 @@ import icones from '../genere/icones.json';
 import fr from '../i18n/fr.json';
 import en from '../i18n/en.json';
 import id from '../i18n/id.json';
-import { formaterMontant } from './partage/tarifs.js';
+import { formaterMontant, equivalentEuros } from './partage/tarifs.js';
 
 export const D: any = donnees;
 export const C: any = D.config;
+
+// Réglages dans une langue : C, complété par config/site.yml > traductions > <langue>
+// (textes des réglages : slogan, « Pourquoi réserver en direct », mention du devis…).
+// Les listes sont fusionnées élément par élément (même ordre que l'original).
+function fusionner(base: any, tr: any): any {
+  if (tr === undefined || tr === null || tr === '') return base;
+  if (Array.isArray(base) && Array.isArray(tr)) return base.map((b, i) => fusionner(b, tr[i]));
+  if (base && typeof base === 'object' && !Array.isArray(base) && typeof tr === 'object' && !Array.isArray(tr)) {
+    const res: any = { ...base };
+    for (const [k, v] of Object.entries(tr)) res[k] = fusionner(base[k], v);
+    return res;
+  }
+  return tr;
+}
+const cacheCl: Record<string, any> = {};
+export function Cl(langue: string): any {
+  if (!cacheCl[langue]) cacheCl[langue] = langue === D.langueDefaut ? C : fusionner(C, C.traductions?.[langue]);
+  return cacheCl[langue];
+}
 export const ICONES: Record<string, string> = icones as any;
 export const TEXTES: Record<string, any> = { fr, en, id };
 export type Langue = 'fr' | 'en' | 'id';
@@ -45,6 +64,17 @@ export function tn(langue: string, cle: string, n: number, vars: Record<string, 
 
 export const prix = (montant: number, devise = 'EUR', langue = 'fr') => formaterMontant(montant, devise, langue);
 
+/** Équivalent indicatif en euros d'un prix dans une autre devise (null si en euros ou sans taux). */
+export const equivalent = (montant: number, devise = 'EUR') => equivalentEuros(montant, devise, D.conversion);
+
+/** Phrase sous le devis : « Équivalents en euros indicatifs (taux BCE du …) : seul le prix en IDR fait foi. » */
+export function noteEquivalent(devise: string, langue: string): string {
+  const c = D.conversion?.[String(devise).toUpperCase()];
+  if (!c) return '';
+  const date = new Intl.DateTimeFormat(locale(langue), { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }).format(new Date(c.date + 'T00:00:00Z'));
+  return t(langue, c.source === 'BCE' ? 'prix.note_equivalent_bce' : 'prix.note_equivalent', { date, devise: String(devise).toUpperCase() });
+}
+
 export function locale(langue: string) { return TEXTES[langue]?.locale || 'fr-FR'; }
 
 export function dateLongue(date: string, langue: string) {
@@ -70,6 +100,12 @@ export const lienRoute = (type: string, idPage: string, langue: string) => {
 };
 
 /** Texte localisé d'un élément (champ i18n), avec repli sur la langue par défaut. */
+/** Nom du pays d'une adresse : tel que saisi en français, traduit sinon (code pays ISO). */
+export function nomPays(e: any, langue: string): string {
+  if (langue === D.langueDefaut || !e?.code_pays) return e?.pays || '';
+  try { return new Intl.DisplayNames([locale(langue)], { type: 'region' }).of(String(e.code_pays).toUpperCase()) || e.pays; } catch { return e.pays; }
+}
+
 export function loc(element: any, langue: string) {
   return element?.i18n?.[langue] ?? element?.i18n?.[D.langueDefaut] ?? {};
 }

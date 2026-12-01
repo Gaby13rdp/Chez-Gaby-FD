@@ -75,6 +75,10 @@ faq:
 labels: ["Piscine privée"]
 mots_cles: ["villa Balangan piscine privée", "location villa Bali Bukit", "villa 2 chambres Balangan plage"]
 numero_enregistrement: "NIB 2104260244305 (KBLI 55110)"
+# Référencement : titre et description pour Google (vides = générés automatiquement)
+seo:
+  titre: "Villa Sagara, piscine privée à Balangan (Bali)"
+  description: "Villa neuve de deux chambres avec piscine privée, jardin tropical et ménage quotidien, à 100 m de la plage de Biu Biu et à 10 min à pied de Balangan."
 ---
 
 Ouverte en mai 2026, la Villa Sagara est une villa contemporaine à deux niveaux, entièrement climatisée, nichée dans un coin paisible de Balangan, à une centaine de mètres de la plage de Biu Biu. Une adresse lumineuse et apaisante, idéale en famille ou entre amis.

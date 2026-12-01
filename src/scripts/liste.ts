@@ -4,7 +4,8 @@
 
 import { aujourdhui, ecartJours, estDateValide } from '../lib/partage/dates.js';
 import { nuitsBloquees, verifierSejour } from '../lib/partage/disponibilites.js';
-import { calculerDevis, formaterMontant, nuitsMinPour } from '../lib/partage/tarifs.js';
+import { calculerDevis, formaterMontant, nuitsMinPour, equivalentEuros } from '../lib/partage/tarifs.js';
+import { brancherChoixDates } from './choix-dates';
 
 const brut = document.getElementById('donnees-liste');
 if (brut) demarrer(JSON.parse(brut.textContent || '{}'));
@@ -21,6 +22,14 @@ function demarrer(D: any) {
   const plur = (cle: string, n: number) => T[`${cle}_${n > 1 ? 'plusieurs' : 'un'}`].replace('{n}', String(n));
   let dispo: any = null;
   let chargement: Promise<any> | null = null;
+  // Équivalent indicatif en euros (prix en roupies…), même présentation que sur les cartes
+  const echap = (s: string) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c] as string));
+  const htmlEquivalent = (montant: number, devise: string) => {
+    const e = equivalentEuros(montant, devise, D.conversion);
+    if (e == null) return '';
+    const txt = formaterMontant(e, 'EUR', D.langue);
+    return ` <span class="equivalent"><span aria-hidden="true">(≈&nbsp;${txt})</span><span class="visuellement-cache">${echap(T.equivalentLecteur.replace('{montant}', txt))}</span></span>`;
+  };
 
   const favoris = new Set<string>(lireStockage('favoris'));
   const aComparer = new Set<string>(lireStockage('comparateur'));
@@ -41,6 +50,9 @@ function demarrer(D: any) {
   if (tri) tri.value = [...tri.options].some((o) => o.value === etat.tri) ? etat.tri : 'recommande';
   const today = new Date().toISOString().slice(0, 10);
   document.querySelectorAll<HTMLInputElement>('input[type="date"]').forEach((i) => { i.min = today; });
+  // Choix des dates : calendrier des fiches dans une fenêtre (les champs ci-dessus restent la source)
+  const choixDates = document.querySelector<HTMLElement>('[data-choix-dates]');
+  if (choixDates) brancherChoixDates(choixDates);
 
   async function chargerDispo() {
     if (dispo) return dispo;
@@ -80,7 +92,7 @@ function demarrer(D: any) {
         });
         if (pb.some((x: any) => x.code === 'indisponible' || x.code === 'ferme' || x.code === 'capacite')) ok = false;
         else if (zonePrix && devis) {
-          zonePrix.textContent = T.pour_sejour.replace('{prix}', formaterMontant(devis.total, L.devise, D.langue)).replace('{nuits}', plur('nuit', ecartJours(etat.arrivee, etat.depart)));
+          zonePrix.innerHTML = echap(T.pour_sejour.replace('{prix}', formaterMontant(devis.total, L.devise, D.langue)).replace('{nuits}', plur('nuit', ecartJours(etat.arrivee, etat.depart)))) + htmlEquivalent(devis.total, L.devise);
           zonePrix.hidden = false;
         }
       }
@@ -208,7 +220,7 @@ function demarrer(D: any) {
       ${ligne(T.type, (L) => esc(L.type))}
       ${ligne(T.capacite, (L) => String(L.capacite))}
       ${ligne('m²', (L) => (L.surface ? String(L.surface) : '—'))}
-      ${ligne(T.a_partir_de, (L) => esc(formaterMontant(L.prix, L.devise, D.langue)))}
+      ${ligne(T.a_partir_de, (L) => esc(formaterMontant(L.prix, L.devise, D.langue)) + htmlEquivalent(L.prix, L.devise))}
       ${ligne(T.note, (L) => (L.note ? `${L.note} / 5` : '—'))}
       ${ligne(T.equipements, (L) => esc(L.equipements.slice(0, 12).join(', ')))}
     </tbody></table>`;

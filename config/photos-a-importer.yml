@@ -23,7 +23,7 @@ le-84:
       fichier: 01-facade.jpg
       legende: "Façade de l'immeuble du 84 rue Gambetta"
   logements:
-    le-84-studio-standard:
+    le-84-1-studio-standard:
       - url: https://cf.bstatic.com/xdata/images/hotel/max1280x900/781351450.jpg?k=5e2decc50143bbb2e931a4af15e56796dcbe498ea3b4101cbc5e7c0976053113&o=
         fichier: 01-piece-de-vie.jpg
         legende: "Pièce de vie avec lit double et vue sur la ville"
@@ -45,7 +45,7 @@ le-84:
       - url: https://cf.bstatic.com/xdata/images/hotel/max1280x900/843484060.jpg?k=118e09268ebfb6c398289372c7a898f0e07b6c1f9be7a089a5af892258c6f50c&o=
         fichier: 07-studio.jpg
         legende: "Autre vue du studio"
-    le-84-appartement-1-chambre:
+    le-84-3-appartement-1-chambre:
       - url: https://cf.bstatic.com/xdata/images/hotel/max1280x900/843484278.jpg?k=5f6d213c2395702fdf8f2ad8629a41a029c0dbb1634105d2b55532193cb0bfb8&o=
         fichier: 01-coin-salon.jpg
         legende: "Coin salon avec canapé"
@@ -82,7 +82,7 @@ le-84:
       - url: https://cf.bstatic.com/xdata/images/hotel/max1280x900/924653407.jpg?k=5708833b241f9593de1588f182fe70c2baa5efb1bd61897e399d239a5c884879&o=
         fichier: 12-appartement.jpg
         legende: "Autre vue de l'appartement"
-    le-84-studio:
+    le-84-7-studio:
       - url: https://cf.bstatic.com/xdata/images/hotel/max1280x900/849599861.jpg?k=a76b836712600f31575986769cac2b85dbac73f658f235a0463dd1fd7d7b4dc2&o=
         fichier: 01-piece-de-vie.jpg
         legende: "Pièce de vie lumineuse avec lit double"
@@ -110,7 +110,7 @@ le-84:
       - url: https://cf.bstatic.com/xdata/images/hotel/max1280x900/874134637.jpg?k=b2fbb50c4c858a96b240a1abf6dd8a615b3e8a2547f47523ce71687878ed090c&o=
         fichier: 09-studio.jpg
         legende: "Autre vue du studio"
-    le-84-grand-appartement:
+    le-84-5-grand-appartement:
       - url: https://cf.bstatic.com/xdata/images/hotel/max1280x900/878587683.jpg?k=7cbf3cc43765c2033355221137b2d5915e8aadf396639cc2d0136562aaba0d4e&o=
         fichier: 01-sejour.jpg
         legende: "Séjour avec coin salon et cuisine"
@@ -141,7 +141,7 @@ le-84:
       - url: https://cf.bstatic.com/xdata/images/hotel/max1280x900/881238933.jpg?k=e35f4cf0a9951bfb00ea1c2ec15027e8b2ff8c157ca4ac2956f968eccf3a5731&o=
         fichier: 10-appartement.jpg
         legende: "Autre vue de l'appartement"
-    le-84-studio-canape-lit:
+    le-84-8-studio-canape-lit:
       - url: https://cf.bstatic.com/xdata/images/hotel/max1280x900/878799125.jpg?k=caabc8981ddf23685d8764f923f7d597614e5892a76e6d76004e9dbb9bd8d611&o=
         fichier: 01-piece-de-vie.jpg
         legende: "Pièce de vie avec canapé-lit"
@@ -172,7 +172,7 @@ le-84:
 
 le-47:
   logements:
-    le-47-studio:
+    le-47-sagebien-studio:
       - url: https://a0.muscache.com/im/pictures/hosting/Hosting-1813116619201748725/original/249fc8dc-b423-409f-9d90-d63149305424.png
         fichier: 01-piece-de-vie.jpg
         legende: "Pièce de vie avec lit double"
@@ -351,7 +351,7 @@ villa-sagara:
 # Le 37 Gare (annonce Airbnb 1821130071540495808) — 01 = photo de couverture (le salon)
 le-37-gare:
   logements:
-    le-37-gare-appartement:
+    le-37-gare-sable-d-or-appartement:
       - url: https://a0.muscache.com/im/pictures/hosting/Hosting-1821130071540495808/original/3cb2ed4d-69b7-4a61-a4b9-d299ad39e154.png
         fichier: 01-salon.jpg
         legende: "Salon avec canapé-lit"

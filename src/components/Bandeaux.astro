@@ -1,8 +1,8 @@
 ---
-import { D, C, t, lien } from '../lib/site';
+import { D, Cl, t, lien } from '../lib/site';
 interface Props { langue: string }
 const { langue } = Astro.props;
-const a = C.annonce;
+const a = Cl(langue).annonce;
 ---
 {D.demo && <div class="bandeau bandeau--demo" role="note">{t(langue, 'demo.bandeau')}</div>}
 {a.active && a.texte && (

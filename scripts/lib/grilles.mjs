@@ -22,7 +22,6 @@ export const TYPES_GRILLES = {
   boites: { min: 220, minSerre: 180, ecart: 24, repli: 'colonne', egal: true, nMax: 8 },     // « Pourquoi réserver en direct », points forts
   avis: { min: 300, minSerre: 260, ecart: 24, repli: 'centre', nMax: 10 },
   tuiles: { min: 320, minSerre: 280, ecart: 24, repli: 'colonne', nMax: 6 },                // destinations
-  groupes: { min: 300, minSerre: 270, ecart: 32, repli: 'colonne', nMax: 9 },               // « À proximité » (catégories)
   infos: { min: 190, minSerre: 150, ecart: 12, repli: 'colonne', egal: true, nMax: 4 },      // arrivée / départ / caution
   pied: { min: 190, minSerre: 160, ecart: 32, repli: 'colonne', nMax: 6 },                  // colonnes du pied de page
   photos: { min: 160, minSerre: 120, ecart: 12, repli: 'colonne', nMax: 6 },                // vignettes (page d'une adresse)

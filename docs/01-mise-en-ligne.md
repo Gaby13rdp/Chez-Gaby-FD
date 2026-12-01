@@ -99,6 +99,8 @@ Quand tout est prêt :
 
 En mode réel, le bandeau disparaît, Google peut indexer le site, et **la publication est refusée** s'il reste une donnée d'exemple importante, une photo d'exemple ou une mention « À COMPLÉTER » : le message d'erreur indique précisément quoi corriger et dans quel fichier. Le site déjà en ligne reste affiché tant que la correction n'est pas faite.
 
+> **Chez Gaby — ce qui bloque encore le mode réel (simulation du 2 décembre 2026)** : les prix provisoires des 8 logements (remarque « À COMPLÉTER » dans **Tarifs**), l'adresse du 37 Gare, la rubrique `legal` de `config/site.yml` (nom, adresse, directeur de la publication, médiateur ou `"aucun"`) et, dans les conditions de réservation (fichiers `conditions-de-reservation.md` **et** `.en.md`), les choix « acompte ou arrhes », délai de restitution de la caution, assurance et droit applicable hors de France. Une fois ces points réglés, la publication en mode réel passe : vérifié avec des valeurs fictives dans une copie.
+
 Ensuite : déclarez le site à Google, voir [06-referencement-visibilite.md](06-referencement-visibilite.md).
 
 ---

@@ -14,8 +14,11 @@ const elements = [
 const accueil = lienRoute('accueil', 'accueil', langue) ?? lien('/');
 const actuel = lien(cheminActuel);
 const estActif = (href: string) => href !== accueil && actuel.startsWith(href);
-const nomsLangues: Record<string, string> = { fr: 'Français', en: 'English', id: 'Indonesia' };
-const autresLangues = D.langues.length > 1 && C.langues.selecteur ? D.langues : [];
+const nomsLangues: Record<string, string> = { fr: 'Français', en: 'English', id: 'Bahasa Indonesia' };
+// Choix de la langue : un simple lien vers la même page dans chaque autre
+// langue (fonctionne sans JavaScript ; pas de changement de page à la
+// sélection, comme l'exige le critère WCAG 3.2.2).
+const autresLangues = D.langues.length > 1 && C.langues.selecteur ? D.langues.filter((l: string) => l !== langue) : [];
 const initiale = (C.marque.logo_texte || C.marque.nom || '?').trim().charAt(0).toUpperCase();
 // Logo : image de la charte (ou de saison), fichier personnalisé, ou nom en texte (config/site.yml > theme > logo)
 const th = D.theme;
@@ -41,13 +44,11 @@ const mail = emailMasque(C.contact.email);
     <div class="entete__actions">
       {autresLangues.length > 0 && (
         <div class="langues">
-          <label class="visuellement-cache" for="choix-langue">{t(langue, 'nav.langue')}</label>
-          <select id="choix-langue" data-choix-langue>
-            {autresLangues.map((l: string) => (
-              <option value={lien(alternatives[l] ?? (l === D.langueDefaut ? '/' : `/${l}/`))} selected={l === langue} lang={l}>{nomsLangues[l]}</option>
-            ))}
-          </select>
-          <Icone nom="chevron-down" taille={16} />
+          {autresLangues.map((l: string) => (
+            <a class="langues__lien" href={lien(alternatives[l] ?? (l === D.langueDefaut ? '/' : `/${l}/`))} hreflang={l} lang={l}>
+              <Icone nom="globe" taille={16} />{nomsLangues[l]}
+            </a>
+          ))}
         </div>
       )}
       <button class="bouton bouton--icone bouton--fantome entete__burger" type="button" data-ouvrir-menu aria-haspopup="dialog" aria-controls="menu-mobile">

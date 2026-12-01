@@ -1,7 +1,8 @@
 ---
 import Icone from './Icone.astro';
 import Photo from './Photo.astro';
-import { C, t, tn, lien, prix, etablissement, libelleType } from '../lib/site';
+import Equivalent from './Equivalent.astro';
+import { nomPays, C, t, tn, lien, prix, etablissement, libelleType } from '../lib/site';
 interface Props { logement: any; langue: string; prioritaire?: boolean; titreNiveau?: 'h2' | 'h3' }
 const { logement: l, langue, prioritaire = false, titreNiveau = 'h3' } = Astro.props;
 const e = etablissement(l.etablissement);
@@ -14,8 +15,8 @@ const lits = (l.lits || []).reduce((s: number, x: any) => s + (x.nombre || 1), 0
 <article class="carte" data-carte data-slug={l.slug} data-destination={l.destination} data-capacite={l.capacite}
   data-prix={l.prixAPartirDe.direct} data-devise={l.devise} data-ordre={l.ordre} data-equipements={l.equipements.map((x: any) => x.cle).join(',')}>
   <div class="carte__visuel">
-    <Photo photo={l.photos[0]} tailles="(min-width: 1240px) 380px, (min-width: 700px) 45vw, 100vw" prioritaire={prioritaire} largeurCible={480} />
-    {l.labels?.length > 0 && <div class="carte__etiquettes">{l.labels.slice(0, 2).map((x: string) => <span class="etiquette">{x}</span>)}</div>}
+    <Photo photo={l.photos[0]} langue={langue} tailles="(min-width: 1240px) 380px, (min-width: 700px) 45vw, 100vw" prioritaire={prioritaire} largeurCible={480} />
+    {txt.labels?.length > 0 && <div class="carte__etiquettes">{txt.labels.slice(0, 2).map((x: string) => <span class="etiquette">{x}</span>)}</div>}
   </div>
   {C.liste.favoris && (
     <div class="carte__favori">
@@ -25,7 +26,7 @@ const lits = (l.lits || []).reduce((s: number, x: any) => s + (x.nombre || 1), 0
     </div>
   )}
   <div class="carte__corps">
-    <span class="carte__lieu"><Icone nom="map-pin" taille={14} />{e.ville}, {e.pays}</span>
+    <span class="carte__lieu"><Icone nom="map-pin" taille={14} />{e.ville}, {nomPays(e, langue)}</span>
     <Titre class="carte__titre"><a href={url}>{txt.nom}</a></Titre>
     <div class="carte__infos">
       <span>{libelleType(l.type, langue)}</span>
@@ -39,6 +40,7 @@ const lits = (l.lits || []).reduce((s: number, x: any) => s + (x.nombre || 1), 0
         {barre && <s>{prix(l.prixAPartirDe.plateforme, l.devise, langue)}</s>}
         <strong>{prix(l.prixAPartirDe.direct, l.devise, langue)}</strong>
         <span class="texte-doux">{t(langue, 'commun.par_nuit')}</span>
+        <Equivalent montant={l.prixAPartirDe.direct} devise={l.devise} langue={langue} class="equivalent--ligne" />
       </div>
     )}
     {l.reservation === 'sur-demande' && <span class="carte__mention"><Icone nom="message-circle" taille={14} />{t(langue, 'commun.reservation_sur_demande')}</span>}

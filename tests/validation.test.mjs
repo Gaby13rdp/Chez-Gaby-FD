@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
-import { rmSync, writeFileSync, readFileSync } from 'node:fs';
+import { rmSync, writeFileSync, readFileSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { valider } from '../scripts/lib/validation.mjs';
 import { schemaLogement } from '../scripts/lib/schemas.mjs';
@@ -62,6 +62,25 @@ test('build : logement sans photo -> simplement masqué, le site se construit', 
   try {
     const { stdout } = await executer(process.execPath, ['scripts/preparer.mjs', '--validation-seule'], { cwd: dossier, env });
     assert.match(stdout, /Le logement « immeuble-test-studio-3 » n'a pas encore de photo : il reste masqué/);
+  } finally {
+    nettoyer();
+  }
+});
+
+test('build : secrets de calendrier absents de la liste du workflow -> avertissement précis', async () => {
+  const { dossier, nettoyer } = siteTemporaire();
+  try {
+    mkdirSync(join(dossier, '.github/workflows'), { recursive: true });
+    writeFileSync(join(dossier, '.github/workflows/sync-calendriers.yml'), [
+      'jobs:', '  synchroniser:', '    steps:', '      - name: Préparer les liens des calendriers', '        env:',
+      '          ICAL_IMMEUBLE_TEST_STUDIO_1_BOOKING: ${{ secrets.ICAL_IMMEUBLE_TEST_STUDIO_1_BOOKING }}',
+      '          ICAL_IMMEUBLE_TEST_STUDIO_1_DIRECT: ${{ secrets.ICAL_IMMEUBLE_TEST_STUDIO_1_DIRECTE }}', '',
+    ].join('\n'));
+    const { stdout } = await executer(process.execPath, ['scripts/preparer.mjs', '--validation-seule'], { cwd: dossier, env });
+    assert.match(stdout, /la ligne « ICAL_IMMEUBLE_TEST_STUDIO_1_DIRECT » lit le secret « ICAL_IMMEUBLE_TEST_STUDIO_1_DIRECTE »/);
+    assert.match(stdout, /Logement « immeuble-test-studio-1 » : 1 ligne\(s\) à ajouter dans \.github\/workflows\/sync-calendriers\.yml \(étape « Préparer les liens des calendriers »\) : ICAL_IMMEUBLE_TEST_STUDIO_1_AIRBNB\./);
+    // sans calendrier déclaré ou en réservation sur demande : rien à signaler
+    assert.doesNotMatch(stdout, /Logement « (immeuble-test-studio-2|maison-test-villa) » : \d+ ligne/);
   } finally {
     nettoyer();
   }

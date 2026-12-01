@@ -39,6 +39,8 @@ GitHub vous envoie aussi un e-mail lorsqu'une exécution échoue.
 | « contient encore des données d'exemple » / « photo(s) d'exemple » / « À COMPLÉTER » | le site est en `production: true` et un exemple subsiste | remplacez l'élément cité, ou repassez en `production: false` le temps de finir |
 | « Hébergeur cloudflare : indiquez l'adresse publique » | `url` vide avec Cloudflare ou Netlify | renseignez `url` dans `config/site.yml` |
 | « Lien cassé » | un lien interne pointe vers une page qui n'existe plus | corrigez le lien dans le texte cité, ou ajoutez une redirection |
+| « Équivalent en euros : taux de la BCE indisponible » (avertissement) | le site de la Banque centrale européenne n'a pas répondu | rien à faire si c'est ponctuel : le taux de secours de `config/site.yml > equivalent_euros` est utilisé et le taux du jour revient à la publication suivante |
+| « Équivalent en euros : le taux … date du …, il y a plus de 3 mois » | `source: fixe` avec un vieux taux | mettez à jour `taux` et `date` dans `equivalent_euros` ([05](05-reglages-et-tarifs.md)) |
 
 ## Problèmes de mise en ligne
 
@@ -67,7 +69,7 @@ Ouvrez **Actions › Synchroniser les calendriers** › dernière exécution ›
 | « pas un calendrier iCal » | le secret contient autre chose qu'un lien iCal (page web, lien tronqué) | recopiez le lien complet |
 | « pas de réponse après 25 secondes » | plateforme lente | rien à faire si ponctuel |
 
-Tant que les calendriers Booking et Airbnb ne sont pas reliés (docs/04, « Mise en place groupée »), leurs lignes « secret absent » sont normales.
+Depuis le 1er décembre 2026, toutes les plateformes réelles sont reliées : un « secret absent » signale donc un vrai problème. Causes fréquentes : secret encore sous un ancien nom (les dossiers ont été renommés ce jour-là, par exemple `ICAL_LE_84_STUDIO_DIRECT` est devenu `ICAL_LE_84_7_STUDIO_DIRECT`), ligne manquante dans le workflow, ou plateforme déclarée dans la fiche sans annonce réelle. La liste des noms attendus est dans [04](04-calendriers-ical.md), étape 2. La publication du site signale aussi les lignes manquantes dans le workflow (avertissement « ligne(s) à ajouter dans .github/workflows/sync-calendriers.yml »).
 
 **Une exécution affiche « Action required » (triangle jaune) et ne démarre pas** — cliquez dessus et lisez le bandeau jaune.
 
@@ -148,6 +150,28 @@ Google Cloud refuse de créer une clé JSON (« Key creation is disabled ») : c
 ## Contrôle qualité en rouge
 
 L'automatisme **Contrôle qualité** (tests, audit de performance et d'accessibilité) ne bloque jamais la publication. Un échec ponctuel de l'audit Lighthouse peut venir d'une lenteur passagère de la machine de GitHub : relancez-le (**Re-run jobs**). S'il échoue durablement après une modification du code, c'est la modification qu'il faut revoir.
+
+## Mises à jour automatiques (Dependabot)
+
+Une fois par mois, **Dependabot** (robot de GitHub, réglé dans `.github/dependabot.yml`) propose de mettre à jour les outils du site. Chaque proposition est une **pull request**, dans l'onglet **Pull requests** du dépôt ; rien ne change sur le site tant que vous ne l'acceptez pas. Il y en a au plus trois sortes :
+
+| Titre (en anglais) | Ce que c'est |
+|---|---|
+| « Bump the dependances group… » | petites mises à jour (correctifs et améliorations) des outils du site, regroupées |
+| « Bump the actions group… » | mises à jour des étapes des automatismes GitHub (Actions) |
+| « Bump … in /paiement-worker » | outils du service de paiement facultatif (sans effet tant qu'il n'est pas utilisé) |
+| « Bump astro from 7.x to 8.0 » (premier nombre qui change) | **mise à jour majeure**, proposée seule : elle peut demander des changements du code |
+
+Pour chaque proposition :
+
+1. Ouvrez-la et vérifiez qu'elle vient bien de **dependabot[bot]** (le dépôt est public : n'acceptez jamais une proposition d'une autre personne).
+2. Attendez la fin du **Contrôle qualité**, en bas de la page (quelques minutes) :
+   - **coche verte** (« All checks have passed ») : cliquez **Merge pull request**, puis **Confirm merge**. Le site est reconstruit et republié tout seul ; vérifiez ensuite que **Actions › Publier le site** est vert et que le site s'affiche bien ;
+   - **croix rouge** : n'acceptez pas. Cliquez **Details** pour voir l'étape en erreur ; si c'est l'audit Lighthouse, relancez-le une fois (**Re-run jobs**, lenteur passagère possible). Si l'erreur persiste, laissez la proposition ouverte et demandez de l'aide (capture de l'erreur).
+3. **Mise à jour majeure** : ne l'acceptez pas seul, même avec une coche verte. Faites-la vérifier (le site complet doit être relu : affichage, formulaire, calendriers). Vous pouvez aussi la fermer (**Close pull request**) : Dependabot la reproposera.
+4. En cas de doute après une acceptation : **Revenir en arrière** ci-dessus (GitHub Desktop › History › Revert changes in commit).
+
+Ne modifiez pas une proposition de Dependabot vous-même. Si deux propositions touchent le même fichier, acceptez la première : Dependabot met la seconde à jour tout seul (quelques minutes).
 
 ---
 

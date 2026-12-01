@@ -3,7 +3,11 @@
 // Les erreurs sont affichées en clair et un moyen de contact direct est
 // toujours proposé si l'envoi échoue.
 
-type Contexte = { champs: Record<string, string>; resume: string; objet: string; nom: string };
+import { objetEmail, champsEmail, texteEmail } from '../lib/partage/email-demande.js';
+
+// Contexte transmis par la carte de réservation : récapitulatif affiché, objet
+// et séjour de l'e-mail (en français), champs bruts (service « worker »).
+type Contexte = { champs: Record<string, string>; resume: string; objet: string; nom: string; sejour?: Record<string, string> };
 const contextes = new Map<string, Contexte>();
 
 document.addEventListener('demande:maj', (e: Event) => {
@@ -78,7 +82,13 @@ document.querySelectorAll<HTMLFormElement>('form[data-formulaire]').forEach((for
     for (const [k, v] of donnees.entries()) if (typeof v === 'string' && k !== 'consentement') champs[k] = v.trim();
     const piege = champs.site_web; delete champs.site_web;
     const nom = champs.nom || '';
-    const objet = form.dataset.formulaire === 'reservation' && ctx ? ctx.objet : T.objetContact + (champs.logement ? ` — ${champs.logement}` : '');
+    // E-mail au propriétaire : objet court et contenu en français, sans doublon
+    const estReservation = form.dataset.formulaire === 'reservation' && !!ctx;
+    const objet = estReservation ? ctx!.objet : objetEmail({ type: 'contact', nom, logement: champs.logement, langue: config.langue });
+    const contenu = champsEmail({
+      sejour: estReservation ? ctx!.sejour : undefined, logement: estReservation ? '' : champs.logement,
+      nom, email: champs.email || '', telephone: champs.telephone || '', heureArrivee: champs.heure_arrivee || '', message: champs.message || '', langue: config.langue,
+    });
     const corpsTexte = [
       ...(ctx ? [ctx.champs.texte_recapitulatif || ''] : []),
       champs.logement && !ctx ? `Logement : ${champs.logement}` : '',
@@ -102,7 +112,7 @@ document.querySelectorAll<HTMLFormElement>('form[data-formulaire]').forEach((for
     if (piege) { reussite(); return; } // robot : on fait semblant
 
     if (config.prestataire === 'mailto') {
-      const url = `mailto:${destinataire}?subject=${encodeURIComponent(objet)}&body=${encodeURIComponent(corpsTexte)}`;
+      const url = `mailto:${destinataire}?subject=${encodeURIComponent(objet)}&body=${encodeURIComponent(texteEmail(contenu))}`;
       message(T.mailtoInfo, 'succes');
       window.location.href = url;
       return;
@@ -115,22 +125,22 @@ document.querySelectorAll<HTMLFormElement>('form[data-formulaire]').forEach((for
       if (config.prestataire === 'web3forms') {
         reponse = await fetch(config.action, {
           method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-          body: JSON.stringify({ access_key: config.cle, subject: objet, from_name: config.marque, ...champs, name: nom, message: corpsTexte, botcheck: '' }),
+          body: JSON.stringify({ access_key: config.cle, subject: objet, from_name: config.marque, ...contenu, botcheck: '' }),
         });
       } else if (config.prestataire === 'formspree') {
         reponse = await fetch(config.action, {
           method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-          body: JSON.stringify({ ...champs, _subject: objet, message: corpsTexte }),
+          body: JSON.stringify({ ...contenu, _subject: objet }),
         });
       } else if (config.prestataire === 'getform') {
         const fd = new FormData();
-        for (const [k, v] of Object.entries({ ...champs, subject: objet, message: corpsTexte })) fd.append(k, v);
+        for (const [k, v] of Object.entries({ ...contenu, subject: objet })) fd.append(k, v);
         reponse = await fetch(config.action, { method: 'POST', headers: { Accept: 'application/json' }, body: fd });
       } else {
         const jeton = (form.querySelector<HTMLInputElement>('[name="cf-turnstile-response"]')?.value) || '';
         reponse = await fetch(config.action, {
           method: 'POST', headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ type: form.dataset.formulaire, objet, champs, texte: corpsTexte, langue: config.langue, turnstile: jeton }),
+          body: JSON.stringify({ type: form.dataset.formulaire, objet, champs, texte: texteEmail(contenu), langue: config.langue, turnstile: jeton }),
         });
       }
       if (!reponse.ok) throw new Error(String(reponse.status));

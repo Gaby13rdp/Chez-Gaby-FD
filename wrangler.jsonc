@@ -8,10 +8,18 @@
 // Pages > chez-gaby > Settings > Domains & Routes).
 // Pas à pas : docs/12-cloudflare-et-domaine.md. Le service de paiement
 // facultatif a son propre fichier : paiement-worker/wrangler.jsonc.
+//
+// "workers_dev": false = l'adresse technique chez-gaby.gd13rdp.workers.dev est
+// coupée : le site ne répond plus qu'à https://chezgaby.fr (pas de copie du
+// site à une autre adresse). Les domaines chezgaby.fr et www.chezgaby.fr
+// restent gérés dans Cloudflare (Domains & Routes) : ne pas ajouter de
+// « routes » ici. Pour rouvrir l'adresse technique (dépannage), remplacer
+// false par true puis enregistrer : le site est republié tout seul.
 {
   "$schema": "https://unpkg.com/wrangler@4.156.0/config-schema.json",
   "name": "chez-gaby",
   "compatibility_date": "2026-10-01",
+  "workers_dev": false,
   "assets": {
     "directory": "./dist",
     "not_found_handling": "404-page",

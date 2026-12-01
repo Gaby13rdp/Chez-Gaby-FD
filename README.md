@@ -6,7 +6,7 @@ Site « Chez Gaby » pour louer en direct, sans commission, des logements prése
 - **Calendriers synchronisés** avec Airbnb, Booking.com et Google Agenda toutes les 30 minutes : les dates prises sont grisées sur le site.
 - **Devis automatique** : prix direct (−15 % par rapport à Booking ou Airbnb, réglable), saisons, week-ends, périodes spéciales, remises, ménage, taxe de séjour, acompte.
 - **Demande de réservation** par formulaire, téléphone ou WhatsApp (message prérempli) ; paiement en ligne de l'acompte en option.
-- **Français, anglais, indonésien** ; euros et roupies.
+- **Français, anglais, indonésien** ; euros et roupies (prix en roupies suivis d'un équivalent indicatif en euros, taux de la Banque centrale européenne).
 - **Référencement soigné** (plan du site, données structurées, aperçus de partage), **accessible** (WCAG 2.2 AA visé) et **respectueux de la vie privée** (aucun cookie par défaut).
 - **Gestion sans code** : interface d'édition Pages CMS, formulaires pour créer ou supprimer un logement, messages d'erreur en français. Une erreur de saisie ne casse jamais le site en ligne.
 
@@ -19,7 +19,7 @@ Suivez **[docs/01-mise-en-ligne.md](docs/01-mise-en-ligne.md)** : 30 à 45 minut
 | Guide | Contenu |
 |---|---|
 | [01 — Mise en ligne](docs/01-mise-en-ligne.md) | compte GitHub, publication, nom de domaine, Cloudflare |
-| [02 — Utilisation quotidienne](docs/02-utilisation-quotidienne.md) | Pages CMS, prix, logements, avis, traductions, formulaire de demande (Web3Forms), aide-mémoire Markdown |
+| [02 — Utilisation quotidienne](docs/02-utilisation-quotidienne.md) | Pages CMS, prix, logements, avis, site en anglais (traductions), formulaire de demande (Web3Forms), aide-mémoire Markdown |
 | [03 — Photos](docs/03-photos.md) | prise de vue, noms, envoi, légendes, import depuis Booking et Airbnb, iPhone |
 | [04 — Calendriers](docs/04-calendriers-ical.md) | état de la mise en place, Airbnb, Booking, agendas Google « direct », secrets, liste du workflow, délais |
 | [05 — Réglages et tarifs](docs/05-reglages-et-tarifs.md) | apparence (identité « Chez Gaby » ou classique, logos de saison), prix, taxe de séjour, règles de séjour, carte, statistiques |
@@ -38,7 +38,7 @@ Suivez **[docs/01-mise-en-ligne.md](docs/01-mise-en-ligne.md)** : 30 à 45 minut
 | changer un prix, un texte, un équipement | Pages CMS › Logements |
 | ajouter des photos | Pages CMS › Photos des logements, ou github.com (Add file › Upload files) |
 | créer un logement ou une adresse | Actions › **Créer un logement**, ou copier un modèle ([docs/10](docs/10-ajouter-un-logement.md), [docs/11](docs/11-ajouter-une-adresse.md)) |
-| relier un calendrier (nouveau logement ou nouvelle plateforme) | secret GitHub `ICAL_…` **et** sa ligne dans `.github/workflows/sync-calendriers.yml` ([docs/04](docs/04-calendriers-ical.md), étapes 2 et 3) |
+| relier un calendrier | logement existant sur une nouvelle plateforme : secret GitHub `ICAL_…` + plateforme dans sa fiche ; nouveau logement : d'abord ses 3 lignes dans `.github/workflows/sync-calendriers.yml` ([docs/04](docs/04-calendriers-ical.md), étapes 2 à 4) |
 | récupérer les photos des annonces | lignes dans `config/photos-a-importer.yml`, puis Actions › **Importer les photos** |
 | masquer / supprimer un logement | décocher « Publié », ou Actions › **Archiver ou supprimer un logement** |
 | noter une réservation directe | agenda Google « direct » du logement (un agenda par logement, tous dans le même compte Google) |
@@ -102,25 +102,28 @@ Tant que `production: false`, ces éléments s'affichent comme avertissements da
 - [ ] `reseaux_sociaux`, `liens_externes` (facultatif)
 - [x] `hebergeur: cloudflare` et `url: "https://chezgaby.fr"` ([docs/12](docs/12-cloudflare-et-domaine.md))
 - [ ] `tarifs: remise_directe_pct`, `paiement: acompte_pct` et `solde_jours_avant_arrivee` selon vos pratiques
-- [ ] `langues: actives` si vous publiez l'anglais ou l'indonésien
+- [x] `langues: actives: [fr, en]` : site en français et en anglais (toutes les pages traduites, légendes des photos comprises ; `[fr]` pour revenir au français seul, [docs/02](docs/02-utilisation-quotidienne.md#traduire-le-site-anglais))
 
 ### Contenus
 
 - [ ] **Logements** (`content/logements/*`) : créés ; restent les **prix réels** et frais de ménage (prix provisoires marqués « À COMPLÉTER » dans `tarifs > remarque`), les prix des dates d'événements du circuit, et le numéro d'enregistrement (vide tant qu'aucun numéro n'est attribué)
-- [ ] **Le 37 Gare** : prix et frais de ménage, adresse exacte (`content/etablissements/le-37-gare`, champ `adresse`), numéro d'enregistrement, secret `ICAL_LE_37_GARE_APPARTEMENT_AIRBNB`
+- [ ] **Le 37 Gare** : prix et frais de ménage, adresse exacte (`content/etablissements/le-37-gare`, champ `adresse`), numéro d'enregistrement
 - [ ] **Photos** : lancer **Importer les photos** (liste prête dans `config/photos-a-importer.yml`, légendes prêtes, y compris les 12 photos du 37 Gare), puis supprimer les images d'exemple
 - [x] **Établissements** (`content/etablissements/*`) : Le 84, Le 47, Le 37 Gare, Villa Sagara (coordonnées de la villa approximatives)
 - [x] **Destinations** : Le Mans et Balangan
 - [x] **Avis** : 10 vrais avis Booking du 84 ajoutés (note moyenne désactivée)
-- [ ] **Pages** : accueil (titre, image), à propos (votre histoire, photo), FAQ, et pages légales à relire ([docs/08](docs/08-obligations-legales.md)) : délai de restitution de la caution, assurance, acompte ou arrhes, droit applicable pour Bali
-- [ ] `content/medias/` : facultatif, une grande photo d'accueil (sinon : couverture du premier logement)
-- [ ] Guides locaux (`content/guides-locaux/`) : à écrire si vous activez la rubrique
+- [ ] **Pages** : accueil, FAQ et contact faits (français et anglais) ; restent à propos (votre histoire, une photo) et les pages légales ([docs/08](docs/08-obligations-legales.md)) : délai de restitution de la caution, assurance, acompte ou arrhes, droit applicable pour Bali, à reporter aussi dans les versions anglaises (`.en.md`)
+- [x] `content/medias/` : grande photo d'accueil (cathédrale et Cité Plantagenêt), aussi utilisée par le guide « Un week-end au Mans »
+- [x] Guides locaux (`content/guides-locaux/`) : rubrique activée avec deux guides (aller au circuit des 24 Heures en tramway, un week-end au Mans) ; d'autres à ajouter au fil de l'eau
+- [x] Référencement : titres et descriptions de chaque page, titres affichés des destinations, section « Où loger au Mans ? », paragraphe d'accueil (tout se modifie ou se masque dans Pages CMS, [docs/02](docs/02-utilisation-quotidienne.md#afficher-masquer-ou-modifier-une-section), [docs/06](docs/06-referencement-visibilite.md))
 
 ### Calendriers et services
 
-- [ ] Secrets GitHub `ICAL_<LOGEMENT>_<SOURCE>` : les 7 `…_DIRECT` sont créés ; restent les 8 `…_BOOKING` et `…_AIRBNB` ([docs/04](docs/04-calendriers-ical.md#mise-en-place-groupée-pour-chez-gaby), « Mise en place groupée »). Ils figurent déjà dans la liste du workflow.
-- [ ] Agendas Google « direct » : créés (un par logement), déclarés dans les fiches et lus par le site ; reste à les importer dans Airbnb et Booking
-- [ ] Google Search Console après le passage en mode réel ([docs/06](docs/06-referencement-visibilite.md))
+- [x] Calendriers reliés le 1er décembre 2026 : agendas Google « direct » (un par logement), connexions Booking « Google direct gd13rdp » et « AIRBNB … », imports Airbnb, abonnements Google « (lecture) », 18 secrets `ICAL_<LOGEMENT>_<SOURCE>` sous les nouveaux noms des dossiers, 21 lignes (3 par logement) dans le workflow ([docs/04](docs/04-calendriers-ical.md))
+- [ ] Après la remise en ligne du dépôt du 1er décembre 2026 : synchronisation à vérifier (18 liens), puis suppression des 7 anciens secrets `ICAL_LE_…_DIRECT` ([docs/04](docs/04-calendriers-ical.md#après-le-renommage-du-1er-décembre-2026))
+- [ ] Google Search Console, puis Bing Webmaster Tools, après le passage en mode réel ([docs/06](docs/06-referencement-visibilite.md), pas à pas)
+- [x] E-mail de demande : objet en français (« Demande – Le 47 – 18 au 20 déc. »), contenu sans doublon ([docs/02](docs/02-utilisation-quotidienne.md#tester))
+- [ ] Une fois par mois : propositions de mise à jour de Dependabot (onglet **Pull requests**), à accepter seulement si le Contrôle qualité est vert ([docs/09](docs/09-depannage.md#mises-à-jour-automatiques-dependabot))
 - [x] Hébergement Cloudflare, domaine chezgaby.fr et adresse contact@chezgaby.fr ([docs/12](docs/12-cloudflare-et-domaine.md))
 - [ ] Facultatif : Stripe, Resend, compte de service Google ([docs/07](docs/07-paiement-option.md))
 
@@ -148,6 +151,8 @@ npm run synchro -- --simulation   # synchronisation des calendriers sans écritu
 Architecture : Astro (site 100 % statique), couche de données maison (`scripts/preparer.mjs`) qui valide le contenu avec des messages en français et produit `src/genere/donnees.json`, modules de calcul partagés entre le navigateur, la synchronisation et le service de paiement (`src/lib/partage/`), photos optimisées avec Sharp (AVIF, WebP). Le fichier `memoire_site_papa.md`, livré à côté du dépôt, décrit l'ensemble des choix techniques.
 
 Calendriers : `.github/workflows/sync-calendriers.yml` liste explicitement les secrets `ICAL_…` dans l'étape « Préparer les liens des calendriers » (`env:` puis `jq` vers un fichier temporaire lu par `scripts/synchro-calendriers.mjs`). GitHub retient les workflows publics qui utilisent `toJSON(secrets)`.
+
+Calendriers de dates : un seul moteur, `src/scripts/calendrier-plage.ts` (rendu et clavier), utilisé par la fiche logement (`reservation.ts`, disponibilités et devis) et par le choix des dates de l'accueil et de la liste (`choix-dates.ts`, composant `ChoixDates.astro`). Taux de change : `scripts/lib/taux-change.mjs`.
 
 Apparence : `scripts/lib/theme.mjs` (identités, palettes, polices, logos, contrôle des contrastes), `scripts/lib/grilles.mjs` (grilles équilibrées, CSS généré dans `src/genere/grilles.css`), `scripts/lib/cadres-partage.mjs` (cadres des images de partage).
 

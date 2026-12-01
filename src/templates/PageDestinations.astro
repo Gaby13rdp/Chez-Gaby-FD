@@ -3,16 +3,21 @@ import Base from '../layouts/Base.astro';
 import Photo from '../components/Photo.astro';
 import FilAriane from '../components/FilAriane.astro';
 import BarreContact from '../components/BarreContact.astro';
-import { D, t, tn, lien, lienRoute, loc, logement, titreMarque } from '../lib/site';
+import { Cl, D, C, t, tn, lien, lienRoute, loc, logement, htmlAvecBase, titreMarque } from '../lib/site';
 import { filAriane } from '../lib/jsonld';
 const { route } = Astro.props;
 const langue = route.langue;
 const ariane = [{ nom: t(langue, 'nav.accueil'), chemin: lienRoute('accueil', 'accueil', langue) }, { nom: t(langue, 'nav.destinations'), chemin: lien(route.chemin) }];
+// Textes modifiables : content/pages/destinations.md (titre, chapeau, introduction, référencement)
+const txt: any = D.pages.destinations ? loc(D.pages.destinations, langue) : {};
+const h1 = txt.titre || t(langue, 'accueil.destinations_titre');
 ---
-<Base langue={langue} titre={t(langue, 'accueil.destinations_titre')} chemin={route.chemin} alternatives={route.alternatives} noindex={route.noindex} jsonld={[filAriane(ariane)]}>
+<Base langue={langue} titre={txt.seo?.titre || h1} description={txt.seo?.description || txt.description || Cl(langue).seo.description} chemin={route.chemin} alternatives={route.alternatives} noindex={route.noindex} jsonld={[filAriane(ariane)]}>
   <div class="conteneur">
     <FilAriane elements={ariane} libelle={t(langue, 'nav.fil_ariane')} />
-    <h1 style="padding-top: var(--e-5)" set:html={titreMarque(t(langue, 'accueil.destinations_titre'))} />
+    <h1 style="padding-top: var(--e-5)" set:html={titreMarque(h1)} />
+    {txt.sous_titre && <p class="chapeau">{txt.sous_titre}</p>}
+    {txt.corpsHtml && <div class="prose" style="max-width: 72ch; margin-top: var(--e-4)" set:html={htmlAvecBase(txt.corpsHtml)} />}
     <div class="eq eq--tuiles"><div class="destinations eq__liste" style="margin-block: var(--e-6) var(--e-8)">
       {D.destinations.map((d: any) => {
         const dt = loc(d, langue);

@@ -166,6 +166,20 @@ export function calculerTaxe(taxe, { adultes, enfants = 0, nuits, prixNuitMoyen,
 }
 
 /** Formatage monétaire localisé : 1 234 €, Rp 1.500.000 */
+/**
+ * Équivalent indicatif en euros d'un montant dans une autre devise (ex. roupies).
+ * « conversion » : { IDR: { taux: 20136.83 } } (unités de la devise pour 1 €,
+ * voir scripts/lib/taux-change.mjs). Arrondi à l'euro, à la dizaine d'euros
+ * au-delà de 1 000 €. null si le montant est déjà en euros ou sans taux connu.
+ */
+export function equivalentEuros(montant, devise, conversion) {
+  const d = String(devise || '').toUpperCase();
+  const taux = Number(conversion?.[d]?.taux);
+  if (d === 'EUR' || !(taux > 0) || !Number.isFinite(Number(montant))) return null;
+  const e = Number(montant) / taux;
+  return e >= 1000 ? Math.round(e / 10) * 10 : Math.round(e);
+}
+
 export function formaterMontant(montant, devise = 'EUR', langue = 'fr') {
   const locale = { fr: 'fr-FR', en: 'en-GB', id: 'id-ID' }[langue] || langue;
   const dec = decimalesDevise(devise);

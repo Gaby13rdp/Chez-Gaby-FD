@@ -21,7 +21,7 @@ Déjà prêt dans le dépôt : `wrangler.jsonc` (nom du site chez Cloudflare : `
 | Élément | Valeur |
 |---|---|
 | Adresse du site | **https://chezgaby.fr** (`www` et `http://` redirigés vers elle) |
-| Adresse technique Cloudflare | `https://chez-gaby.gd13rdp.workers.dev` (même publication, non annoncée à Google) |
+| Adresse technique Cloudflare | `https://chez-gaby.gd13rdp.workers.dev` : **coupée depuis le 1er décembre 2026** (`"workers_dev": false` dans `wrangler.jsonc`) pour qu'il n'existe qu'une adresse du site |
 | Domaine | acheté et renouvelé chez **IONOS** ; DNS géré par **Cloudflare** (offre Free) |
 | Serveurs de noms | `chip.ns.cloudflare.com`, `desi.ns.cloudflare.com` (anciens, chez IONOS : `ns1039.ui-dns.biz`, `ns1073.ui-dns.org`, `ns1120.ui-dns.de`, `ns1123.ui-dns.com`) |
 | Redirections | règle « Redirect from WWW to root » (301) ; **Always Use HTTPS** activé ; HSTS volontairement désactivé |
@@ -74,7 +74,7 @@ Enregistrez (**Commit changes**).
 
 **A7. Attendre la publication.** Onglet **Actions** › **Publier le site** : la coche verte apparaît en 3 à 6 minutes. En cas de croix rouge « Secrets Cloudflare manquants », vérifiez l'orthographe des deux noms de l'étape A5.
 
-**A8. Vérifier.** Ouvrez `https://chez-gaby.gd13rdp.workers.dev` et contrôlez :
+**A8. Vérifier.** Ouvrez `https://chez-gaby.gd13rdp.workers.dev` et contrôlez (si vous refaites un jour cette partie A : l'adresse technique est désactivée par `"workers_dev": false` dans `wrangler.jsonc` ; mettez `true` le temps des essais) :
 
 - l'accueil, la liste des logements, une fiche logement (photos, calendrier, carte de réservation) ;
 - **la carte** : sur une fiche logement, descendez jusqu'à « Emplacement » ; le plan apparaît tout seul avec le cercle bleu de la zone ;
@@ -179,7 +179,7 @@ Enregistrez, attendez la coche verte de **Publier le site**, puis testez :
 - `https://www.chezgaby.fr` et `http://chezgaby.fr` sont redirigés vers `https://chezgaby.fr` ;
 - la carte s'affiche sur une fiche logement.
 
-L'adresse `chez-gaby.gd13rdp.workers.dev` continue de fonctionner (c'est la même publication), mais seule `https://chezgaby.fr` est annoncée à Google.
+L'adresse `chez-gaby.gd13rdp.workers.dev` a d'abord servi aux essais ; elle est coupée depuis le 1er décembre 2026 (`"workers_dev": false` dans `wrangler.jsonc`), pour que le site n'existe qu'à une seule adresse. Pour la rouvrir le temps d'un dépannage : remplacez `false` par `true` dans `wrangler.jsonc` et enregistrez (le site est republié tout seul).
 
 ---
 

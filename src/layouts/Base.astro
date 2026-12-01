@@ -9,7 +9,7 @@ import Entete from '../components/Entete.astro';
 import PiedDePage from '../components/PiedDePage.astro';
 import Bandeaux from '../components/Bandeaux.astro';
 import Statistiques from '../components/Statistiques.astro';
-import { D, C, t, lien, urlAbsolue, locale, imageParDefaut } from '../lib/site';
+import { D, C, Cl, t, lien, urlAbsolue, locale, imageParDefaut } from '../lib/site';
 import frauncesLatin from '@fontsource-variable/fraunces/files/fraunces-latin-wght-normal.woff2?url';
 import playfairLatin from '@fontsource-variable/playfair-display/files/playfair-display-latin-wght-normal.woff2?url';
 import cormorantLatin from '@fontsource-variable/cormorant-garamond/files/cormorant-garamond-latin-wght-normal.woff2?url';
@@ -21,14 +21,15 @@ interface Props {
   langue: string; titre: string; description?: string; chemin: string; alternatives?: Record<string, string>;
   noindex?: boolean; image?: string | null; typeOg?: string; jsonld?: any[]; sansPied?: boolean;
 }
-const { langue, titre, description = C.seo.description, chemin, alternatives = {}, noindex = false, image, typeOg = 'website', jsonld = [], sansPied = false } = Astro.props;
+const { langue, titre, description: descriptionPage, chemin, alternatives = {}, noindex = false, image, typeOg = 'website', jsonld = [], sansPied = false } = Astro.props;
+const description = descriptionPage || Cl(langue).seo.description;
 const th = D.theme;
 const titreComplet = titre && titre !== C.marque.nom ? `${titre} | ${C.marque.nom}` : C.marque.nom;
 const canonique = urlAbsolue(chemin);
 const imagePartage = image || imageParDefaut();
 const robots = noindex || D.demo ? 'noindex, nofollow' : 'index, follow, max-image-preview:large';
 // Couleurs du thème (config/site.yml > theme, calculées par scripts/lib/theme.mjs)
-const vars = (p: any) => `--fond:${p.fond};--fond-alt:${p.fondAlt};--surface:${p.surface};--texte:${p.texte};--texte-doux:${p.texteDoux};--bordure:${p.bordure};--accent:${p.accent};--lien:${p.lien};--sur-accent:${p.surAccent};`
+const vars = (p: any) => `--fond:${p.fond};--fond-alt:${p.fondAlt};--surface:${p.surface};--texte:${p.texte};--texte-doux:${p.texteDoux};--bordure:${p.bordure};--bordure-champ:${p.bordureChamp};--accent:${p.accent};--lien:${p.lien};--sur-accent:${p.surAccent};`
   + `--titres:${p.titres};--vif:${p.vif};--sur-vif:${p.surVif};--erreur:${p.erreur};--succes:${p.succes};--teinte-erreur:${p.teinteErreur};--teinte-succes:${p.teinteSucces};--teinte-attention:${p.teinteAttention};`
   + `--pied-fond:${p.piedFond};--pied-texte:${p.piedTexte};--pied-texte-doux:${p.piedTexteDoux};--pied-lien:${p.piedLien};--pied-vif:${p.piedVif};`;
 const typo = `--titres-graisse-normale:${th.typo.titresGraisseNormale};--titres-graisse:${th.typo.titresGraisse};--titres-graisse-forte:${th.typo.titresGraisseForte};--titres-variation:${th.typo.titresVariation};--titres-espacement:${th.typo.titresEspacement};--texte-fonctions:${th.typo.texteFonctions};`;
@@ -42,9 +43,10 @@ const favicon = C.marque.favicon ? lien(C.marque.favicon) : lien('favicon.svg');
 const iconesCharte = !C.marque.favicon && th.logo.type === 'image';
 ---
 <!doctype html>
-<html lang={langue} class={th.animations ? '' : 'pas-d-animation'} data-charte={th.marque ? 'chez-gaby' : undefined} data-illustrations={th.illustrations ? 'oui' : undefined} data-texte={th.policeTexte}>
+<html lang={langue} class={th.animations ? '' : 'pas-d-animation'} data-charte={th.marque ? 'chez-gaby' : undefined} data-illustrations={th.illustrations ? 'oui' : undefined} data-sombre={th.sombre ? 'oui' : th.sombreAuto ? 'auto' : undefined} data-texte={th.policeTexte}>
   <head>
     <meta charset="utf-8" />
+    <script is:inline>document.documentElement.classList.add('js')</script>
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>{titreComplet}</title>
     <meta name="description" content={description} />

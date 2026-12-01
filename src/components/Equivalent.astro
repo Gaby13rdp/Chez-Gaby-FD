@@ -1,0 +1,17 @@
+---
+// Équivalent indicatif en euros d'un prix dans une autre devise (roupies de
+// la Villa Sagara…) : « ≈ 135 € (indicatif) ». Rien pour un prix en euros.
+// Taux : scripts/lib/taux-change.mjs (BCE, repli sur config/site.yml).
+// Les lecteurs d'écran entendent « soit environ 135 €, équivalent indicatif ».
+import { t, prix, equivalent } from '../lib/site';
+interface Props { montant: number; devise: string; langue: string; mention?: boolean; class?: string }
+const { montant, devise, langue, mention = true, class: classe = '' } = Astro.props;
+const e = equivalent(montant, devise);
+const texte = e == null ? '' : prix(e, 'EUR', langue);
+---
+{e != null && (
+  <span class={`equivalent ${classe}`.trim()}>
+    <span aria-hidden="true">≈&nbsp;{texte}{mention && <span class="equivalent__mention"> ({t(langue, 'prix.indicatif')})</span>}</span>
+    <span class="visuellement-cache">{t(langue, 'prix.equivalent_lecteur', { montant: texte })}</span>
+  </span>
+)}

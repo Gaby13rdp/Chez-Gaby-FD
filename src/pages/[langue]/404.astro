@@ -1,0 +1,11 @@
+---
+// Page 404 de chaque autre langue publiée (ex. /en/404.html, déplacée là
+// par scripts/apres-build.mjs).
+import Page404 from '../../templates/Page404.astro';
+import { D } from '../../lib/site';
+export function getStaticPaths() {
+  return D.langues.filter((l: string) => l !== D.langueDefaut).map((langue: string) => ({ params: { langue } }));
+}
+const { langue } = Astro.params;
+---
+<Page404 langue={langue as string} />

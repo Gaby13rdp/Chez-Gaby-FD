@@ -55,6 +55,8 @@ content:
     subfolders: true
     exclude:
       - photos.yml
+      - photos.en.yml
+      - photos.id.yml
       - index.en.md
       - index.id.md
     view:
@@ -65,14 +67,20 @@ content:
       primary: nom
       fields:
         - nom
+        - nom_interne
         - publie
         - capacite
       search:
         - nom
+        - nom_interne
     fields:
       - name: nom
         label: Nom du logement
         required: true
+        type: string
+      - name: nom_interne
+        label: Nom interne (jamais affiché sur le site)
+        description: Adresse – numéro de porte (ou nom) – type, ex. « Le 84 – 1 – Studio standard ». Le dossier du logement et ses secrets de calendrier en découlent (le-84-1-studio-standard).
         type: string
       - name: etablissement
         label: Établissement
@@ -769,6 +777,8 @@ content:
     subfolders: true
     exclude:
       - photos.yml
+      - photos.en.yml
+      - photos.id.yml
       - index.en.md
       - index.id.md
     view:
@@ -1094,6 +1104,8 @@ content:
     subfolders: true
     exclude:
       - photos.yml
+      - photos.en.yml
+      - photos.id.yml
       - index.en.md
       - index.id.md
     view:
@@ -1129,6 +1141,10 @@ content:
         type: string
       - name: accroche
         label: Accroche
+        type: string
+      - name: titre_page
+        label: Titre affiché en haut de la page (H1)
+        description: Vide = nom de la destination. Ex. « Studios et appartements à louer au Mans »
         type: string
       - name: resume
         label: Résumé
@@ -1193,6 +1209,22 @@ content:
       - name: meilleure_periode
         label: Quand venir ?
         type: text
+      - name: ou_loger
+        label: Section « Où loger ? »
+        type: object
+        fields:
+          - name: afficher
+            label: Afficher la section
+            default: false
+            type: boolean
+          - name: titre
+            label: Titre de la section
+            description: Vide = « Nos adresses ». Ex. « Où loger au Mans ? »
+            type: string
+          - name: texte
+            label: Texte (au-dessus des adresses)
+            description: "Liens possibles : [Le 84](/logements/le-mans/le-84/)"
+            type: text
       - name: faq
         label: Questions fréquentes
         type: object
@@ -1391,6 +1423,14 @@ content:
             label: Contact
             default: true
             type: boolean
+          - name: paragraphe_adresses
+            label: Paragraphe « Nos adresses » sous le texte d'introduction
+            default: true
+            type: boolean
+      - name: paragraphe_adresses
+        label: Paragraphe « Nos adresses » (sous le texte d'introduction)
+        description: "Liens possibles : [nos logements au Mans](/logements/le-mans/). Se masque avec la case des sections."
+        type: text
       - name: faq_courte
         label: FAQ courte
         type: object
@@ -1425,7 +1465,7 @@ content:
         options:
           format: markdown
   - name: pages
-    label: Pages (À propos, FAQ, légal…)
+    label: Pages (À propos, FAQ, légal, textes des listes…)
     type: collection
     path: content/pages
     filename: "{fields.titre}.md"
@@ -1433,6 +1473,8 @@ content:
     subfolders: false
     exclude:
       - accueil.md
+      - accueil.en.md
+      - accueil.id.md
     view:
       primary: titre
       fields:
@@ -1478,6 +1520,18 @@ content:
           - name: reponse
             label: Réponse
             required: true
+            type: text
+      - name: seo
+        label: Référencement (facultatif)
+        type: object
+        fields:
+          - name: titre
+            label: Titre pour Google
+            description: Vide = généré automatiquement
+            type: string
+          - name: description
+            label: Description pour Google
+            description: Vide = résumé
             type: text
       - name: body
         label: Contenu
@@ -1560,6 +1614,376 @@ content:
             type: text
       - name: body
         label: Article
+        type: rich-text
+        options:
+          format: markdown
+  - name: accueil_en
+    label: Anglais · Page d'accueil
+    type: file
+    path: content/pages/accueil.en.md
+    format: yaml-frontmatter
+    fields:
+      - name: titre
+        label: Grand titre
+        type: string
+      - name: sous_titre
+        label: Sous-titre
+        type: text
+      - name: image_legende
+        label: Texte alternatif de la grande photo
+        type: string
+      - name: paragraphe_adresses
+        label: Paragraphe « Nos adresses » (sous le texte d'introduction)
+        description: "Liens : [our apartments in Le Mans](/en/rentals/le-mans/). Afficher ou masquer : page d'accueil française"
+        type: text
+      - name: faq_courte
+        label: FAQ courte
+        type: object
+        list:
+          collapsible:
+            collapsed: true
+            summary: "{question}"
+        fields:
+          - name: question
+            label: Question
+            required: true
+            type: string
+          - name: reponse
+            label: Réponse
+            required: true
+            type: text
+      - name: seo
+        label: Référencement (facultatif)
+        type: object
+        fields:
+          - name: titre
+            label: Titre pour Google
+            description: Vide = généré automatiquement
+            type: string
+          - name: description
+            label: Description pour Google
+            description: Vide = résumé
+            type: text
+      - name: body
+        label: Texte d'introduction
+        type: rich-text
+        options:
+          format: markdown
+  - name: logements_en
+    label: Anglais · Logements
+    type: collection
+    path: content/logements
+    filename: "{fields.nom}/index.en.md"
+    format: yaml-frontmatter
+    subfolders: true
+    exclude:
+      - photos.yml
+      - photos.en.yml
+      - photos.id.yml
+      - index.md
+      - index.id.md
+    view:
+      layout: tree
+      node:
+        filename: index.en.md
+        hideDirs: others
+      primary: nom
+      fields:
+        - nom
+    fields:
+      - name: nom
+        label: Nom
+        type: string
+      - name: resume
+        label: Résumé
+        type: text
+      - name: labels
+        label: Étiquettes
+        description: Dans le même ordre que dans la version française
+        type: string
+        list: true
+      - name: lits
+        label: "Lits : nom de la pièce"
+        description: "Dans le même ordre que dans la version française (type et nombre de lits : fiche française)"
+        type: object
+        list: true
+        fields:
+          - name: piece
+            label: Pièce
+            description: ex. Bedroom 1
+            type: string
+      - name: equipements_libres
+        label: Autres équipements (texte libre)
+        type: string
+        list: true
+      - name: regles_autres
+        label: Autres règles
+        type: string
+        list: true
+      - name: faq
+        label: Questions fréquentes
+        type: object
+        list:
+          collapsible:
+            collapsed: true
+            summary: "{question}"
+        fields:
+          - name: question
+            label: Question
+            required: true
+            type: string
+          - name: reponse
+            label: Réponse
+            required: true
+            type: text
+      - name: seo
+        label: Référencement (facultatif)
+        type: object
+        fields:
+          - name: titre
+            label: Titre pour Google
+            description: Vide = généré automatiquement
+            type: string
+          - name: description
+            label: Description pour Google
+            description: Vide = résumé
+            type: text
+      - name: body
+        label: Description
+        type: rich-text
+        options:
+          format: markdown
+  - name: etablissements_en
+    label: Anglais · Établissements
+    type: collection
+    path: content/etablissements
+    filename: "{fields.nom}/index.en.md"
+    format: yaml-frontmatter
+    subfolders: true
+    exclude:
+      - photos.yml
+      - photos.en.yml
+      - photos.id.yml
+      - index.md
+      - index.id.md
+    view:
+      layout: tree
+      node:
+        filename: index.en.md
+        hideDirs: others
+      primary: nom
+      fields:
+        - nom
+    fields:
+      - name: nom
+        label: Nom
+        type: string
+      - name: resume
+        label: Résumé
+        type: text
+      - name: region
+        label: Région
+        type: string
+      - name: arrivee
+        label: Arrivée (textes)
+        description: "Horaires : fiche française"
+        type: object
+        fields:
+          - name: mode
+            label: Mode d'arrivée
+            type: string
+          - name: acces
+            label: Accès (public)
+            description: Jamais de code ni de mot de passe ici
+            type: text
+          - name: parking
+            label: Stationnement
+            type: text
+          - name: transports
+            label: Transports
+            type: text
+      - name: taxe_sejour
+        label: Taxe de séjour (texte)
+        description: "Montants et calcul : fiche française"
+        type: object
+        fields:
+          - name: texte
+            label: Mention affichée
+            type: text
+      - name: a_proximite
+        label: À proximité
+        description: Dans le même ordre que dans la version française
+        type: object
+        list:
+          collapsible:
+            collapsed: true
+            summary: "{nom}"
+        fields:
+          - name: nom
+            label: Nom
+            type: string
+          - name: distance
+            label: Distance
+            type: string
+          - name: description
+            label: Précision
+            type: string
+      - name: faq
+        label: Questions fréquentes
+        type: object
+        list:
+          collapsible:
+            collapsed: true
+            summary: "{question}"
+        fields:
+          - name: question
+            label: Question
+            required: true
+            type: string
+          - name: reponse
+            label: Réponse
+            required: true
+            type: text
+      - name: seo
+        label: Référencement (facultatif)
+        type: object
+        fields:
+          - name: titre
+            label: Titre pour Google
+            description: Vide = généré automatiquement
+            type: string
+          - name: description
+            label: Description pour Google
+            description: Vide = résumé
+            type: text
+      - name: body
+        label: Description
+        type: rich-text
+        options:
+          format: markdown
+  - name: destinations_en
+    label: Anglais · Destinations
+    type: collection
+    path: content/destinations
+    filename: "{fields.nom}/index.en.md"
+    format: yaml-frontmatter
+    subfolders: true
+    exclude:
+      - photos.yml
+      - photos.en.yml
+      - photos.id.yml
+      - index.md
+      - index.id.md
+    view:
+      layout: tree
+      node:
+        filename: index.en.md
+        hideDirs: others
+      primary: nom
+      fields:
+        - nom
+    fields:
+      - name: nom
+        label: Nom
+        type: string
+      - name: titre_page
+        label: Titre affiché en haut de la page (H1)
+        type: string
+      - name: accroche
+        label: Accroche
+        type: string
+      - name: resume
+        label: Résumé
+        type: text
+      - name: points_forts
+        label: Points forts
+        type: object
+        list:
+          collapsible:
+            collapsed: true
+            summary: "{icone}"
+        fields:
+          - name: icone
+            label: Icône (Lucide)
+            default: sparkles
+            description: Nom d’icône Lucide (https://lucide.dev/icons), ex. piggy-bank
+            type: string
+          - name: titre
+            label: Titre
+            required: true
+            type: string
+          - name: texte
+            label: Texte
+            type: text
+      - name: venir
+        label: Comment venir
+        type: object
+        list:
+          collapsible:
+            collapsed: true
+            summary: "{mode}"
+        fields:
+          - name: mode
+            label: Mode
+            default: autre
+            type: select
+            options:
+              values:
+                - train
+                - avion
+                - voiture
+                - bus
+                - bateau
+                - autre
+          - name: texte
+            label: Détail
+            required: true
+            type: text
+      - name: meilleure_periode
+        label: Quand venir ?
+        type: text
+      - name: ou_loger
+        label: Section « Où loger ? »
+        description: "Afficher ou masquer la section : fiche française"
+        type: object
+        fields:
+          - name: titre
+            label: Titre de la section
+            type: string
+          - name: texte
+            label: Texte (au-dessus des adresses)
+            description: "Liens : [Le 84](/en/rentals/le-mans/le-84/)"
+            type: text
+      - name: faq
+        label: Questions fréquentes
+        type: object
+        list:
+          collapsible:
+            collapsed: true
+            summary: "{question}"
+        fields:
+          - name: question
+            label: Question
+            required: true
+            type: string
+          - name: reponse
+            label: Réponse
+            required: true
+            type: text
+      - name: seo
+        label: Référencement (facultatif)
+        type: object
+        fields:
+          - name: titre
+            label: Titre pour Google
+            description: Vide = généré automatiquement
+            type: string
+          - name: description
+            label: Description pour Google
+            description: Vide = résumé
+            type: text
+      - name: body
+        label: Présentation
         type: rich-text
         options:
           format: markdown

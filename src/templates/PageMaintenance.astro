@@ -2,7 +2,7 @@
 import Base from '../layouts/Base.astro';
 import Icone from '../components/Icone.astro';
 import BlocContact from '../components/BlocContact.astro';
-import { D, C, t, lien, titreMarque } from '../lib/site';
+import { D, C, Cl, t, lien, titreMarque } from '../lib/site';
 const { route } = Astro.props;
 const langue = route.langue;
 ---
@@ -11,7 +11,7 @@ const langue = route.langue;
     <div>
       <Icone nom="sparkles" taille={48} />
       <h1 set:html={titreMarque(t(langue, 'demo.maintenance_titre'))} />
-      <p class="chapeau">{C.maintenance.message}</p>
+      <p class="chapeau">{Cl(langue).maintenance.message}</p>
       {D.theme.illustrations && <div class="panorama panorama--page" aria-hidden="true" style={`--panorama:url(${lien('marque/illustration-panorama-le-mans.svg')})`}></div>}
     </div>
   </div>

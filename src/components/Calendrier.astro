@@ -1,11 +1,15 @@
 ---
-// Calendrier des disponibilités (rempli par src/scripts/reservation.ts).
+// Calendrier de dates. Fiche logement : disponibilités et choix du séjour
+// (rempli par src/scripts/reservation.ts). Recherche de l'accueil et filtres
+// de la liste : même calendrier, sans disponibilités (ChoixDates.astro).
+// Les deux utilisent le même moteur : src/scripts/calendrier-plage.ts.
 import Icone from './Icone.astro';
 import { C, t } from '../lib/site';
-interface Props { langue: string; surDemande?: boolean }
+interface Props { langue: string; surDemande?: boolean; recherche?: boolean }
 // surDemande : réservation « sur demande » (pas de calendrier en ligne) : le
 // calendrier sert seulement à choisir des dates souhaitées.
-const { langue, surDemande = false } = Astro.props;
+// recherche : choix de dates d'une recherche (ni légende, ni état du calendrier).
+const { langue, surDemande = false, recherche = false } = Astro.props;
 ---
 <div class="calendrier" data-calendrier data-mois-ordi={C.calendrier.mois_affiches_ordinateur}>
   <div class="calendrier__nav">
@@ -14,9 +18,9 @@ const { langue, surDemande = false } = Astro.props;
     <button type="button" class="bouton bouton--icone bouton--petit" data-mois-suivant><Icone nom="chevron-right" label={t(langue, 'reservation.mois_suivant')} /></button>
   </div>
   <div class="calendrier__mois-liste" data-mois-liste>
-    <noscript><p class="message">{t(langue, surDemande ? 'reservation.sur_demande_texte' : 'reservation.non_synchronise')}</p></noscript>
+    {!recherche && <noscript><p class="message">{t(langue, surDemande ? 'reservation.sur_demande_texte' : 'reservation.non_synchronise')}</p></noscript>}
   </div>
-  {C.calendrier.legende && !surDemande && (
+  {C.calendrier.legende && !surDemande && !recherche && (
     <ul class="calendrier__legende">
       <li><span class="pastille"></span>{t(langue, 'reservation.legende_libre')}</li>
       <li><span class="pastille pastille--bloque"></span>{t(langue, 'reservation.legende_bloque')}</li>
@@ -24,8 +28,14 @@ const { langue, surDemande = false } = Astro.props;
       <li><span class="pastille pastille--selection"></span>{t(langue, 'reservation.legende_selection')}</li>
     </ul>
   )}
-  <div style="display:flex; justify-content: space-between; align-items: center; gap: var(--e-3); flex-wrap: wrap">
-    <p class="calendrier__etat" data-etat-calendrier></p>
-    <button type="button" class="bouton-texte" data-effacer-dates hidden>{t(langue, 'reservation.effacer_dates')}</button>
-  </div>
+  {recherche ? (
+    <div class="calendrier__pied">
+      <button type="button" class="bouton-texte" data-effacer-dates hidden>{t(langue, 'reservation.effacer_dates')}</button>
+    </div>
+  ) : (
+    <div style="display:flex; justify-content: space-between; align-items: center; gap: var(--e-3); flex-wrap: wrap">
+      <p class="calendrier__etat" data-etat-calendrier></p>
+      <button type="button" class="bouton-texte" data-effacer-dates hidden>{t(langue, 'reservation.effacer_dates')}</button>
+    </div>
+  )}
 </div>

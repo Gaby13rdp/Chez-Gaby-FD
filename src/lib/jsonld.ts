@@ -1,7 +1,7 @@
 // Données structurées (schema.org, JSON-LD) pour Google et les autres moteurs.
 // Règle : jamais de note (AggregateRating) ni d'avis sans VRAIS avis.
 
-import { D, C, urlAbsolue, lien, etablissement, avisDe, loc } from './site';
+import { D, C, Cl, urlAbsolue, lien, etablissement, avisDe, loc } from './site';
 
 const sameAs = () => [
   ...Object.values(C.reseaux_sociaux || {}),
@@ -19,9 +19,9 @@ const logoOrganisation = () => {
 export function organisation(langue: string) {
   return {
     '@context': 'https://schema.org', '@type': 'Organization', '@id': urlAbsolue('/') + '#organisation',
-    name: C.marque.nom, url: urlAbsolue('/'), description: C.seo.description,
+    name: C.marque.nom, url: urlAbsolue('/'), description: Cl(langue).seo.description,
     ...(logoOrganisation() ? { logo: logoOrganisation() } : {}),
-    ...(C.contact.telephone ? { contactPoint: { '@type': 'ContactPoint', telephone: C.contact.telephone, contactType: 'reservations', availableLanguage: C.contact.langues_parlees } } : {}),
+    ...(C.contact.telephone ? { contactPoint: { '@type': 'ContactPoint', telephone: C.contact.telephone, contactType: 'reservations', availableLanguage: Cl(langue).contact.langues_parlees } } : {}),
     ...(sameAs().length ? { sameAs: sameAs() } : {}),
     inLanguage: langue,
   };

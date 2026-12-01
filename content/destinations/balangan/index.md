@@ -32,6 +32,12 @@ faq:
     reponse: "La plage et ses restaurants se rejoignent à pied. Pour explorer la péninsule, prévoyez un chauffeur ou un scooter : l'équipe de la villa peut organiser l'un comme l'autre."
   - question: "Y a-t-il une taxe à payer pour entrer à Bali ?"
     reponse: "Oui : les visiteurs étrangers règlent une taxe touristique de 150 000 IDR par personne, à payer de préférence avant l'arrivée sur le site officiel lovebali.baliprov.go.id."
+# Titre affiché en haut de la page (vide = « Balangan »)
+titre_page: "Séjourner à Balangan, Bali"
+# Référencement : titre et description pour Google
+seo:
+  titre: "Location de villa à Balangan, Bali"
+  description: "Balangan, au sud de Bali : plage de sable doré, falaises et vagues réputées. Séjournez à la Villa Sagara, piscine privée, à 100 m de la plage de Biu Biu."
 ---
 
 ## Le Bali des surfeurs et des couchers de soleil

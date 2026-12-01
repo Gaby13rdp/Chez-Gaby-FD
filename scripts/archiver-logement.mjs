@@ -32,6 +32,11 @@ let destination = '';
 try { destination = lireMarkdown(chemin('content/etablissements', etabSlug, 'index.md')).donnees.destination || ''; } catch { /* ignoré */ }
 const autresDuMemeEtab = logements.filter((l) => l !== slug && (() => { try { const d = lireMarkdown(chemin('content/logements', l, 'index.md')).donnees; return d.etablissement === etabSlug && d.publie !== false; } catch { return false; } })());
 const de = `/logements/${destination}/${slug}/`;
+// Lignes du logement dans le workflow de synchronisation : un workflow ne peut
+// pas modifier un fichier de workflow, le propriétaire les retire à la main.
+const secretBase = `ICAL_${slug.toUpperCase().replace(/-/g, '_')}`;
+const secretsCalendrier = ['BOOKING', 'AIRBNB', 'DIRECT'].map((s) => `${secretBase}_${s}`);
+const lignesWorkflow = `\`.github/workflows/sync-calendriers.yml\`, étape « Préparer les liens des calendriers » (lignes \`${secretsCalendrier.join('`, `')}\`)`;
 const vers = autresDuMemeEtab.length >= 2 ? `/logements/${destination}/${etabSlug}/` : destination ? `/logements/${destination}/` : '/logements/';
 
 function ajouterRedirection() {
@@ -56,7 +61,7 @@ if (action === 'masquer') {
   const nouveau = /^publie:\s*\S+/m.test(texte) ? texte.replace(/^publie:\s*\S+/m, 'publie: false') : texte.replace(/^---\r?\n/, '---\npublie: false\n');
   writeFileSync(fichier, nouveau);
   const r = ajouterRedirection();
-  fin(`✅ Logement « ${slug} » masqué`, `- \`publie: false\` dans \`content/logements/${slug}/index.md\`. Rien n'est effacé : remettez \`publie: true\` pour le réafficher.${r}\n- Pensez à vider ou bloquer ses calendriers Airbnb/Booking si vous ne le louez plus.`);
+  fin(`✅ Logement « ${slug} » masqué`, `- \`publie: false\` dans \`content/logements/${slug}/index.md\`. Rien n'est effacé : remettez \`publie: true\` pour le réafficher.${r}\n- Pensez à vider ou bloquer ses calendriers Airbnb/Booking si vous ne le louez plus.\n- Calendriers : un logement masqué n'est plus synchronisé. Ses 3 lignes peuvent rester dans ${lignesWorkflow} s'il doit revenir. S'il ne revient pas, retirez-les à la main (un workflow ne peut pas modifier lui-même un fichier de workflow) et supprimez ses secrets.`);
 }
 
 if (action === 'supprimer') {
@@ -74,7 +79,7 @@ if (action === 'supprimer') {
       avisModifies.push(f);
     }
   }
-  fin(`🗑️ Logement « ${slug} » supprimé`, `- Le dossier \`content/logements/${slug}\` (fiche et photos) a été effacé. Il reste récupérable dans l'historique Git (onglet « Commits »).${r}\n${avisModifies.length ? `\n- Avis dépubliés car ils citaient ce logement : ${avisModifies.join(', ')}.` : ''}\n- Supprimez aussi les secrets \`ICAL_${slug.toUpperCase().replace(/-/g, '_')}_…\` devenus inutiles.`);
+  fin(`🗑️ Logement « ${slug} » supprimé`, `- Le dossier \`content/logements/${slug}\` (fiche et photos) a été effacé. Il reste récupérable dans l'historique Git (onglet « Commits »).${r}\n${avisModifies.length ? `\n- Avis dépubliés car ils citaient ce logement : ${avisModifies.join(', ')}.` : ''}\n- **À faire à la main : retirez ses 3 lignes** de ${lignesWorkflow} : un workflow ne peut pas modifier lui-même un fichier de workflow.\n- Supprimez aussi ses secrets devenus inutiles (**Settings › Secrets and variables › Actions**) : \`${secretsCalendrier.join('`, `')}\`, ainsi que son agenda Google « direct ».`);
 }
 
 fin('❌ Action inconnue', `Action « ${action} » : choisissez « masquer » ou « supprimer ».`, 1);

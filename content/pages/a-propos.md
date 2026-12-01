@@ -2,11 +2,14 @@
 titre: "À propos"
 description: "Qui sommes-nous ? Un propriétaire qui loue lui-même ses logements au Mans, et une villa à Bali gérée avec une équipe de confiance."
 sous_titre: "Des logements confortables, pratiques et chaleureux"
+# Référencement : titre pour Google (vide = titre de la page)
+seo:
+  titre: "À propos : un propriétaire qui loue en direct"
 ---
 
 ## Bienvenue chez Gaby
 
-Je suis ravi d'accueillir des voyageurs dans mes logements du centre-ville du Mans. J'aime créer des espaces confortables, pratiques et chaleureux, pour que chacun s'y sente comme chez lui, que ce soit pour un séjour professionnel, un week-end ou une course au célèbre circuit des 24 Heures.
+Je suis ravi d'accueillir des voyageurs dans mes logements du Mans, en plein centre-ville et près de la gare. J'aime créer des espaces confortables, pratiques et chaleureux, pour que chacun s'y sente comme chez lui, que ce soit pour un séjour professionnel, un week-end ou une course au célèbre circuit des 24 Heures.
 
 Disponible et réactif, je prends plaisir à partager mes bonnes adresses et à faciliter votre arrivée grâce à un accès simple et autonome. Au plaisir de vous recevoir et de vous faire découvrir Le Mans dans les meilleures conditions !
 

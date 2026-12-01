@@ -1,9 +1,10 @@
 ---
 # ════════════════════════════════════════════════════════════════════════════
 #  FICHE D'UN LOGEMENT — modèle prêt à copier (mode d'emploi : docs/10)
-#  1. Copiez ce dossier dans content/logements/ et renommez-le :
-#     dossier de l'adresse + précision, ex. « le-37-studio »,
-#     « 13-rue-de-la-paille-studio-1 » (minuscules, tirets, sans accents).
+#  1. Copiez ce dossier dans content/logements/ et renommez-le d'après le
+#     nom interne : dossier de l'adresse + numéro de porte (ou nom) + type,
+#     ex. « le-84-2-studio », « le-47-sagebien-studio »,
+#     « 13-rue-de-la-paille-4-studio » (minuscules, tirets, sans accents).
 #  2. Remplacez les valeurs après « : » (gardez les espaces de début de ligne
 #     et les guillemets). Les lignes qui commencent par # sont des explications.
 #  3. Ajoutez les photos dans le dossier « photos » (01 = couverture), ou leurs
@@ -11,8 +12,12 @@
 #  Tant qu'il n'a pas de photo, le logement reste masqué : rien ne casse.
 # ════════════════════════════════════════════════════════════════════════════
 
-# Nom affiché, ex. "Le 37" (seul logement de l'adresse) ou "13 Rue de la Paille – Studio 1"
+# Nom affiché, ex. "Le 37" (seul logement de l'adresse) ou "Le 84 – Studio".
+# Pas de numéro de porte ici : il va dans le nom interne.
 nom: "Nom affiché"
+# Nom interne, JAMAIS affiché sur le site : adresse – numéro de porte (ou nom)
+# – type, ex. "Le 84 – 2 – Studio" ou "Le 47 – Sagebien". Le dossier en découle.
+nom_interne: ""
 # Dossier de l'adresse dans content/etablissements, ex. le-37
 etablissement: dossier-de-l-adresse
 # true = affiché dès qu'il a sa photo 01 ; false = masqué (sans rien supprimer)
@@ -102,13 +107,18 @@ sejour:
   nuits_min:
 
 # ─── Calendriers iCal : le LIEN va dans un secret GitHub, JAMAIS ici (docs/04) ───
-# Nom du secret = ICAL_ + dossier du logement en MAJUSCULES + _AIRBNB ou _BOOKING,
-# ex. ICAL_LE_37_STUDIO_BOOKING. Sans annonce ou « sur-demande » : calendriers: []
+# Nom du secret = ICAL_ + dossier du logement en MAJUSCULES (tirets → _) + la
+# source : _BOOKING, _AIRBNB ou _DIRECT (agenda Google), ex. ICAL_LE_84_2_STUDIO_BOOKING.
+# Les 3 lignes du logement vont aussi dans .github/workflows/sync-calendriers.yml.
+# Ne déclarez que les plateformes réelles : enlevez le « # » des 2 lignes de
+# chaque plateforme où le logement est en ligne. « sur-demande » : calendriers: []
 calendriers:
-  - nom: Airbnb
-    type: airbnb
-  - nom: Booking.com
-    type: booking
+  - nom: Réservations directes
+    type: direct
+  # - nom: Booking.com
+  #   type: booking
+  # - nom: Airbnb
+  #   type: airbnb
 
 faq: []
 #  - question: "Peut-on arriver tard ?"

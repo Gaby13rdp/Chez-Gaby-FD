@@ -1,9 +1,11 @@
 // RÉSERVATION : calendrier, voyageurs, devis, dates alternatives, demande.
 // Utilise les mêmes modules de calcul que le service de paiement (worker).
 
-import { versNum, depuisNum, ajouterJours, ecartJours, jourSemaine, ajouterMois, aujourdhui, estDateValide } from '../lib/partage/dates.js';
+import { versNum, depuisNum, ajouterJours, ecartJours, ajouterMois, aujourdhui, estDateValide } from '../lib/partage/dates.js';
 import { nuitsBloquees, verifierSejour, departMaximum, datesAlternatives, estPerime } from '../lib/partage/disponibilites.js';
-import { calculerDevis, formaterMontant, nuitsMinPour, prixNuit } from '../lib/partage/tarifs.js';
+import { calculerDevis, formaterMontant, nuitsMinPour, prixNuit, equivalentEuros } from '../lib/partage/tarifs.js';
+import { creerCalendrierPlage } from './calendrier-plage';
+import { objetEmail, champsSejour, texteDevis } from '../lib/partage/email-demande.js';
 
 const brut = document.getElementById('donnees-reservation');
 if (brut) demarrer(JSON.parse(brut.textContent || '{}'));
@@ -13,24 +15,27 @@ function demarrer(D: any) {
   const $ = <E extends Element = HTMLElement>(s: string, r: ParentNode = document) => r.querySelector<E>(s) as E | null;
   const carte = $('[data-reservation]')!;
   const cal = $('[data-calendrier]');
-  const listeMois = $('[data-mois-liste]', cal || document);
   const dialogue = document.getElementById('dialogue-demande') as HTMLDialogElement | null;
   const today = aujourdhui(D.fuseau);
   const horizon = ajouterMois(today, D.regles.horizon_mois || 18);
   const fmtCourt = new Intl.DateTimeFormat(D.locale, { day: 'numeric', month: 'short', timeZone: 'UTC' });
   const fmtLong = new Intl.DateTimeFormat(D.locale, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
-  const fmtMois = new Intl.DateTimeFormat(D.locale, { month: 'long', year: 'numeric', timeZone: 'UTC' });
-  const fmtJour = new Intl.DateTimeFormat(D.locale, { weekday: 'short', timeZone: 'UTC' });
   const objDate = (d: string) => new Date(d + 'T00:00:00Z');
   const argent = (x: number) => formaterMontant(x, D.devise, D.langue);
   const tr = (cle: string, v: Record<string, any> = {}) => (T[cle] || cle).replace(/\{(\w+)\}/g, (_, k) => (v[k] !== undefined ? String(v[k]) : `{${k}}`));
   const plur = (cle: string, n: number) => tr(`${cle}_${n > 1 ? 'plusieurs' : 'un'}`, { n });
   const echapper = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c] as string));
+  // Équivalent indicatif en euros des prix dans une autre devise (roupies de la villa…)
+  const enEuros = (x: number) => { const e = equivalentEuros(x, D.devise, D.conversion); return e == null ? '' : formaterMontant(e, 'EUR', D.langue); };
+  const htmlEquivalent = (x: number, classe: string, mention = false) => {
+    const e = enEuros(x);
+    return e ? `<span class="equivalent ${classe}"><span aria-hidden="true">≈&nbsp;${e}${mention ? `<span class="equivalent__mention"> (${echapper(T.indicatif)})</span>` : ''}</span><span class="visuellement-cache">${echapper(tr('equivalentLecteur', { montant: e }))}</span></span>` : '';
+  };
 
   const etat = {
     arrivee: null as string | null, depart: null as string | null,
     adultes: Math.min(2, D.capacite), enfants: 0, animaux: 0,
-    mode: 'arrivee' as 'arrivee' | 'depart', moisDebut: today.slice(0, 8) + '01', focus: null as string | null,
+    mode: 'arrivee' as 'arrivee' | 'depart',
   };
   let bloquees = new Set<number>();
   let statut = D.dispo.statut as string;
@@ -50,7 +55,7 @@ function demarrer(D: any) {
   // ---- État initial depuis l'adresse (?arrivee=…&depart=…) -------------------
   const params = new URLSearchParams(location.search);
   const a = params.get('arrivee'), d = params.get('depart');
-  if (a && estDateValide(a) && a >= today) { etat.arrivee = a; etat.moisDebut = a.slice(0, 8) + '01'; etat.mode = 'depart'; }
+  if (a && estDateValide(a) && a >= today) { etat.arrivee = a; etat.mode = 'depart'; }
   if (etat.arrivee && d && estDateValide(d) && d > etat.arrivee) { etat.depart = d; etat.mode = 'arrivee'; }
   const nb = (k: string) => Math.max(0, Number(params.get(k)) || 0);
   if (nb('adultes')) etat.adultes = Math.min(Math.max(1, nb('adultes')), D.capacite);
@@ -58,11 +63,7 @@ function demarrer(D: any) {
   if (nb('enfants')) etat.enfants = Math.min(nb('enfants'), D.capacite - etat.adultes);
   if (nb('animaux') && D.animaux !== 'non') etat.animaux = Math.min(nb('animaux'), 3);
 
-  // ---- Calendrier ------------------------------------------------------------
-  const ordi = window.matchMedia('(min-width: 900px)');
-  const nbMois = () => (ordi.matches ? D.moisOrdi : D.moisMobile) || 1;
-  const premierJour = D.premierJour === 'dimanche' ? 6 : 0; // index lundi=0
-
+  // ---- Calendrier (moteur commun : calendrier-plage.ts) -----------------------
   function etatJour(date: string) {
     const n = versNum(date);
     const passe = date < today, auDela = date > horizon;
@@ -93,77 +94,25 @@ function demarrer(D: any) {
     return s;
   }
 
-  function rendreCalendrier(focusApres = false) {
-    if (!listeMois) return;
-    const html: string[] = [];
-    const nomsJours = Array.from({ length: 7 }, (_, i) => fmtJour.format(objDate(ajouterJours('2024-01-01', (i + premierJour) % 7))));
-    let cibleFocus = etat.focus;
-    const premiereVue = etat.moisDebut;
-    const derniereVue = ajouterJours(ajouterMois(premiereVue, nbMois()), -1);
-    if (!cibleFocus || cibleFocus < premiereVue || cibleFocus > derniereVue) {
-      cibleFocus = (etat.arrivee && etat.arrivee >= premiereVue && etat.arrivee <= derniereVue) ? etat.arrivee : (today >= premiereVue && today <= derniereVue ? today : premiereVue);
-    }
-    for (let m = 0; m < nbMois(); m++) {
-      const debut = ajouterMois(premiereVue, m);
-      const [an, mo] = debut.split('-').map(Number);
-      const nbJours = new Date(Date.UTC(an, mo, 0)).getUTCDate();
-      const decalage = (jourSemaine(debut) - premierJour + 7) % 7;
-      html.push(`<div class="calendrier__mois"><h3>${fmtMois.format(objDate(debut))}</h3><table role="grid" aria-label="${fmtMois.format(objDate(debut))}"><thead><tr>${nomsJours.map((j) => `<th scope="col" abbr="${j}">${j.replace('.', '')}</th>`).join('')}</tr></thead><tbody><tr>`);
-      for (let i = 0; i < decalage; i++) html.push('<td></td>');
-      for (let j = 1; j <= nbJours; j++) {
-        const date = `${debut.slice(0, 8)}${String(j).padStart(2, '0')}`;
-        const e = etatJour(date);
-        const classes = ['jour'];
-        if (date === today) classes.push('jour--aujourdhui');
-        if (e.departSeul && !(etat.mode === 'depart' && etat.arrivee && date > etat.arrivee)) classes.push('jour--depart-seul');
-        if (etat.arrivee && etat.depart && date >= etat.arrivee && date <= etat.depart) classes.push('jour--dans-sejour');
-        if (date === etat.arrivee) classes.push('jour--debut');
-        if (date === etat.depart) classes.push('jour--fin');
-        const desactive = !e.selectionnable;
-        html.push(`<td role="gridcell"><button type="button" class="${classes.join(' ')}" data-date="${date}" tabindex="${date === cibleFocus ? 0 : -1}" aria-label="${libelleJour(date, e)}"${desactive ? ' aria-disabled="true"' : ''}${date === etat.arrivee || date === etat.depart ? ' aria-pressed="true"' : ''}>${j}</button></td>`);
-        if ((decalage + j) % 7 === 0 && j < nbJours) html.push('</tr><tr>');
-      }
-      html.push('</tr></tbody></table></div>');
-    }
-    listeMois.innerHTML = html.join('');
-    const prec = $('[data-mois-precedent]', cal!) as HTMLButtonElement | null;
-    const suiv = $('[data-mois-suivant]', cal!) as HTMLButtonElement | null;
-    if (prec) prec.disabled = premiereVue <= today.slice(0, 8) + '01';
-    if (suiv) suiv.disabled = ajouterMois(premiereVue, nbMois()) > horizon;
-    if (focusApres) listeMois.querySelector<HTMLButtonElement>(`[data-date="${cibleFocus}"]`)?.focus();
-  }
-
-  function deplacerFocus(date: string) {
-    if (date < today.slice(0, 8) + '01' || date > horizon) return;
-    etat.focus = date;
-    const fin = ajouterJours(ajouterMois(etat.moisDebut, nbMois()), -1);
-    if (date < etat.moisDebut) etat.moisDebut = date.slice(0, 8) + '01';
-    else if (date > fin) etat.moisDebut = ajouterMois(date.slice(0, 8) + '01', -(nbMois() - 1));
-    rendreCalendrier(true);
-  }
-
-  listeMois?.addEventListener('click', (ev) => {
-    const b = (ev.target as HTMLElement).closest<HTMLButtonElement>('[data-date]');
-    if (!b || b.getAttribute('aria-disabled') === 'true') return;
-    choisirDate(b.dataset.date!);
-  });
-  listeMois?.addEventListener('keydown', (ev) => {
-    const b = (ev.target as HTMLElement).closest<HTMLButtonElement>('[data-date]');
-    if (!b) return;
-    const pas: Record<string, number> = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 };
-    if (pas[ev.key] !== undefined) { ev.preventDefault(); deplacerFocus(ajouterJours(b.dataset.date!, pas[ev.key])); }
-    else if (ev.key === 'PageUp') { ev.preventDefault(); deplacerFocus(ajouterMois(b.dataset.date!, -1)); }
-    else if (ev.key === 'PageDown') { ev.preventDefault(); deplacerFocus(ajouterMois(b.dataset.date!, 1)); }
-    else if (ev.key === 'Home') { ev.preventDefault(); deplacerFocus(ajouterJours(b.dataset.date!, -((jourSemaine(b.dataset.date!) - premierJour + 7) % 7))); }
-    else if (ev.key === 'End') { ev.preventDefault(); deplacerFocus(ajouterJours(b.dataset.date!, 6 - ((jourSemaine(b.dataset.date!) - premierJour + 7) % 7))); }
-  });
-  $('[data-mois-precedent]', cal || document)?.addEventListener('click', () => { etat.moisDebut = ajouterMois(etat.moisDebut, -1); etat.focus = null; rendreCalendrier(); });
-  $('[data-mois-suivant]', cal || document)?.addEventListener('click', () => { etat.moisDebut = ajouterMois(etat.moisDebut, 1); etat.focus = null; rendreCalendrier(); });
-  ordi.addEventListener?.('change', () => rendreCalendrier());
+  const calendrier = cal ? creerCalendrierPlage({
+    racine: cal, locale: D.locale, premierJour: D.premierJour, moisOrdi: D.moisOrdi, moisMobile: D.moisMobile,
+    aujourdhui: today, horizon,
+    etat: () => etat,
+    infoJour: (date) => {
+      const e = etatJour(date);
+      return {
+        selectionnable: e.selectionnable,
+        departSeul: e.departSeul && !(etat.mode === 'depart' && !!etat.arrivee && date > etat.arrivee),
+        libelle: libelleJour(date, e),
+      };
+    },
+    choisir: choisirDate,
+  }) : null;
+  if (etat.arrivee) calendrier?.allerAuMois(etat.arrivee);
+  const rendreCalendrier = (focusApres = false) => calendrier?.rendre(focusApres);
   $('[data-effacer-dates]', cal || document)?.addEventListener('click', () => { etat.arrivee = null; etat.depart = null; etat.mode = 'arrivee'; maj(); });
 
   function choisirDate(date: string) {
-    etat.focus = date;
     if (etat.mode === 'depart' && etat.arrivee && date > etat.arrivee) {
       etat.depart = date; etat.mode = 'arrivee';
     } else {
@@ -205,7 +154,7 @@ function demarrer(D: any) {
   function allerAuCalendrier() {
     const zone = document.getElementById('disponibilites');
     zone?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    setTimeout(() => listeMois?.querySelector<HTMLButtonElement>('[tabindex="0"]')?.focus({ preventScroll: true }), 450);
+    setTimeout(() => calendrier?.focusGrille({ preventScroll: true }), 450);
   }
 
   // ---- Calcul et affichage -----------------------------------------------------
@@ -243,7 +192,7 @@ function demarrer(D: any) {
     if (dv.menage > 0) ligne(T.menage, argent(dv.menage));
     if (dv.fraisAnimaux > 0) ligne(T.frais_animaux, argent(dv.fraisAnimaux));
     if (dv.taxeSejour > 0) ligne(T.taxe_sejour, argent(dv.taxeSejour));
-    ligne(T.total, argent(dv.total), 'devis__ligne--total');
+    ligne(T.total, argent(dv.total) + htmlEquivalent(dv.total, 'equivalent--dessous'), 'devis__ligne--total');
     if (D.afficherPlateforme && dv.economie > 0) {
       ligne(T.prix_plateforme, `<s>${argent(dv.totalPlateforme)}</s>`, 'devis__ligne--secondaire');
       ligne(tr('economie', { montant: argent(dv.economie) }), '', 'devis__ligne--remise');
@@ -252,9 +201,10 @@ function demarrer(D: any) {
       ligne(tr('acompte', { pct: D.tarif.acomptePct }), argent(dv.acompte), 'devis__ligne--secondaire');
       ligne(T.solde, argent(dv.solde), 'devis__ligne--secondaire');
     }
-    if (dv.caution > 0) ligne(T.caution, argent(dv.caution), 'devis__ligne--secondaire');
+    if (dv.caution > 0) ligne(T.caution, argent(dv.caution) + htmlEquivalent(dv.caution, 'equivalent--dessous'), 'devis__ligne--secondaire');
     l.push(`<details class="devis__ligne--secondaire"><summary style="cursor:pointer">${T.detail_nuits}</summary><ul style="list-style:none;padding:0;margin:.4rem 0 0;display:grid;gap:.15rem">${dv.detail.map((n: any) => `<li class="devis__ligne"><span>${fmtCourt.format(objDate(n.date))}</span><span>${argent(n.direct)}</span></li>`).join('')}</ul></details>`);
     if (T.mention) l.push(`<p class="devis__mention">${echapper(T.mention)}</p>`);
+    if (D.conversion && T.noteEquivalent && enEuros(dv.total)) l.push(`<p class="devis__mention">${echapper(T.noteEquivalent)}</p>`);
     return l.join('');
   }
 
@@ -328,7 +278,11 @@ function demarrer(D: any) {
     // Barre mobile
     const bd = $('[data-barre-dates]'), bp = $('[data-barre-prix]'), bm = $('[data-action-mobile]') as HTMLButtonElement | null;
     if (bd) bd.textContent = complet ? `${fmtCourt.format(objDate(etat.arrivee!))} → ${fmtCourt.format(objDate(etat.depart!))} · ${plur('nuit', ecartJours(etat.arrivee!, etat.depart!))}` : bd.textContent;
-    if (bp && complet && devisCourant && D.devis) bp.textContent = `${argent(devisCourant.total)}`;
+    if (bp && complet && devisCourant && D.devis) {
+      bp.textContent = `${argent(devisCourant.total)}`;
+      const be = document.querySelector('.barre-mobile__equivalent');
+      if (be) be.outerHTML = htmlEquivalent(devisCourant.total, 'barre-mobile__equivalent', true);
+    }
     if (bm) { bm.textContent = surDemande ? T.demander_dispo : ok ? T.envoyer_demande : T.verifier; bm.dataset.pret = ok ? '1' : ''; }
 
     // WhatsApp prérempli
@@ -343,10 +297,16 @@ function demarrer(D: any) {
 
     // Contexte du formulaire de demande
     if (complet) {
-      const recapHtml = `<strong>${echapper(D.nom)}</strong><span>${fmtLong.format(objDate(etat.arrivee!))} → ${fmtLong.format(objDate(etat.depart!))}</span><span>${plur('nuit', ecartJours(etat.arrivee!, etat.depart!))} · ${plur('voyageur', etat.adultes + etat.enfants)}${devisCourant && D.devis ? ` · ${T.total} ${argent(devisCourant.total)}` : ''}</span>`;
+      const recapHtml = `<strong>${echapper(D.nom)}</strong><span>${fmtLong.format(objDate(etat.arrivee!))} → ${fmtLong.format(objDate(etat.depart!))}</span><span>${plur('nuit', ecartJours(etat.arrivee!, etat.depart!))} · ${plur('voyageur', etat.adultes + etat.enfants)}${devisCourant && D.devis ? ` · ${T.total} ${argent(devisCourant.total)}${enEuros(devisCourant.total) ? ` ${htmlEquivalent(devisCourant.total, 'equivalent--recap')}` : ''}` : ''}</span>`;
       document.dispatchEvent(new CustomEvent('demande:maj', { detail: {
         formulaire: D.formulaireId, resume: recapHtml,
-        objet: tr('objet', { logement: D.nom, arrivee: fmtCourt.format(objDate(etat.arrivee!)), depart: fmtCourt.format(objDate(etat.depart!)) }),
+        // E-mail au propriétaire : objet et séjour en français (src/lib/partage/email-demande.js)
+        objet: objetEmail({ type: 'reservation', logement: D.nomEmail, arrivee: etat.arrivee!, depart: etat.depart!, langue: D.langue }),
+        sejour: champsSejour({
+          logement: D.nomEmail, arrivee: etat.arrivee!, depart: etat.depart!, nuits: ecartJours(etat.arrivee!, etat.depart!),
+          adultes: etat.adultes, enfants: etat.enfants, animaux: etat.animaux,
+          devis: devisCourant && D.devis ? texteDevis(devisCourant, { devise: D.devise, conversion: D.conversion }) : '',
+        }),
         champs: {
           logement: D.nom, logement_id: D.slug, arrivee: etat.arrivee!, depart: etat.depart!, nuits: String(ecartJours(etat.arrivee!, etat.depart!)),
           adultes: String(etat.adultes), enfants: String(etat.enfants), animaux: String(etat.animaux),
@@ -359,7 +319,8 @@ function demarrer(D: any) {
       document.dispatchEvent(new CustomEvent('demande:maj', { detail: {
         formulaire: D.formulaireId,
         resume: `<strong>${echapper(D.nom)}</strong><span>${echapper(T.dates_a_preciser)}</span><span>${voyageurs}</span>`,
-        objet: tr('objetSurDemande', { logement: D.nom }),
+        objet: objetEmail({ type: 'reservation', logement: D.nomEmail, langue: D.langue }),
+        sejour: champsSejour({ logement: D.nomEmail, adultes: etat.adultes, enfants: etat.enfants, animaux: etat.animaux }),
         champs: {
           logement: D.nom, logement_id: D.slug, adultes: String(etat.adultes), enfants: String(etat.enfants), animaux: String(etat.animaux),
           texte_recapitulatif: [D.nom, T.dates_a_preciser, `${voyageurs} (${etat.adultes} + ${etat.enfants})`].join('\n'),
@@ -382,7 +343,7 @@ function demarrer(D: any) {
     if (alt) {
       const [x, y] = alt.dataset.alternative!.split('|');
       etat.arrivee = x; etat.depart = y; etat.mode = 'arrivee';
-      etat.moisDebut = x.slice(0, 8) + '01';
+      calendrier?.allerAuMois(x);
       maj();
     }
   });

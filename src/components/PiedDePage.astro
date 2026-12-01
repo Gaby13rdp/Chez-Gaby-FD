@@ -1,6 +1,6 @@
 ---
 import Icone from './Icone.astro';
-import { D, C, t, lien, lienRoute, telLien, telAffiche, waNumero, emailMasque } from '../lib/site';
+import { D, C, Cl, t, lien, lienRoute, telLien, telAffiche, waNumero, emailMasque } from '../lib/site';
 interface Props { langue: string }
 const { langue } = Astro.props;
 const mail = emailMasque(C.contact.email);
@@ -29,7 +29,10 @@ const nomLogo = C.marque.logo_texte || C.marque.nom;
 const lp = th.logo.type === 'image' ? (th.logo.complet ?? th.logo) : null;
 const piedLogo = lp ? lien(th.piedSombre ? lp.sombre : lp.clair) : null;
 const piedLogoNuit = lp && th.sombreAuto ? lien(th.sombreAuto.piedSombre ? lp.sombre : lp.clair) : null;
-const panorama = th.illustrations ? `--panorama:url(${lien('marque/illustration-panorama-le-mans.svg')})` : null;
+// Panorama du Mans : silhouette bleue sur fond clair ; sur fond sombre (mode sombre), croquis jaune ou
+// crème selon theme > croquis_fond_sombre, avec une opacité douce (voir global.css)
+const croquisSombre = th.croquisSombre === 'creme' ? { fichier: 'marque/illustration-panorama-le-mans-creme.svg', opacite: '.35' } : { fichier: 'marque/illustration-panorama-le-mans-jaune.svg', opacite: '.55' };
+const panorama = th.illustrations ? `--panorama:url(${lien('marque/illustration-panorama-le-mans.svg')});--panorama-sombre:url(${lien(croquisSombre.fichier)});--panorama-opacite:${croquisSombre.opacite}` : null;
 ---
 {panorama && <div class="panorama" aria-hidden="true" style={panorama}></div>}
 <footer class="pied">
@@ -39,8 +42,8 @@ const panorama = th.illustrations ? `--panorama:url(${lien('marque/illustration-
         {piedLogo
           ? <p style="margin:0"><picture>{piedLogoNuit && piedLogoNuit !== piedLogo && <source srcset={piedLogoNuit} media="(prefers-color-scheme: dark)" />}<img class={th.logo.complet ? 'pied__logo pied__logo--complet' : 'pied__logo'} src={piedLogo} alt={nomLogo} width={lp.largeur} height={lp.hauteur} loading="lazy" /></picture></p>
           : <p class="logo" style="margin-bottom: var(--e-3)">{nomLogo}</p>}
-        {C.marque.slogan && <p class="pied__slogan">{C.marque.slogan}</p>}
-        {C.contact.delai_reponse && <p class="texte-doux" style="font-size:.88rem">{C.contact.delai_reponse}</p>}
+        {Cl(langue).marque.slogan && <p class="pied__slogan">{Cl(langue).marque.slogan}</p>}
+        {Cl(langue).contact.delai_reponse && <p class="texte-doux" style="font-size:.88rem">{Cl(langue).contact.delai_reponse}</p>}
       </div>
       <div>
         <h2>{t(langue, 'pied.liens_utiles')}</h2>
@@ -48,11 +51,12 @@ const panorama = th.illustrations ? `--panorama:url(${lien('marque/illustration-
       </div>
       <div>
         <h2>{t(langue, 'pied.contact')}</h2>
-        <ul>
-          {C.contact.telephone && C.contact.afficher_telephone && <li><a href={telLien(C.contact.telephone)}>{telAffiche(C.contact.telephone)}</a></li>}
-          {C.contact.whatsapp && C.boutons_contact.whatsapp && <li><a href={`https://wa.me/${waNumero(C.contact.whatsapp)}`} target="_blank" rel="noopener noreferrer">WhatsApp <span class="visuellement-cache">{t(langue, 'commun.nouvel_onglet')}</span></a></li>}
-          {C.boutons_contact.email && <li><a href="#" data-email-u={mail.u} data-email-d={mail.d}><span data-email-texte>{t(langue, 'commun.ecrire')}</span></a></li>}
-          {C.contact.ville && <li class="texte-doux">{C.contact.ville}</li>}
+        {/* Icônes décoratives (masquées pour les lecteurs d'écran), placées dans les liens pour agrandir la zone cliquable */}
+        <ul class="pied__contact">
+          {C.contact.telephone && C.contact.afficher_telephone && <li><a href={telLien(C.contact.telephone)}><Icone nom="phone" taille={18} /><span>{telAffiche(C.contact.telephone)}</span></a></li>}
+          {C.contact.whatsapp && C.boutons_contact.whatsapp && <li><a href={`https://wa.me/${waNumero(C.contact.whatsapp)}`} target="_blank" rel="noopener noreferrer"><Icone nom="message-circle" taille={18} /><span>WhatsApp <span class="visuellement-cache">{t(langue, 'commun.nouvel_onglet')}</span></span></a></li>}
+          {C.boutons_contact.email && <li><a href="#" data-email-u={mail.u} data-email-d={mail.d}><Icone nom="mail" taille={18} /><span data-email-texte>{t(langue, 'commun.ecrire')}</span></a></li>}
+          {C.contact.ville && <li class="texte-doux"><Icone nom="map-pin" taille={18} /><span>{C.contact.ville}</span></li>}
         </ul>
       </div>
       {(reseaux.length > 0 || plateformes.length > 0) && (
@@ -64,7 +68,7 @@ const panorama = th.illustrations ? `--panorama:url(${lien('marque/illustration-
       {C.newsletter.active && C.newsletter.url_formulaire && (
         <div>
           <h2>{t(langue, 'pied.newsletter')}</h2>
-          <p class="texte-doux" style="font-size:.9rem">{C.newsletter.texte}</p>
+          <p class="texte-doux" style="font-size:.9rem">{Cl(langue).newsletter.texte}</p>
           <a class="bouton bouton--petit" href={C.newsletter.url_formulaire} target="_blank" rel="noopener noreferrer"><Icone nom="mail" />{t(langue, 'pied.inscription')}</a>
         </div>
       )}

@@ -120,9 +120,10 @@ p, li { text-wrap: pretty; }
 .nav a:hover { background: var(--fond-alt); }
 .nav a[aria-current='page'] { background: var(--fond-alt); font-weight: 600; }
 .entete__actions { display: flex; align-items: center; gap: var(--e-2); }
-.langues { position: relative; }
-.langues select { appearance: none; background: transparent; border: 1px solid var(--bordure); border-radius: 999px; padding: .45rem 2rem .45rem .9rem; font-size: .9rem; cursor: pointer; min-height: 40px; }
-.langues svg { position: absolute; right: .6rem; top: 50%; transform: translateY(-50%); pointer-events: none; width: 16px; height: 16px; }
+.langues { display: flex; gap: var(--e-1); }
+.langues__lien { display: inline-flex; align-items: center; gap: .4rem; min-height: 40px; padding: .45rem .9rem; border: 1px solid var(--bordure-champ); border-radius: 999px; color: var(--texte); font-size: .9rem; font-weight: 500; text-decoration: none; white-space: nowrap; }
+.langues__lien:hover { background: var(--fond-alt); }
+.langues__lien svg { width: 16px; height: 16px; flex: none; }
 .menu-mobile { position: fixed; inset: 0; z-index: 200; background: var(--fond); padding: var(--e-4) var(--e-5) var(--e-7); overflow-y: auto; max-height: none; max-width: none; width: 100%; height: 100%; margin: 0; border: 0; }
 .menu-mobile::backdrop { background: rgb(0 0 0 / .3); }
 .menu-mobile__haut { display: flex; justify-content: space-between; align-items: center; min-height: 56px; margin-bottom: var(--e-5); }
@@ -160,6 +161,20 @@ p, li { text-wrap: pretty; }
 /* Montserrat est plus large qu'Inter : un peu plus de place pour « Toutes les destinations » */
 [data-texte='montserrat'] .recherche { max-width: 1000px; }
 [data-texte='montserrat'] .recherche__champ select, [data-texte='montserrat'] .recherche__champ input { font-size: .95rem; }
+
+/* ---------- Choix des dates (recherche de l'accueil, filtres de la liste) ----------
+   Sans JavaScript : les deux champs de date natifs. Avec (classe « js » sur
+   <html>) : un bouton qui ouvre le calendrier des fiches dans une fenêtre. */
+.choix-dates__natif { display: contents; }
+html:not(.js) .choix-dates__bouton, .js .choix-dates__natif { display: none; }
+.choix-dates--filtre { display: contents; }
+.choix-dates--recherche { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--e-2); min-width: 0; }
+.js .choix-dates--recherche .choix-dates__bouton { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--e-2); grid-column: 1 / -1; width: 100%; padding: 0; border: 0; border-radius: var(--rayon-m); background: none; color: inherit; font: inherit; text-align: start; cursor: pointer; }
+.choix-dates__bouton:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--lien); }
+.choix-dates__titre { font-size: .75rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--texte-doux); }
+.choix-dates__valeur { display: flex; align-items: center; min-height: 32px; padding: .15rem 0; font-size: 1rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+[data-texte='montserrat'] .choix-dates__valeur { font-size: .95rem; }
+@media (min-width: 760px) { .choix-dates--recherche { grid-column: span 2; } .js .choix-dates--recherche .choix-dates__bouton { border-radius: 999px; } }
 
 /* ---------- Cartes de logements ---------- */
 .grille { display: grid; gap: var(--e-6) var(--e-5); grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); }
@@ -292,12 +307,26 @@ p, li { text-wrap: pretty; }
 .regles li { display: flex; gap: .7rem; align-items: flex-start; }
 .regles svg { width: 20px; height: 20px; flex: none; margin-top: .15rem; color: var(--texte-doux); }
 
-.proximite { display: grid; gap: var(--e-4) var(--e-6); grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); }
-.proximite h3, .proximite h4 { font-family: var(--police-texte); font-size: .95rem; font-weight: 700; display: flex; gap: .5rem; align-items: center; margin-bottom: var(--e-2); }
-.proximite h3 svg, .proximite h4 svg { width: 18px; height: 18px; color: var(--texte-doux); }
-.proximite ul { list-style: none; margin: 0; padding: 0; display: grid; gap: .35rem; font-size: .95rem; }
-.proximite li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 var(--e-3); border-bottom: 1px dotted var(--bordure); padding-bottom: .35rem; }
-.proximite li span:last-child { color: var(--texte-doux); margin-left: auto; text-align: right; }
+/* « À proximité » (src/components/AProximite.astro) : une ligne par catégorie (catégorie à gauche,
+   au-dessus sur téléphone) ; pour chaque lieu, nom à gauche, distance toujours en haut à droite,
+   précision dessous ; un trait entre deux catégories, un pointillé entre deux lieux. */
+.proximite { container-type: inline-size; border-top: 1px solid var(--bordure); font-size: .95rem; }
+.proximite__groupe { display: grid; grid-template-columns: minmax(0, 1fr); gap: .35rem var(--e-6); padding-block: var(--e-3); border-bottom: 1px solid var(--bordure); }
+.proximite__titre { font-family: var(--police-texte); font-size: .95rem; font-weight: 700; font-variation-settings: normal; letter-spacing: 0; display: flex; gap: .5rem; align-items: center; margin: 0; line-height: 1.5; }
+.proximite__titre svg { width: 18px; height: 18px; flex: none; color: var(--texte-doux); }
+.proximite__lieux { list-style: none; margin: 0; padding: 0; display: grid; }
+.proximite__lieu { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: .1rem var(--e-4); padding-block: .3rem; line-height: 1.5; }
+.proximite__lieu + .proximite__lieu { border-top: 1px dotted var(--bordure); }
+.proximite__lieu:first-child { padding-top: 0; }
+.proximite__lieu:last-child { padding-bottom: 0; }
+.proximite__nom { min-width: 0; }
+.proximite__distance { grid-column: 2; grid-row: 1; justify-self: end; max-width: 15rem; text-align: right; color: var(--texte-doux); }
+.proximite__precision { grid-column: 1 / -1; font-size: .86rem; line-height: 1.45; color: var(--texte-doux); }
+@container (min-width: 560px) {
+  .proximite__groupe { grid-template-columns: minmax(8.5rem, 11.5rem) minmax(0, 1fr); align-items: start; }
+  .proximite__precision { grid-column: 1; max-width: 60ch; }
+}
+@container (max-width: 380px) { .proximite__distance { max-width: 9.5rem; } }
 
 /* ---------- Carte géographique ---------- */
 .carte-geo { position: relative; width: 100%; max-width: 100%; min-width: 0; aspect-ratio: 16 / 9; min-height: 280px; border-radius: var(--rayon-l); overflow: hidden; background: var(--fond-alt); border: 1px solid var(--bordure); }
@@ -323,20 +352,27 @@ p, li { text-wrap: pretty; }
 .reservation__prix strong { font-size: 1.5rem; font-family: var(--police-titres); font-weight: var(--titres-graisse-forte); font-variation-settings: var(--titres-variation); color: var(--titres); }
 .reservation__prix s { color: var(--texte-doux); }
 .reservation__remise { display: inline-flex; padding: .15rem .55rem; border-radius: 999px; font-size: .78rem; font-weight: 700; background: color-mix(in srgb, var(--accent) 14%, var(--surface)); color: var(--lien); }
-.reservation__choix { border: 1px solid var(--bordure); border-radius: var(--rayon-m); }
-.dates-choix { display: grid; grid-template-columns: 1fr 1fr; border-bottom: 1px solid var(--bordure); border-radius: var(--rayon-m) var(--rayon-m) 0 0; overflow: hidden; }
+.reservation__choix { border: 1px solid var(--bordure-champ); border-radius: var(--rayon-m); }
+/* Cases à angles droits ; seul l'angle extérieur suit l'arrondi de la boîte (surlignage, survol et focus compris) */
+.dates-choix { display: grid; grid-template-columns: 1fr 1fr; border-bottom: 1px solid var(--bordure-champ); }
 .dates-choix button { display: grid; gap: 1px; text-align: left; padding: .4rem .85rem; background: transparent; border: 0; cursor: pointer; min-height: 48px; }
-.dates-choix button + button { border-left: 1px solid var(--bordure); }
+.dates-choix button, .dates-choix button:focus-visible { border-radius: 0; }
+.dates-choix button:first-child, .dates-choix button:first-child:focus-visible { border-top-left-radius: calc(var(--rayon-m) - 1px); }
+.dates-choix button:last-child, .dates-choix button:last-child:focus-visible { border-top-right-radius: calc(var(--rayon-m) - 1px); }
+.dates-choix button + button { border-left: 1px solid var(--bordure-champ); }
 .dates-choix button:hover { background: var(--fond-alt); }
-.dates-choix button[aria-pressed='true'] { box-shadow: inset 0 0 0 2px var(--texte); border-radius: var(--rayon-m); }
+.dates-choix button[aria-pressed='true'] { box-shadow: inset 0 0 0 2px var(--texte); }
+/* Contour de focus dessiné dans la case (il était rogné par les bords de la boîte) */
+.dates-choix button:focus-visible, .voyageurs-choix summary:focus-visible { outline: 3px solid var(--lien); outline-offset: -3px; }
 .dates-choix span { font-size: .7rem; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--texte-doux); }
 .dates-choix strong { font-weight: 500; font-size: .96rem; }
-.voyageurs-choix summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: center; padding: .4rem .85rem; min-height: 48px; border-radius: 0 0 var(--rayon-m) var(--rayon-m); }
+.voyageurs-choix summary, .voyageurs-choix summary:focus-visible { border-radius: 0 0 calc(var(--rayon-m) - 1px) calc(var(--rayon-m) - 1px); }
+.voyageurs-choix summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: center; padding: .4rem .85rem; min-height: 48px; }
 .voyageurs-choix summary:hover { background: var(--fond-alt); }
 .voyageurs-choix summary::-webkit-details-marker { display: none; }
 .voyageurs-choix summary span:first-child { display: grid; gap: 1px; }
 .voyageurs-choix summary small { font-size: .7rem; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--texte-doux); }
-.voyageurs-choix[open] summary { border-radius: 0; }
+.voyageurs-choix[open] summary, .voyageurs-choix[open] summary:focus-visible { border-radius: 0; }
 .voyageurs-choix[open] summary svg { transform: rotate(180deg); }
 .voyageurs-choix__liste { display: grid; gap: var(--e-2); padding: var(--e-1) var(--e-4) var(--e-3); }
 .compteur { display: flex; align-items: center; justify-content: space-between; gap: var(--e-3); }
@@ -348,6 +384,14 @@ p, li { text-wrap: pretty; }
 .devis { display: grid; gap: .15rem; font-size: .92rem; line-height: 1.4; }
 .devis__ligne { display: flex; justify-content: space-between; gap: var(--e-4); }
 .devis__ligne > span:last-child { white-space: nowrap; font-variant-numeric: tabular-nums; }
+/* Équivalent indicatif en euros des prix dans une autre devise (roupies de la villa) : discret, sous le prix */
+.equivalent { color: var(--texte-doux); font-size: .84rem; font-weight: 500; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.equivalent__mention { font-weight: 400; }
+.equivalent--ligne { display: block; flex-basis: 100%; margin-top: -.1rem; line-height: 1.35; }
+.equivalent--dessous { display: block; text-align: right; font-size: .8rem; line-height: 1.3; }
+.devis__ligne--total .equivalent--dessous { font-weight: 600; }
+.equivalent--recap > [aria-hidden]::before { content: '('; }
+.equivalent--recap > [aria-hidden]::after { content: ')'; }
 .devis__ligne--remise { color: var(--lien); }
 .devis__ligne--total { font-weight: 700; font-size: 1.02rem; padding-top: var(--e-2); border-top: 1px solid var(--bordure); margin-top: .2rem; }
 .devis__ligne--secondaire { color: var(--texte-doux); font-size: .85rem; }
@@ -369,8 +413,9 @@ p, li { text-wrap: pretty; }
 .reservation .alternatives .bouton--petit { min-height: 36px; }
 @media (min-width: 1024px) {
   .colonne-reservation .reservation { max-height: calc(100vh - var(--hauteur-entete) - 2 * var(--e-3)); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
-  /* bouton principal toujours visible si la carte défile (le liseré masque le texte qui passe dessous) */
-  .colonne-reservation [data-action-principale] { position: sticky; bottom: 0; z-index: 2; box-shadow: 0 0 0 var(--e-3) var(--surface); }
+  /* bouton principal toujours visible si la carte défile (le liseré masque le texte qui passe dessous ;
+     8 px, moins que l'espace de 10 px au-dessus, pour ne pas cacher le bas de la boîte des voyageurs) */
+  .colonne-reservation [data-action-principale] { position: sticky; bottom: 0; z-index: 2; box-shadow: 0 0 0 .5rem var(--surface); }
   /* bouton désactivé : couleur pleine (pas de transparence, sinon le texte qui défile dessous apparaît au travers) */
   .colonne-reservation [data-action-principale]:is([disabled], [aria-disabled='true']) { opacity: 1; --b-fond: color-mix(in srgb, var(--accent) 38%, var(--surface)); --b-bord: transparent; --b-texte: var(--surface); }
 }
@@ -401,6 +446,7 @@ p, li { text-wrap: pretty; }
 .pastille--depart::after { content: ''; position: absolute; right: 1px; top: 1px; width: 4px; height: 4px; border-radius: 50%; background: var(--texte-doux); }
 .pastille--selection { background: var(--texte); border-color: var(--texte); }
 .calendrier__etat { font-size: .85rem; color: var(--texte-doux); margin-top: var(--e-3); }
+.calendrier__pied { display: flex; justify-content: flex-end; align-items: center; min-height: 44px; margin-top: var(--e-3); }
 
 /* ---------- Dialogues (formulaire, galerie, équipements) ---------- */
 dialog { border: 0; padding: 0; color: var(--texte); background: var(--surface); }
@@ -413,18 +459,24 @@ dialog::backdrop { background: rgb(20 15 10 / .55); backdrop-filter: blur(2px); 
 @media (max-width: 640px) {
   .dialogue { width: 100%; max-width: 100%; max-height: 100%; height: 100%; border-radius: 0; margin: 0; }
 }
+/* Fenêtre du choix des dates : 2 mois sur ordinateur, panneau en bas sur téléphone */
+.dialogue--dates { width: min(100% - 2rem, 760px); }
+@media (max-width: 640px) {
+  .dialogue--dates { width: 100%; height: fit-content; max-height: 100%; margin: auto 0 0; border-radius: var(--rayon-l) var(--rayon-l) 0 0; }
+}
 
 /* ---------- Formulaires ---------- */
 .formulaire { display: grid; gap: var(--e-4); }
-.champ { display: grid; gap: .35rem; }
+/* Champs alignés en haut : un texte d'aide n'étire plus la case voisine (libellé et liste déroulante décalés) */
+.champ { display: grid; gap: .35rem; align-content: start; }
 .champ label, .champ legend { font-weight: 600; font-size: .94rem; }
 .champ .aide { font-size: .84rem; color: var(--texte-doux); }
-.champ input, .champ select, .champ textarea { width: 100%; min-height: 48px; padding: .65rem .85rem; border: 1px solid var(--bordure); border-radius: var(--rayon-m); background: var(--surface); font-size: 1rem; }
+.champ :is(input:not([type='checkbox'], [type='radio']), select, textarea) { width: 100%; min-height: 48px; padding: .65rem .85rem; border: 1px solid var(--bordure-champ); border-radius: var(--rayon-m); background: var(--surface); font-size: 1rem; line-height: 1.4; }
 .champ textarea { min-height: 120px; resize: vertical; }
 .champ input:focus-visible, .champ select:focus-visible, .champ textarea:focus-visible { outline: 2px solid var(--lien); outline-offset: 0; border-color: transparent; }
 .champ [aria-invalid='true'] { border-color: var(--erreur); }
 .champ__erreur { color: var(--erreur); font-size: .86rem; font-weight: 600; }
-.champs-2 { display: grid; gap: var(--e-4); }
+.champs-2 { display: grid; gap: var(--e-4); align-items: start; }
 @media (min-width: 560px) { .champs-2 { grid-template-columns: 1fr 1fr; } }
 .case { display: flex; gap: .7rem; align-items: flex-start; font-size: .92rem; }
 .case input { width: 22px; height: 22px; margin: .1rem 0 0; flex: none; accent-color: var(--accent); }
@@ -453,7 +505,7 @@ dialog::backdrop { background: rgb(20 15 10 / .55); backdrop-filter: blur(2px); 
 .barre-filtres { position: sticky; top: var(--hauteur-entete); z-index: 20; background: color-mix(in srgb, var(--fond) 92%, transparent); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-bottom: 1px solid var(--bordure); padding-block: var(--e-3); }
 .barre-filtres__ligne { position: relative; display: flex; gap: var(--e-2); align-items: center; overflow-x: auto; scrollbar-width: none; padding-block: 2px; }
 .barre-filtres__ligne::-webkit-scrollbar { display: none; }
-.puce { position: relative; flex: none; display: inline-flex; align-items: center; gap: .4rem; min-height: 40px; padding: .4rem .9rem; border-radius: 999px; border: 1px solid var(--bordure); background: var(--surface); font-size: .9rem; font-weight: 500; white-space: nowrap; cursor: pointer; }
+.puce { position: relative; flex: none; display: inline-flex; align-items: center; gap: .4rem; min-height: 40px; padding: .4rem .9rem; border-radius: 999px; border: 1px solid var(--bordure-champ); background: var(--surface); font-size: .9rem; font-weight: 500; white-space: nowrap; cursor: pointer; }
 .puce[aria-pressed='true'], .puce.active { background: var(--texte); color: var(--fond); border-color: var(--texte); }
 .puce svg { width: 16px; height: 16px; }
 .filtres-panneau { display: grid; gap: var(--e-5); }
@@ -461,7 +513,7 @@ dialog::backdrop { background: rgb(20 15 10 / .55); backdrop-filter: blur(2px); 
 .filtres-panneau legend { font-weight: 700; margin-bottom: var(--e-3); font-size: 1.02rem; }
 .cases-equipements { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: var(--e-3); }
 .resultats-entete { display: flex; justify-content: space-between; align-items: center; gap: var(--e-4); flex-wrap: wrap; margin: var(--e-5) 0; }
-.resultats-entete select { min-height: 40px; border-radius: 999px; border: 1px solid var(--bordure); padding: .3rem .9rem; background: var(--surface); }
+.resultats-entete select { min-height: 40px; border-radius: 999px; border: 1px solid var(--bordure-champ); padding: .3rem .9rem; background: var(--surface); }
 .vide { text-align: center; padding: var(--e-8) var(--e-4); color: var(--texte-doux); }
 .comparateur-barre { position: fixed; left: 50%; transform: translateX(-50%); bottom: var(--e-4); z-index: 60; display: flex; gap: var(--e-3); align-items: center; background: var(--texte); color: var(--fond); padding: .5rem .5rem .5rem 1rem; border-radius: 999px; box-shadow: var(--ombre-3); }
 .comparateur-tableau { width: 100%; border-collapse: collapse; font-size: .94rem; }
@@ -497,6 +549,12 @@ dialog::backdrop { background: rgb(20 15 10 / .55); backdrop-filter: blur(2px); 
 .pied .texte-doux { color: var(--pied-texte-doux); }
 .pied :focus-visible { outline-color: var(--pied-vif); }
 .pied a:hover { text-decoration: underline; }
+/* Bloc Contact : icône devant chaque élément, alignée sur la première ligne du texte */
+.pied__contact li, .pied__contact a { display: inline-flex; align-items: flex-start; gap: .6rem; }
+.pied__contact .icone { flex: none; width: 18px; height: 18px; margin-top: .12em; color: var(--pied-texte-doux); }
+.pied__contact a:hover .icone { color: currentColor; }
+.pied__contact a:hover { text-decoration: none; }
+.pied__contact a:hover > span { text-decoration: underline; }
 .pied__bas { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--e-3); padding-top: var(--e-5); border-top: 1px solid var(--pied-bordure); color: var(--pied-texte-doux); font-size: .86rem; }
 .pied__slogan { color: var(--pied-texte-doux); max-width: 34ch; }
 .pied__logo { display: block; width: auto; height: 64px; margin-bottom: var(--e-4); }
@@ -504,14 +562,18 @@ dialog::backdrop { background: rgb(20 15 10 / .55); backdrop-filter: blur(2px); 
 
 /* ---------- Barre mobile fixe ---------- */
 .barre-mobile { position: fixed; left: 0; right: 0; bottom: 0; z-index: 70; display: flex; align-items: center; justify-content: space-between; gap: var(--e-3); padding: .65rem var(--e-4) calc(.65rem + env(safe-area-inset-bottom)); background: var(--surface); border-top: 1px solid var(--bordure); box-shadow: 0 -6px 20px rgb(0 0 0 / .06); }
-.barre-mobile__prix { display: grid; line-height: 1.25; font-size: .9rem; min-width: 0; }
+.barre-mobile__prix { flex: 1 1 0; display: grid; line-height: 1.25; font-size: .9rem; min-width: 0; }
 .barre-mobile__prix strong { font-size: 1.05rem; }
+.barre-mobile__prix strong small { white-space: nowrap; }
 .barre-mobile__prix span { color: var(--texte-doux); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.barre-mobile .bouton { flex: none; }
+/* Le prix garde la place dont il a besoin (« / nuit » passe à la ligne au besoin) ; le bouton va sur 2 lignes si nécessaire */
+.barre-mobile .bouton { flex: 0 0 auto; max-width: 48%; padding-inline: 1rem; white-space: normal; text-align: center; line-height: 1.2; }
+.barre-mobile__equivalent { display: block; font-size: .8rem; line-height: 1.25; }
 .barre-contact { position: fixed; left: 0; right: 0; bottom: 0; z-index: 70; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; background: var(--surface); border-top: 1px solid var(--bordure); padding-bottom: env(safe-area-inset-bottom); }
 .barre-contact a { display: grid; justify-items: center; gap: 2px; padding: .55rem; font-size: .78rem; font-weight: 600; color: var(--texte); text-decoration: none; min-height: 56px; }
 .barre-contact svg { width: 22px; height: 22px; }
 body:has(.barre-mobile), body:has(.barre-contact) { padding-bottom: 76px; }
+@media (max-width: 1023px) { body:has(.barre-mobile--equivalent) { padding-bottom: 100px; } }
 @media (min-width: 1024px) { .barre-mobile { display: none; } body:has(.barre-mobile) { padding-bottom: 0; } }
 @media (min-width: 760px) { .barre-contact { display: none; } body:has(.barre-contact):not(:has(.barre-mobile)) { padding-bottom: 0; } }
 
@@ -573,6 +635,12 @@ body:has(.barre-mobile), body:has(.barre-contact) { padding-bottom: 76px; }
 .panorama { display: block; width: min(100% - 2 * var(--e-5), 980px); aspect-ratio: 2022 / 415; margin: var(--e-8) auto 0; background: var(--pied-fond);
   -webkit-mask: var(--panorama) center bottom / contain no-repeat; mask: var(--panorama) center bottom / contain no-repeat; }
 .panorama + .pied { margin-top: -1px; border-top: 0; }
+/* Fond sombre (mode sombre du téléphone, ou palette sombre) : la silhouette couleur pied de page
+   disparaissait ; on affiche le croquis jaune ou crème (theme > croquis_fond_sombre), en transparence. */
+[data-sombre='oui'] .panorama:not(.panorama--page) { -webkit-mask: none; mask: none; background: var(--panorama-sombre) center bottom / contain no-repeat; opacity: var(--panorama-opacite, .55); }
+@media (prefers-color-scheme: dark) {
+  [data-sombre='auto'] .panorama:not(.panorama--page) { -webkit-mask: none; mask: none; background: var(--panorama-sombre) center bottom / contain no-repeat; opacity: var(--panorama-opacite, .55); }
+}
 .panorama--page { margin: var(--e-6) auto 0; width: min(100%, 560px); background: var(--titres); opacity: .9; }
 /* Pastilles décoratives (rond jaune + quart de disque bleu, comme sur les planches de la charte) */
 [data-illustrations] .contact-bloc { position: relative; overflow: hidden; isolation: isolate; }
@@ -580,3 +648,11 @@ body:has(.barre-mobile), body:has(.barre-contact) { padding-bottom: 76px; }
 [data-illustrations] .contact-bloc::after { width: 120px; height: 120px; right: -60px; top: -60px; background: var(--accent); }
 [data-illustrations] .contact-bloc::before { width: 30px; height: 30px; right: 54px; top: 46px; background: var(--vif); }
 @media (max-width: 859px) { [data-illustrations] .contact-bloc > div:first-child { padding-right: 56px; } }
+
+/* ---------- Pages des destinations : « Où loger ? » et guides ---------- */
+.ou-loger { max-width: 75ch; margin: 0 0 var(--e-5); }
+.guides-destination { list-style: none; padding: 0; margin: var(--e-4) 0 0; display: grid; gap: var(--e-4); grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); }
+.guides-destination li { margin: 0; padding: var(--e-4) var(--e-5); background: var(--surface); border: 1px solid var(--bordure); border-radius: var(--rayon-m); }
+.guides-destination a { font-weight: 700; font-size: 1.05rem; color: var(--titres); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .2em; }
+.guides-destination a:hover { color: var(--lien); }
+.guides-destination p { margin: var(--e-2) 0 0; }

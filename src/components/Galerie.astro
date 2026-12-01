@@ -7,11 +7,13 @@ interface Props { photos: any[]; nom: string; langue: string }
 const { photos, nom, langue } = Astro.props;
 const mosaique = photos.slice(0, 5);
 const total = photos.length;
+// Légende dans la langue de la page (photos.en.yml), sinon l'originale
+const altDe = (p: any) => p.alts?.[langue] || p.alt;
 ---
 <div class={`galerie ${total < 3 ? 'galerie--peu' : ''}`} data-galerie>
   {mosaique.map((p, i) => (
-    <button type="button" class="galerie__item" data-ouvrir-photo={i} aria-label={`${t(langue, 'logement.photo_x_sur_y', { x: i + 1, y: total })} : ${p.alt}`}>
-      <Photo photo={p} prioritaire={i === 0} tailles={i === 0 ? '(min-width: 760px) 50vw, 100vw' : '(min-width: 760px) 25vw, 1px'} largeurCible={i === 0 ? 1440 : 480} />
+    <button type="button" class="galerie__item" data-ouvrir-photo={i} aria-label={`${t(langue, 'logement.photo_x_sur_y', { x: i + 1, y: total })} : ${altDe(p)}`}>
+      <Photo photo={p} langue={langue} prioritaire={i === 0} tailles={i === 0 ? '(min-width: 760px) 50vw, 100vw' : '(min-width: 760px) 25vw, 1px'} largeurCible={i === 0 ? 1440 : 480} />
     </button>
   ))}
   <span class="galerie__compteur" aria-hidden="true">1 / {total}</span>
@@ -35,9 +37,9 @@ const total = photos.length;
         <picture>
           {p.avif && <source type="image/avif" srcset={srcset(p, 'avif')} sizes="100vw" />}
           <source type="image/webp" srcset={srcset(p, 'webp')} sizes="100vw" />
-          <img src={srcPhoto(p, 1920)} alt={p.alt} width={p.largeur} height={p.hauteur} loading="lazy" decoding="async" />
+          <img src={srcPhoto(p, 1920)} alt={altDe(p)} width={p.largeur} height={p.hauteur} loading="lazy" decoding="async" />
         </picture>
-        <figcaption>{p.alt}</figcaption>
+        <figcaption>{altDe(p)}</figcaption>
       </figure>
     ))}
   </div>

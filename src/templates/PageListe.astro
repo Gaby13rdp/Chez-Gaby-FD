@@ -4,12 +4,17 @@ import Icone from '../components/Icone.astro';
 import FilAriane from '../components/FilAriane.astro';
 import CarteLogement from '../components/CarteLogement.astro';
 import BarreContact from '../components/BarreContact.astro';
-import { D, C, t, tn, lien, lienRoute, loc, fichier, locale, prix, titreMarque } from '../lib/site';
+import ChoixDates from '../components/ChoixDates.astro';
+import { D, C, t, tn, lien, lienRoute, loc, fichier, locale, prix, htmlAvecBase, titreMarque } from '../lib/site';
 import { listeLd, filAriane } from '../lib/jsonld';
 
 const { route } = Astro.props;
 const langue = route.langue;
 const F = C.liste.filtres;
+// Textes modifiables : content/pages/logements.md (titre, chapeau, introduction, référencement)
+const txt: any = D.pages.logements ? loc(D.pages.logements, langue) : {};
+const h1 = txt.titre || t(langue, 'liste.titre');
+const chapeau = txt.sous_titre || t(langue, 'liste.description');
 const logements = D.logements;
 const ariane = [{ nom: t(langue, 'nav.accueil'), chemin: lienRoute('accueil', 'accueil', langue) }, { nom: t(langue, 'liste.titre'), chemin: lien(route.chemin) }];
 const filtrables = Object.entries(D.equipements).filter(([k, e]: any) => e.filtre && logements.some((l: any) => l.equipements.some((q: any) => q.cle === k)));
@@ -17,7 +22,7 @@ const capaciteMax = Math.max(...logements.map((l: any) => l.capacite));
 const devises = [...new Set(logements.map((l: any) => l.devise))];
 const donneesListe = {
   langue, locale: locale(langue), dispo: fichier('donnees/disponibilites.json'), tri: C.liste.tri_par_defaut,
-  favoris: C.liste.favoris, comparateur: C.liste.comparateur,
+  favoris: C.liste.favoris, comparateur: C.liste.comparateur, conversion: D.conversion || {},
   logements: Object.fromEntries(logements.map((l: any) => [l.slug, { tarif: l.tarif, regles: l.reglesSejour, capacite: l.capacite, fuseau: l.fuseau, devise: l.devise, animaux: l.regles.animaux, nom: loc(l, langue).nom, url: lien(l.url[langue] ?? l.url.fr), type: t(langue, `types.${l.type}`), chambres: l.chambres, surface: l.surface_m2, prix: l.prixAPartirDe.direct, note: l.noteMoyenne?.valeur ?? null, equipements: l.equipements.map((q: any) => q.libelle[langue] || q.libelle.fr) }])),
   textes: {
     resultats_un: t(langue, 'liste.resultats_un'), resultats_plusieurs: t(langue, 'liste.resultats_plusieurs'), pour_sejour: t(langue, 'liste.pour_sejour'),
@@ -25,27 +30,24 @@ const donneesListe = {
     chargement: t(langue, 'liste.chargement_dispo'), ajouter: t(langue, 'liste.ajouter_favori'), retirer: t(langue, 'liste.retirer_favori'),
     comparer_max: t(langue, 'liste.comparer_max'), comparateur: t(langue, 'liste.comparateur'), capacite: t(langue, 'liste.capacite'),
     a_partir_de: t(langue, 'commun.a_partir_de'), equipements: t(langue, 'liste.equipements'), type: t(langue, 'liste.tri'), note: t(langue, 'logement.avis'),
+    equivalentLecteur: t(langue, 'prix.equivalent_lecteur'),
   },
 };
 ---
-<Base langue={langue} titre={t(langue, 'liste.titre')} description={t(langue, 'liste.description')} chemin={route.chemin} alternatives={route.alternatives} noindex={route.noindex} jsonld={[listeLd(logements, langue), filAriane(ariane)]}>
+<Base langue={langue} titre={txt.seo?.titre || h1} description={txt.seo?.description || txt.description || chapeau} chemin={route.chemin} alternatives={route.alternatives} noindex={route.noindex} jsonld={[listeLd(logements, langue), filAriane(ariane)]}>
   <div class="conteneur">
     <FilAriane elements={ariane} libelle={t(langue, 'nav.fil_ariane')} />
     <header style="padding-block: var(--e-5) var(--e-4)">
-      <h1 set:html={titreMarque(t(langue, 'liste.titre'))} />
-      <p class="chapeau">{t(langue, 'liste.description')}</p>
+      <h1 set:html={titreMarque(h1)} />
+      <p class="chapeau">{chapeau}</p>
+      {txt.corpsHtml && <div class="prose" style="max-width: 72ch; margin-top: var(--e-3)" set:html={htmlAvecBase(txt.corpsHtml)} />}
     </header>
   </div>
 
   {F.active && (
     <div class="barre-filtres">
       <form class="conteneur barre-filtres__ligne" data-filtres method="get" action={lien(route.chemin)} aria-label={t(langue, 'liste.filtres')}>
-        {F.dates && (
-          <>
-            <label class="puce"><Icone nom="calendar-days" /><span class="visuellement-cache">{t(langue, 'reservation.arrivee')}</span><input type="date" name="arrivee" data-f="arrivee" style="border:0;background:transparent;min-width:9.5rem" aria-label={t(langue, 'reservation.arrivee')} /></label>
-            <label class="puce"><span class="visuellement-cache">{t(langue, 'reservation.depart')}</span><input type="date" name="depart" data-f="depart" style="border:0;background:transparent;min-width:9.5rem" aria-label={t(langue, 'reservation.depart')} /></label>
-          </>
-        )}
+        {F.dates && <ChoixDates langue={langue} variante="filtre" id="f" />}
         {F.capacite && (
           <label class="puce"><Icone nom="users" /><span class="visuellement-cache">{t(langue, 'liste.capacite')}</span>
             <select name="voyageurs" data-f="voyageurs" style="border:0;background:transparent" aria-label={t(langue, 'liste.capacite')}>

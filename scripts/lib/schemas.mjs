@@ -41,13 +41,6 @@ const liensExternes = objet('Liens externes (facultatif)', {
   apple_business: url('Fiche Apple Plans'),
 }, { replie: true });
 
-const traductionsCommunes = {
-  nom: texte('Nom traduit'),
-  resume: texteLong('Résumé traduit'),
-  faq,
-  seo,
-};
-
 // ---- ÉTABLISSEMENT -------------------------------------------------------
 export const schemaEtablissement = objet('Établissement', {
   nom: texte('Nom', { requis: true, max: 60, aide: 'ex. Résidence Cathédrale' }),
@@ -120,6 +113,13 @@ const tarifSaison = objet('Période', {
 
 export const schemaLogement = objet('Logement', {
   nom: texte('Nom du logement', { requis: true, max: 60 }),
+  // Jamais publié : seules des rubriques choisies une à une partent vers le
+  // site (scripts/preparer.mjs). Sert à se repérer (fichiers, Pages CMS,
+  // calendriers) quand plusieurs logements portent un nom affiché proche.
+  nom_interne: texte('Nom interne (jamais affiché sur le site)', {
+    max: 80,
+    aide: 'Adresse – numéro de porte (ou nom) – type, ex. « Le 84 – 1 – Studio standard ». Le dossier du logement et ses secrets de calendrier en découlent (le-84-1-studio-standard).',
+  }),
   etablissement: ref('Établissement', 'etablissements', { requis: true }),
   publie: booleen('Publié', true, { aide: 'false = masqué du site (sans rien supprimer)' }),
   ordre: entier("Ordre d'affichage", { defaut: 100 }),
@@ -224,6 +224,7 @@ export const schemaDestination = objet('Destination', {
   pays: texte('Pays', { requis: true }),
   region: texte('Région'),
   accroche: texte('Accroche', { max: 90 }),
+  titre_page: texte('Titre affiché en haut de la page (H1)', { max: 80, aide: 'Vide = nom de la destination. Ex. « Studios et appartements à louer au Mans »' }),
   resume: texteLong('Résumé', { requis: true, max: 220 }),
   latitude: nombre('Latitude', { min: -90, max: 90 }),
   longitude: nombre('Longitude', { min: -180, max: 180 }),
@@ -237,6 +238,11 @@ export const schemaDestination = objet('Destination', {
     texte: texteLong('Détail', { requis: true }),
   }), { replie: true }),
   meilleure_periode: texteLong('Quand venir ?'),
+  ou_loger: objet('Section « Où loger ? »', {
+    afficher: booleen('Afficher la section', false),
+    titre: texte('Titre de la section', { max: 80, aide: 'Vide = « Nos adresses ». Ex. « Où loger au Mans ? »' }),
+    texte: texteLong('Texte (au-dessus des adresses)', { aide: 'Liens possibles : [Le 84](/logements/le-mans/le-84/)' }),
+  }, { replie: true }),
   faq,
   seo,
 });
@@ -283,6 +289,7 @@ export const schemaPage = objet('Page', {
     question: texte('Question', { requis: true }),
     reponse: texteLong('Réponse', { requis: true }),
   }), { replie: true }),
+  seo,
 });
 
 // ---- PAGE D'ACCUEIL ------------------------------------------------------
@@ -301,7 +308,9 @@ export const schemaAccueil = objet('Accueil', {
     avis: booleen('Avis', true),
     faq: booleen('FAQ courte', true),
     contact: booleen('Contact', true),
+    paragraphe_adresses: booleen('Paragraphe « Nos adresses » sous le texte d\'introduction', true),
   }),
+  paragraphe_adresses: texteLong('Paragraphe « Nos adresses » (sous le texte d\'introduction)', { aide: 'Liens possibles : [nos logements au Mans](/logements/le-mans/). Se masque avec la case des sections.' }),
   faq_courte: liste('FAQ courte', objet('Question', {
     question: texte('Question', { requis: true }),
     reponse: texteLong('Réponse', { requis: true }),
@@ -361,6 +370,7 @@ export const schemaConfig = objet('Réglages', {
       })),
     }),
     illustrations: choix('Illustrations', ['auto', 'oui', 'non'], { defaut: 'auto' }),
+    croquis_fond_sombre: choix('Croquis du Mans sur fond sombre', ['jaune', 'creme'], { defaut: 'jaune', aide: 'Couleur du panorama du pied de page en mode sombre (sur fond clair, il reste bleu)' }),
     cadre_partage: choix('Cadre des images de partage', ['auto', '1', '2', '3', '4', 'aucun'], { defaut: 'auto' }),
     arrondi: choix('Arrondi', ['auto', 'aucun', 'petit', 'moyen', 'grand'], { defaut: 'auto' }),
     mode_sombre_auto: booleen('Mode sombre automatique', true),
@@ -413,6 +423,16 @@ export const schemaConfig = objet('Réglages', {
     favoris: booleen('Favoris', false),
     comparateur: booleen('Comparateur', false),
   }),
+  // Équivalent indicatif en euros des prix dans une autre devise (ex. roupies) : voir scripts/lib/taux-change.mjs
+  equivalent_euros: objet('Équivalent en euros', {
+    active: booleen('Afficher un équivalent indicatif en euros', true),
+    source: choix('Source du taux', ['bce', 'fixe'], { defaut: 'bce', aide: 'bce = taux de référence de la Banque centrale européenne, relu à chaque publication (repli sur le taux de secours) ; fixe = toujours le taux de secours' }),
+    taux_secours: liste('Taux de secours', objet('Taux', {
+      devise: { type: 'devise', label: 'Devise', requis: true },
+      taux: nombre('Unités de la devise pour 1 €', { requis: true, min: 0 }),
+      date: { type: 'date', label: 'Date du taux', requis: true },
+    })),
+  }),
   tarifs: objet('Tarifs', {
     remise_directe_pct: nombre('Remise directe (%)', { defaut: 15, min: 0, max: 90 }),
     afficher_prix_plateforme: booleen('Afficher le prix plateforme barré', false),
@@ -447,7 +467,7 @@ export const schemaConfig = objet('Réglages', {
     arguments: liste('Arguments', iconeTexte),
   }),
   badges: liste('Badges', objet('Badge', { icone: { type: 'icone', label: 'Icône', defaut: 'award' }, texte: texte('Texte', { requis: true }) })),
-  guides_locaux: objet('Guides locaux', { active: booleen('Actifs', false), titre: texte('Titre', { defaut: 'Guides locaux' }) }),
+  guides_locaux: objet('Guides locaux', { active: booleen('Actifs', false), titre: texte('Titre', { defaut: 'Guides locaux' }), description: texteLong('Description pour Google', { max: 160 }), sur_les_destinations: booleen('Afficher les guides sur la page de leur destination', true) }),
   infos_voyageurs: objet('Infos voyageurs', { active: booleen('Active', false) }),
   newsletter: objet('Newsletter', {
     active: booleen('Active', false), prestataire: choix('Prestataire', ['buttondown', 'mailchimp'], { defaut: 'buttondown' }),
@@ -488,6 +508,9 @@ export const schemaConfig = objet('Réglages', {
     siret: texte('SIRET'), directeur_publication: texte('Directeur de la publication'),
     hebergeur_texte: texteLong('Hébergeur (texte libre)'), mediateur_consommation: texteLong('Médiateur'),
   }),
+  // Textes des réglages dans les autres langues (ex. traductions > en > marque > slogan).
+  // Même structure que les rubriques d'origine ; ce qui manque reste en français.
+  traductions: { type: 'libre', label: 'Traductions des textes des réglages', defaut: {} },
 });
 
 // Équipements (config/equipements.yml)
@@ -500,10 +523,90 @@ export const schemaEquipement = objet('Équipement', {
   filtre: booleen('Proposé dans les filtres', false),
 });
 
+// Traductions (fichiers index.en.md, <page>.en.md, <guide>.en.md) : seuls les
+// textes. Tout le reste (prix, photos, équipements, cases à cocher…) vient de
+// la version française. Ces schémas servent aussi aux formulaires « Anglais · … »
+// de Pages CMS : chaque champ présent dans un fichier de traduction doit y
+// figurer, sinon Pages CMS l'effacerait à l'enregistrement.
+const memeOrdre = 'Dans le même ordre que dans la version française';
 export const traductionsSchemas = {
-  logement: { ...traductionsCommunes, regles_autres: liste('Autres règles', texte('Règle')), equipements_libres: liste('Autres équipements', texte('Équipement')) },
-  etablissement: { ...traductionsCommunes, arrivee: { type: 'libre', label: 'Arrivée' } },
-  destination: { ...traductionsCommunes, accroche: texte('Accroche'), meilleure_periode: texteLong('Quand venir ?'), points_forts: { type: 'libre', label: 'Points forts' }, venir: { type: 'libre', label: 'Venir' } },
-  page: { titre: texte('Titre'), description: texteLong('Description'), sous_titre: texte('Sous-titre'), questions: { type: 'libre', label: 'Questions' } },
-  accueil: { titre: texte('Titre'), sous_titre: texteLong('Sous-titre'), faq_courte: { type: 'libre', label: 'FAQ' }, seo },
+  logement: {
+    nom: texte('Nom'),
+    resume: texteLong('Résumé'),
+    labels: liste('Étiquettes', texte('Étiquette'), { aide: memeOrdre }),
+    lits: liste('Lits : nom de la pièce', objet('Lit', { piece: texte('Pièce', { aide: 'ex. Bedroom 1' }) }), { aide: `${memeOrdre} (type et nombre de lits : fiche française)` }),
+    equipements_libres: liste('Autres équipements (texte libre)', texte('Équipement')),
+    regles_autres: liste('Autres règles', texte('Règle')),
+    faq,
+    seo,
+  },
+  etablissement: {
+    nom: texte('Nom'),
+    resume: texteLong('Résumé'),
+    region: texte('Région'),
+    arrivee: objet('Arrivée (textes)', {
+      mode: texte("Mode d'arrivée"),
+      acces: texteLong('Accès (public)', { aide: 'Jamais de code ni de mot de passe ici' }),
+      parking: texteLong('Stationnement'),
+      transports: texteLong('Transports'),
+    }, { aide: 'Horaires : fiche française' }),
+    taxe_sejour: objet('Taxe de séjour (texte)', { texte: texteLong('Mention affichée') }, { aide: 'Montants et calcul : fiche française' }),
+    a_proximite: liste('À proximité', objet('Lieu', {
+      nom: texte('Nom'),
+      distance: texte('Distance'),
+      description: texte('Précision'),
+    }), { replie: true, aide: memeOrdre }),
+    faq,
+    seo,
+  },
+  destination: {
+    nom: texte('Nom'),
+    titre_page: texte('Titre affiché en haut de la page (H1)', { max: 80 }),
+    accroche: texte('Accroche', { max: 90 }),
+    resume: texteLong('Résumé', { max: 220 }),
+    points_forts: liste('Points forts', objet('Point fort', {
+      icone: { type: 'icone', label: 'Icône (Lucide)', defaut: 'sparkles' },
+      titre: texte('Titre', { requis: true }),
+      texte: texteLong('Texte'),
+    }), { replie: true }),
+    venir: liste('Comment venir', objet('Moyen', {
+      mode: choix('Mode', ['train', 'avion', 'voiture', 'bus', 'bateau', 'autre'], { defaut: 'autre' }),
+      texte: texteLong('Détail', { requis: true }),
+    }), { replie: true }),
+    meilleure_periode: texteLong('Quand venir ?'),
+    ou_loger: objet('Section « Où loger ? »', {
+      titre: texte('Titre de la section', { max: 80 }),
+      texte: texteLong('Texte (au-dessus des adresses)', { aide: 'Liens : [Le 84](/en/rentals/le-mans/le-84/)' }),
+    }, { replie: true, aide: 'Afficher ou masquer la section : fiche française' }),
+    faq,
+    seo,
+  },
+  page: {
+    titre: texte('Titre'),
+    description: texteLong('Description (Google)', { max: 160 }),
+    sous_titre: texte('Sous-titre'),
+    questions: liste('Questions (page FAQ)', objet('Question', {
+      categorie: texte('Catégorie'),
+      question: texte('Question', { requis: true }),
+      reponse: texteLong('Réponse', { requis: true }),
+    }), { replie: true }),
+    seo,
+  },
+  accueil: {
+    titre: texte('Grand titre', { max: 70 }),
+    sous_titre: texteLong('Sous-titre', { max: 180 }),
+    image_legende: texte('Texte alternatif de la grande photo'),
+    paragraphe_adresses: texteLong('Paragraphe « Nos adresses » (sous le texte d\'introduction)', { aide: 'Liens : [our apartments in Le Mans](/en/rentals/le-mans/). Afficher ou masquer : page d\'accueil française' }),
+    faq_courte: liste('FAQ courte', objet('Question', {
+      question: texte('Question', { requis: true }),
+      reponse: texteLong('Réponse', { requis: true }),
+    }), { replie: true }),
+    seo,
+  },
+  guide: {
+    titre: texte('Titre', { max: 80 }),
+    resume: texteLong('Résumé', { max: 220 }),
+    image_legende: texte("Texte alternatif de l'image"),
+    seo,
+  },
 };

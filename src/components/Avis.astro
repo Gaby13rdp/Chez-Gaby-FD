@@ -13,7 +13,7 @@ const sources: Record<string, string> = { airbnb: 'Airbnb', booking: 'Booking.co
           {[1, 2, 3, 4, 5].map((i) => <Icone nom="star" taille={16} class={i <= Math.round(a.noteSur5) ? 'plein' : ''} />)}
         </div>
       )}
-      <blockquote set:html={a.texteHtml} />
+      <blockquote lang={a.langue && a.langue !== langue ? a.langue : undefined} set:html={a.texteHtml} />
       <figcaption>
         <strong>{a.auteur}</strong> · {dateLongue(a.date, langue)}
         {sources[a.source] && <> · {a.lien ? <a href={a.lien} target="_blank" rel="noopener noreferrer">{t(langue, 'logement.avis_source', { source: sources[a.source] })}</a> : t(langue, 'logement.avis_source', { source: sources[a.source] })}</>}
