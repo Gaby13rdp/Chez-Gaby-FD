@@ -79,6 +79,8 @@ tarifs:
 calendriers:
   - nom: Booking.com
     type: booking
+  - nom: Réservations directes
+    type: direct
 
 labels: []
 mots_cles: ["studio Le Mans centre", "location studio rue Gambetta Le Mans", "studio Le Mans 24 Heures"]
