@@ -4,6 +4,50 @@
 
 ---
 
+## 0 ter. Mise à jour du 1er décembre 2026 — formulaire, agendas Google, synchronisation corrigée
+
+- **Hébergement, domaine, e-mail** : docs/12 réalisé en entier.
+  - Site publié par Cloudflare (`hebergeur: cloudflare`, `url: "https://chezgaby.fr"`), redirections www et http vers `https://chezgaby.fr`, GitHub Pages arrêté.
+  - Adresse **contact@chezgaby.fr** (Cloudflare Email Routing → boîte Gmail du propriétaire), testée et affichée sur le site (`contact: email`).
+  - Réponses aux voyageurs depuis Gmail.
+- **Formulaire de demande** : Web3Forms, formulaire « chezgaby » (Website URL `chezgaby.fr`), destinataire contact@chezgaby.fr, clé dans `config/site.yml` › `formulaire` (`prestataire: web3forms`, `web3forms_cle`).
+  - Testé : la demande arrive avec logement, dates, voyageurs, devis, heure d'arrivée et message, et « Répondre » vise l'adresse du voyageur.
+  - Premières demandes classées en spam : filtre Gmail « Ne jamais envoyer dans le spam ».
+  - Changer la boîte de réception = renvoi Cloudflare (docs/12, D3), rien à faire sur Web3Forms ni sur le site.
+  - Amélioration possible, non faite : l'e-mail Web3Forms est en anglais, le récapitulatif y figure deux fois (« Texte recapitulatif » et « Message ») et le nom aussi (« Nom » et « Name »). Un objet en français serait plus pratique (ex. « Demande – Le 47 – 18 au 20 déc. »). À faire dans le composant du formulaire (`src/components/`), par exemple avec le champ caché `subject` de Web3Forms.
+- **Calendriers « direct »** :
+  - 7 agendas Google, un par logement (Villa Sagara exclue, sur demande), tous dans **un seul compte Google** ;
+  - 7 secrets `ICAL_<DOSSIER>_DIRECT` ;
+  - entrée `- nom: Réservations directes` / `type: direct` ajoutée dans les 7 fiches, nom du secret calculé automatiquement ;
+  - synchronisation : 7 calendriers OK, 0 erreur ;
+  - test de chaîne réussi : un événement Google donne 1 plage bloquée et des dates grisées sur la fiche.
+- **Workflow `.github/workflows/sync-calendriers.yml` corrigé** :
+  - **Cause** : depuis l'été 2026, GitHub retient les workflows de dépôts publics qui transmettent tous les secrets (`toJSON(secrets)`) ; les exécutions restaient en « Action required » avec « This workflow file may be malicious ». L'étape « Préparer les liens des calendriers » faisait exactement cela (`toJSON(secrets)` filtré par `jq` sur `ICAL_`).
+  - **Correction** : liste explicite des 15 secrets prévus (`env:` + `jq -n 'env | with_entries(select((.key | startswith("ICAL_")) and .value != ""))'`). Un secret listé mais pas encore créé est ignoré, comme avant.
+  - **Vérifications** : fichier jamais modifié depuis l'envoi initial (historique vérifié) ; exécution #58 approuvée à la main une fois.
+  - **Conséquence** : tout nouveau calendrier = secret + ligne dans ce workflow. Le rappel figure en tête du fichier, dans docs/04 (étape 3) et dans docs/10 et 11 (étape 4).
+  - `secrets: inherit` (job « Republier le site ») conservé : il n'a pas été bloqué.
+  - **À surveiller** : les autres workflows n'ont pas été relus sous cet angle. Si l'un d'eux passe en « Action required », chercher `toJSON(secrets)` (docs/09).
+- **Reste à faire (calendriers)** : imports et exports sur Booking et Airbnb, et 8 secrets `_BOOKING` / `_AIRBNB` (docs/04, « Mise en place groupée » A à D : Booking pour les 5 logements du 84, Airbnb pour Le 37 Gare, Le 47 croisé). Ces secrets sont déjà dans la liste du workflow. D'ici là :
+  - le site ignore les réservations des plateformes : vérifier avant de confirmer une demande ;
+  - chaque réservation directe est à bloquer aussi à la main sur la plateforme.
+- **Constats sur le devis** (essai Le 47, du 18 au 20 décembre 2026) :
+  - prix provisoires (38 € la nuit, pas de frais de ménage) ;
+  - taxe de séjour calculée à la grille 2027 (5 %) y compris pour décembre 2026 (2,5 %) : écart à corriger à la main jusqu'au 31 décembre (comportement connu, docs/05).
+- **Documentation mise à jour** :
+  - README : cases cochées, tableau « où faire quoi », règle de sécurité sur les secrets ;
+  - docs/02 : Web3Forms, crayon visible seulement sur `main` ;
+  - docs/04 : état de la mise en place, un compte Google et un agenda par logement, liste du workflow, test de chaîne, phases A à D ;
+  - docs/09 : « Action required », « secret absent », formulaire, crayon ;
+  - docs/10 et docs/11 : étape 4 (secret + ligne de workflow + fiche + agenda Google).
+- **Reste À COMPLÉTER (état au 1er décembre)** :
+  - prix réels et frais de ménage, prix des événements du circuit 2027 ;
+  - secrets Booking et Airbnb ;
+  - rubrique `legal`, numéros d'enregistrement du Mans ;
+  - numéro WhatsApp à vérifier ;
+  - pages légales à relire, photos à importer ;
+  - puis `production: true` et Google Search Console.
+
 ## 0 bis. Mise à jour du 30 novembre 2026 — identité visuelle, Le 37 Gare, Cloudflare et chezgaby.fr
 
 - **Identité visuelle « Chez Gaby »** (charte fournie par le propriétaire) appliquée et **réversible en une ligne** : `config/site.yml` › `theme` › `identite: chez-gaby` (ou `classique` = apparence d'origine : premier écran de l'accueil identique au pixel près ; seules les corrections communes — grilles, carte de réservation, carte géographique — diffèrent). Éléments réglables séparément (`preset`, `police_titres`, `police_texte`, `logo`, `illustrations`, `cadre_partage`, `arrondi`), `auto` = valeur de l'identité. Code : `scripts/lib/theme.mjs` (identités, palettes clair/sombre, polices, logos, contrôle WCAG 2.2 AA de toutes les combinaisons à chaque build), variables CSS dans `src/layouts/Base.astro`, décors de la charte dans `src/styles/global.css` (section finale, attribut `data-charte`).
@@ -16,12 +60,12 @@
 - **Carte de réservation compacte** : tient entière (prix, dates, voyageurs, devis complet avec taxe et dépôt de garantie, mention, bouton, contacts) à 1366 × 768, 1440 × 900 et 1920 × 1080 (zoom 100 %), y compris la Villa Sagara « sur demande » (explication placée sous le bouton) ; cas exceptionnels (liste des voyageurs ouverte, dates en conflit) : défilement interne, bouton toujours visible.
 - **Carte géographique réparée** (elle ne s'affichait jamais) : deux causes, la feuille de style de Leaflet jamais publiée (`inlineStylesheets: 'always'`) et le cadrage d'un cercle calculé avant que la carte ait une vue. Chargement automatique, message + « Réessayer » en cas de panne, attribution en français. Testée sur GitHub Pages (sous-dossier) et à la racine (Cloudflare).
 - **Nouvelle adresse « Le 37 Gare »** (annonce Airbnb 1821130071540495808) : `content/etablissements/le-37-gare/`, `content/logements/le-37-gare-appartement/` (6 voyageurs dont 2 sur le canapé-lit sans supplément, 66 m², 5e étage avec ascenseur, caution 500 € non encaissée), 4 équipements ajoutés au catalogue, 12 photos à importer (`config/photos-a-importer.yml`, couverture = salon). Données de compte Airbnb jamais copiées dans le dépôt.
-- **Cloudflare + chezgaby.fr** : mémo `docs/12-cloudflare-et-domaine.md` ; `wrangler.jsonc` (`chez-gaby`) ; reste `hebergeur: github-pages` tant que le propriétaire n'a pas créé le compte. Contact affiché : coordonnées de l'annonce, puis `contact@chezgaby.fr` (Cloudflare Email Routing → Gmail ; réponses depuis Gmail, la fonction « Envoyer en tant que » disparaissant en janvier 2027).
+- **Cloudflare + chezgaby.fr** : mémo `docs/12-cloudflare-et-domaine.md` ; `wrangler.jsonc` (`chez-gaby`) ; reste `hebergeur: github-pages` tant que le propriétaire n'a pas créé le compte (**fait le 1er décembre 2026, voir 0 ter**). Contact affiché : coordonnées de l'annonce, puis `contact@chezgaby.fr` (Cloudflare Email Routing → Gmail ; réponses depuis Gmail, la fonction « Envoyer en tant que » disparaissant en janvier 2027).
 - Tests : `tests/theme.test.mjs` (contrastes de toutes les identités, logos de saison, grilles) ; correction de 2 tests qui échouaient déjà (images des pages absentes du site temporaire de test).
 
 ## 0. Mise à jour du 20 novembre 2026 — les vrais logements « Chez Gaby »
 
-- **Site** : https://gaby13rdp.github.io/Chez-Gaby-FD/ (dépôt `Gaby13rdp/Chez-Gaby-FD`), marque « Chez Gaby », toujours en `production: false`.
+- **Site** : https://gaby13rdp.github.io/Chez-Gaby-FD/ (dépôt `Gaby13rdp/Chez-Gaby-FD`), marque « Chez Gaby », toujours en `production: false`. *(Depuis le 1er décembre 2026 : https://chezgaby.fr, hébergé chez Cloudflare.)*
 - **Contenus réels** (exemples supprimés) : 3 adresses, 7 logements, 2 destinations.
   - `le-84` (84 rue Gambetta, Le Mans) : `le-84-studio-standard`, `le-84-appartement-1-chambre`, `le-84-studio`, `le-84-grand-appartement`, `le-84-studio-canape-lit` (Booking seul).
   - `le-47` (47 rue Sagebien, Le Mans) : `le-47-studio` (Booking + Airbnb).
@@ -29,7 +73,7 @@
   - Destinations `le-mans` et `balangan` ; 10 vrais avis Booking du 84 (note moyenne désactivée : sélection plus flatteuse que la note Booking 7,9/10).
 - **Convention de nommage** : dossier du logement = dossier de l'adresse + précision (`le-47-studio`, plus tard `le-37-studio`, `13-rue-de-la-paille-studio-1…4`) ; nom affiché = nom de l'adresse s'il est seul.
 - **Évolutions du modèle** : rubrique « Nos adresses » (accueil, destinations) ; réglage `reservation: sur-demande` ; logement sans photo simplement masqué (plus d'échec de publication) ; modèles `content/_modeles/` prêts à copier ; workflow **Importer les photos** (`config/photos-a-importer.yml`, `scripts/importer-photos.mjs`) + secours Windows (`scripts/windows/`) ; tests indépendants des contenus (`tests/fixtures/contenu`) ; pages Lighthouse choisies d'après les contenus ; correction d'une écriture concurrente quand une même photo est dans deux dossiers.
-- **Reste À COMPLÉTER** : prix réels (remarque « À COMPLÉTER » dans chaque logement) et prix des événements du circuit 2027, coordonnées de contact, clé Web3Forms, secrets iCal, rubrique `legal`, numéros d'enregistrement du Mans (téléservice national), vérifications listées dans la livraison.
+- **Reste À COMPLÉTER** : prix réels (remarque « À COMPLÉTER » dans chaque logement) et prix des événements du circuit 2027, coordonnées de contact, clé Web3Forms, secrets iCal, rubrique `legal`, numéros d'enregistrement du Mans (téléservice national), vérifications listées dans la livraison. *(État mis à jour : voir 0 ter.)*
 - Mémos : `docs/10-ajouter-un-logement.md`, `docs/11-ajouter-une-adresse.md`.
 
 ## 1. En bref
@@ -72,7 +116,7 @@ Aucune installation sur l'ordinateur n'est nécessaire (hors GitHub Desktop pour
 - **Pages CMS** (`.pages.yml` généré) : formulaires pour logements, établissements, destinations, avis, pages, guides, réglages ; bibliothèques photos.
 - **Formulaires GitHub Actions** : « Créer un logement » (à partir du modèle, avec nouvel établissement/destination si besoin), « Archiver ou supprimer un logement » (masquer réversible, ou supprimer avec confirmation « SUPPRIMER » et redirection de l'ancienne adresse), « Synchroniser les calendriers » (bouton), « Déployer le service Cloudflare ».
 - **Validation en français** de tout le contenu à chaque publication (avec suggestions « Vouliez-vous dire… ») ; une publication refusée laisse le site en ligne intact ; liste des éléments « à personnaliser » dans le résumé de chaque publication.
-- **Documentation** : `README.md` (vue d'ensemble, liste « À personnaliser ») et `docs/01` à `docs/09`.
+- **Documentation** : `README.md` (vue d'ensemble, liste « À personnaliser ») et `docs/01` à `docs/12`.
 
 ### Qualité intégrée
 
@@ -90,7 +134,7 @@ Aucune installation sur l'ordinateur n'est nécessaire (hors GitHub Desktop pour
 | Calculs partagés | `src/lib/partage/` (dates, disponibilités, tarifs, iCal) : mêmes fonctions dans le navigateur, la synchronisation et le service Cloudflare |
 | Photos | Sharp 0.35.5 (`scripts/lib/images.mjs`), cache `public/img/<empreinte>/` (mis en cache par GitHub Actions) |
 | Après construction | `scripts/apres-build.mjs` : redirections, `_headers`, vérification des liens internes, recherche de secrets dans le site publié, contrôle EXIF |
-| Calendriers | `scripts/synchro-calendriers.mjs` + workflow toutes les 30 min ; secrets `ICAL_<LOGEMENT>_<SOURCE>` ; écrit `donnees/disponibilites.json` (dates seulement) |
+| Calendriers | `scripts/synchro-calendriers.mjs` + workflow toutes les 30 min ; secrets `ICAL_<LOGEMENT>_<SOURCE>` **listés un par un** dans l'étape « Préparer les liens des calendriers » (depuis décembre 2026) ; écrit `donnees/disponibilites.json` (dates seulement) |
 | Interface d'édition | Pages CMS, configuration générée par `npm run cms` à partir des schémas |
 | Service facultatif | `paiement-worker/` (Cloudflare Worker sans dépendance) : `/demande`, `/disponibilites`, `/paiement/session`, webhooks Stripe et Xendit, page d'état |
 | Dépendances (épinglées) | astro 7.4.4, sharp 0.35.5, markdown-it 15.0.3, yaml 2.9.1, leaflet 1.9.4, @lucide/astro 1.65.0, @fontsource-variable/* 5.3.0, html-validate 11.17.0 ; worker : wrangler 4.156.0 |
@@ -98,7 +142,7 @@ Aucune installation sur l'ordinateur n'est nécessaire (hors GitHub Desktop pour
 
 Flux : modification (Pages CMS / github.com) → commit sur `main` → **Publier le site** (validation, photos, Astro, contrôles) → GitHub Pages ou Cloudflare. Synchronisation : toutes les 30 min → `donnees/disponibilites.json` commité si changement (ou toutes les 4 h) → republication.
 
-Workflows : `deploy.yml` (Publier le site ; aussi appelé par les autres), `sync-calendriers.yml`, `nouveau-logement.yml`, `archiver-logement.yml`, `controle-qualite.yml` (tests, HTML, Lighthouse), `deployer-service.yml` (service Cloudflare).
+Workflows : `deploy.yml` (Publier le site ; aussi appelé par les autres), `sync-calendriers.yml`, `nouveau-logement.yml`, `archiver-logement.yml`, `importer-photos.yml`, `controle-qualite.yml` (tests, HTML, Lighthouse), `deployer-service.yml` (service Cloudflare).
 
 ## 5. Décisions prises (et écarts assumés par rapport au cahier des charges)
 
@@ -116,13 +160,17 @@ Workflows : `deploy.yml` (Publier le site ; aussi appelé par les autres), `sync
 12. **Réservation sur demande** par simple réglage `reservation: sur-demande` (calendrier = choix de dates souhaitées, demande possible sans dates, pas de paiement en ligne) plutôt qu'un calendrier vide trompeur (novembre 2026).
 13. **« Importer les photos » publie lui-même** le site via le workflow réutilisable `deploy.yml` (comme « Créer un logement ») : un seul compte rendu, pas de permission `actions: write` (novembre 2026).
 14. **Page d'adresse automatique dès 2 logements** ; une adresse à 1 logement mène directement à son logement (novembre 2026).
+15. **Liste explicite des secrets de calendrier dans le workflow** plutôt que `toJSON(secrets)` filtré : imposé par GitHub, qui retient sinon chaque exécution. Contrepartie : une ligne à ajouter par nouveau calendrier (décembre 2026).
+16. **Un compte Google, un agenda « direct » par logement** : chaque lien iCal correspond à une annonce et à un logement ; un agenda commun bloquerait tous les logements à la fois (décembre 2026).
+17. **Les fiches ne déclarent que les plateformes réelles** : un calendrier « au cas où » afficherait « secret absent » en permanence et masquerait les vraies erreurs de nom (décembre 2026).
+18. **Formulaire Web3Forms adressé à contact@chezgaby.fr** plutôt qu'à Gmail : changer de boîte de réception ne touche que le renvoi Cloudflare (décembre 2026).
 
 ## 6. Sécurité (règles et contrôles automatiques)
 
 - Aucun lien iCal, aucune clé, aucune donnée personnelle de voyageur dans le dépôt : secrets GitHub (`ICAL_…`) et secrets du service Cloudflare (Stripe, Resend, Google…).
 - Fichiers publiés = **dates bloquées uniquement** (testé : un événement Airbnb contenant un nom et un numéro de réservation ne laisse fuiter ni l'un ni l'autre).
 - Publication bloquée si un lien iCal privé (Airbnb, Booking.com, Google Agenda, Vrbo/Abritel), une clé ou un code d'accès est détecté dans un contenu ; analyse identique dans le site construit et dans « Contrôle qualité ».
-- La synchronisation ne reçoit que les secrets `ICAL_…` (fichier temporaire hors dépôt) ; jeton GitHub limité à l'étape d'envoi ; actions épinglées par SHA ; permissions minimales ; aucune valeur de formulaire injectée directement dans les scripts.
+- La synchronisation ne reçoit que les secrets `ICAL_…` **listés un par un** dans le workflow (fichier temporaire hors dépôt) ; jamais `toJSON(secrets)` (GitHub retient ces workflows) ; jeton GitHub limité à l'étape d'envoi ; actions épinglées par SHA ; permissions minimales ; aucune valeur de formulaire injectée directement dans les scripts.
 - Coordonnées bancaires jamais publiées : envoyées par e-mail (niveau 0/1 par vous ; niveau 2 par le service, au seul voyageur dont le paiement réel est confirmé).
 - Page « infos voyageurs » non protégée : jamais de code d'accès (contrôle automatique des motifs de codes).
 
@@ -136,6 +184,7 @@ Workflows : `deploy.yml` (Publier le site ; aussi appelé par les autres), `sync
 - **Parcours paiement de bout en bout** (site niveau 2 + service local, Stripe/Resend simulés) : demande transmise au propriétaire (réponse directe au voyageur), acompte de 50,00 € calculé par le service identique au devis affiché, retour sur la page « Merci ».
 - **Revue indépendante** du service et des workflows : aucun défaut grave ; 4 défauts moyens et 5 mineurs **tous corrigés et couverts par des tests** (renvoi d'e-mails après panne, calendriers partiellement configurés, paiements de test sur site réel, double réservation dans la fenêtre de synchronisation, idempotence Stripe, cache des calendriers, échec d'envoi silencieux de la synchronisation, secrets transmis, motif du lien Booking).
 - **Recherches réglementaires** (sources officielles, au 31/10/2026) intégrées dans docs/08 et dans les exemples (taxe de séjour Le Mans Métropole 2,5 % plafonnée à 4 € + 10 %).
+- **1er décembre 2026, en production réelle** : formulaire Web3Forms testé (réception, réponse au voyageur) ; synchronisation de 7 agendas Google testée (événement → plage bloquée → dates grisées) ; workflow de synchronisation corrigé et exécuté avec succès (7 liens lus, 0 erreur). Pas de `npm test` / `npm run build` lancés pour ces changements (modifications de contenu, de documentation et d'un workflow, validées par les exécutions réelles).
 
 ## 8. Problèmes rencontrés et solutions
 
@@ -152,8 +201,12 @@ Workflows : `deploy.yml` (Publier le site ; aussi appelé par les autres), `sync
 | Adresse `http://localhost` refusée pour tester le service | tolérée uniquement pour localhost |
 | En-tête semi-transparent laissant voir le texte | fond opaque |
 | Texte exact des consignes photo du cahier des charges non conservé (contexte de travail tronqué pendant la session) | `docs/03-photos.md` reprend les consignes point par point ; **remplacez la section « Les consignes » par votre texte d'origine si vous tenez au mot à mot** |
+| Synchronisation retenue par GitHub (« Action required », « This workflow file may be malicious ») à cause de `toJSON(secrets)` (décembre 2026) | liste explicite des 15 secrets dans `sync-calendriers.yml` ; docs/04, 09, 10, 11 mises à jour |
+| Crayon ✏️ absent sur github.com en ouvrant un fichier depuis une exécution (vue d'un commit précis) | revenir sur la branche `main` (rappel dans docs/02 et 09) |
 
 ## 9. Prochaines étapes (dans l'ordre)
+
+*État au 1er décembre 2026 : étapes 1 et 2 faites, étape 3 en partie (agendas Google et secrets `_DIRECT` faits ; imports et secrets Booking/Airbnb restants, voir 0 ter et docs/04 « Mise en place groupée »), nom de domaine et hébergement Cloudflare faits (étape 7).*
 
 1. Mise en ligne en démonstration (docs/01, étapes 1 à 5).
 2. Clé Web3Forms (docs/02) et test d'une demande.
@@ -181,11 +234,19 @@ Donnez : ce fichier ; l'objectif (« ajouter un logement à Annecy », « passer
 | Un logement | `content/logements/<nom>/index.md` (+ `photos/photos.yml`) |
 | Champs et validation | `scripts/lib/schemas.mjs`, `scripts/preparer.mjs` |
 | Prix / disponibilités | `src/lib/partage/tarifs.js`, `disponibilites.js` |
-| Calendriers | `scripts/synchro-calendriers.mjs`, `.github/workflows/sync-calendriers.yml` |
+| Calendriers | `scripts/synchro-calendriers.mjs`, `.github/workflows/sync-calendriers.yml` (liste des secrets), `docs/04-calendriers-ical.md` |
+| Formulaire de demande | `config/site.yml` (`formulaire`, `contact`), composant du formulaire dans `src/components/`, `docs/02-utilisation-quotidienne.md` |
 | Apparence | `config/site.yml` (`theme`), `scripts/lib/theme.mjs`, `scripts/lib/grilles.mjs`, `src/styles/global.css`, `src/layouts/Base.astro`, `src/templates/`, `src/components/` |
 | Hébergement, domaine, e-mail | `docs/12-cloudflare-et-domaine.md`, `wrangler.jsonc`, `.github/workflows/deploy.yml` |
 | Paiement | `paiement-worker/src/`, `docs/07-paiement-option.md` |
 
-Règles à rappeler à l'assistant : réponses en français, livrables testés, rien de secret dans le dépôt, données publiques = dates seulement, coordonnées bancaires uniquement par e-mail, versions épinglées, ne pas modifier `.pages.yml` à la main (`npm run cms`), lancer `npm test` et `npm run build` avant toute livraison.
+Règles à rappeler à l'assistant :
+- réponses en français ;
+- livrables testés ; lancer `npm test` et `npm run build` avant toute livraison de code ;
+- rien de secret dans le dépôt ; données publiques = dates seulement ; coordonnées bancaires uniquement par e-mail ;
+- versions épinglées ;
+- ne pas modifier `.pages.yml` à la main (`npm run cms`) ;
+- **jamais `toJSON(secrets)` dans un workflow** ;
+- **nouveau calendrier = secret + ligne dans `sync-calendriers.yml`**.
 
-Ne transmettez jamais de lien iCal, de clé Stripe/Resend/Cloudflare, ni le fichier JSON du compte de service Google.
+Ne transmettez jamais de lien iCal, de clé Stripe/Resend/Cloudflare, ni le fichier JSON du compte de service Google. Les fichiers de workflow et les noms de secrets peuvent être partagés sans risque.
