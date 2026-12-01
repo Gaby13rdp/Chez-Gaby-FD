@@ -86,6 +86,8 @@ tarifs:
 calendriers:
   - nom: Airbnb
     type: airbnb
+  - nom: Réservations directes
+    type: direct
 
 liens_externes:
   airbnb: "https://www.airbnb.fr/rooms/1821130071540495808"
