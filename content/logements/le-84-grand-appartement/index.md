@@ -82,6 +82,8 @@ tarifs:
 calendriers:
   - nom: Booking.com
     type: booking
+  - nom: Réservations directes
+    type: direct
 
 labels: ["Le plus spacieux"]
 mots_cles: ["grand appartement Le Mans centre", "appartement 3 personnes Le Mans", "location appartement Le Mans 24 Heures"]
