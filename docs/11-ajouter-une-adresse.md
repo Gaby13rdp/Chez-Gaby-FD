@@ -3,6 +3,8 @@
 Exemples suivis : **« Le 37 »** (1 logement) et **« 13 Rue de la Paille »** (4 studios), au Mans.
 Une adresse = un **établissement** (`content/etablissements/…`), même avec un seul logement. Ses logements y sont rattachés.
 
+> **Note.** L'adresse réelle « Le 37 Gare » (créée le 30 novembre 2026) utilise les dossiers `le-37-gare` et `le-37-gare-appartement`. Les exemples « Le 37 » ci-dessous (`le-37`, `le-37-studio`) sont illustratifs.
+
 ## Ce qu'il faut créer, et rien d'autre
 
 | | Le 37 | 13 Rue de la Paille |
@@ -13,7 +15,7 @@ Une adresse = un **établissement** (`content/etablissements/…`), même avec u
 | Destination | `le-mans` (existe déjà) | `le-mans` |
 | Ce qui s'affiche | une carte « Le 37 » qui mène directement au logement (pas de page d'adresse en double) | une page « 13 Rue de la Paille » qui liste les 4 studios |
 
-L'accueil (« Nos adresses »), la page Le Mans, la liste des logements, le menu et le plan du site se mettent à jour tout seuls. Une adresse ou un logement **sans photo reste masqué** : vous pouvez tout enregistrer avant les photos sans casser la publication.
+L'accueil (« Nos adresses »), la page Le Mans, la liste des logements, le menu et le plan du site se mettent à jour tout seuls. Une adresse ou un logement **sans photo reste masqué** : vous pouvez tout enregistrer avant les photos sans casser la publication. Seuls les calendriers synchronisés demandent une étape de plus (étape 4).
 
 ---
 
@@ -103,14 +105,41 @@ le-37:
 
 - Rédigez la description du logement vous-même (texte sous le second `---`).
 - Déposez les photos : dossier `content/logements/le-37-studio/photos/` › **Add file › Upload files** (noms `01-…`, `02-…`), puis les légendes dans `photos.yml` du même dossier. Détails : [03-photos.md](03-photos.md).
-- Sans annonce, il n'y a pas de calendrier à synchroniser : choisissez l'étape 4 ci-dessous.
+- Sans annonce, il n'y a pas de calendrier de plateforme à synchroniser : voir l'étape 4 ci-dessous.
 
 ---
 
 ## Étape 4 — Calendriers ou réservation sur demande
 
-- **Avec annonces** : créez les secrets `ICAL_LE_37_STUDIO_AIRBNB`, `ICAL_LE_37_STUDIO_BOOKING`, `ICAL_13_RUE_DE_LA_PAILLE_STUDIO_1_BOOKING`, etc. (dossier en MAJUSCULES, tirets → `_`), voir [04-calendriers-ical.md](04-calendriers-ical.md).
-- **Sans annonce** : le plus simple est `reservation: sur-demande` et `calendriers: []` dans chaque logement (bouton « Demander les disponibilités », vous confirmez par écrit). Autre possibilité : tenir un agenda Google et le relier comme calendrier `direct` (docs/04).
+### Avec annonces
+
+Pour chaque logement, suivez [10-ajouter-un-logement.md](10-ajouter-un-logement.md), étape 4.
+
+**1. Les secrets.** Par exemple `ICAL_LE_37_STUDIO_AIRBNB`, `ICAL_LE_37_STUDIO_BOOKING`, `ICAL_13_RUE_DE_LA_PAILLE_STUDIO_1_BOOKING`, etc. (dossier en MAJUSCULES, tirets → `_`). Ajoutez `…_DIRECT` si vous tenez un agenda Google des réservations directes : c'est conseillé, avec un agenda par logement, tous dans le même compte Google.
+
+**2. La liste du workflow.** Une ligne par secret dans `.github/workflows/sync-calendriers.yml`, étape « Préparer les liens des calendriers », alignée sous les autres :
+
+```yaml
+          # 13 Rue de la Paille
+          ICAL_13_RUE_DE_LA_PAILLE_STUDIO_1_BOOKING: ${{ secrets.ICAL_13_RUE_DE_LA_PAILLE_STUDIO_1_BOOKING }}
+          ICAL_13_RUE_DE_LA_PAILLE_STUDIO_1_DIRECT: ${{ secrets.ICAL_13_RUE_DE_LA_PAILLE_STUDIO_1_DIRECT }}
+          ICAL_13_RUE_DE_LA_PAILLE_STUDIO_2_BOOKING: ${{ secrets.ICAL_13_RUE_DE_LA_PAILLE_STUDIO_2_BOOKING }}
+          ICAL_13_RUE_DE_LA_PAILLE_STUDIO_2_DIRECT: ${{ secrets.ICAL_13_RUE_DE_LA_PAILLE_STUDIO_2_DIRECT }}
+          # … et ainsi de suite pour les studios 3 et 4
+```
+
+**3. Les fiches.** Les calendriers déclarés dans chaque fiche, uniquement ceux réellement en place.
+
+**4. Les plateformes.** Les imports de l'agenda Google, et les imports croisés si un logement est à la fois sur Airbnb et Booking ([04-calendriers-ical.md](04-calendriers-ical.md), étapes 1 à 6).
+
+### Sans annonce
+
+Le plus simple est `reservation: sur-demande` et `calendriers: []` dans chaque logement : bouton « Demander les disponibilités », vous confirmez par écrit. Aucun secret n'est nécessaire.
+
+Autre possibilité : tenir un agenda Google par logement et le relier comme calendrier `direct`. Il faut alors :
+- un secret `…_DIRECT` ;
+- sa ligne dans le workflow ;
+- l'entrée `type: direct` dans la fiche.
 
 ## Étape 5 — Remise directe
 
@@ -119,6 +148,8 @@ Réglage général dans `config/site.yml` (`tarifs: remise_directe_pct: 15`), ou
 ## Étape 6 — Vérifier
 
 **Actions** › **Publier le site** est vert ✅ › ouvrez le site : la nouvelle adresse figure dans « Nos adresses » (accueil et page Le Mans) ; « 13 Rue de la Paille » a sa propre page avec ses studios ; « Le 37 » mène directement à son logement.
+
+Puis **Actions** › **Synchroniser les calendriers** › **Run workflow** : chaque nouveau logement doit être « ok » dans le résumé, sans « secret … absent ».
 
 ---
 
