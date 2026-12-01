@@ -79,6 +79,8 @@ tarifs:
 calendriers:
   - nom: Booking.com
     type: booking
+  - nom: Réservations directes
+    type: direct
 
 labels: []
 mots_cles: ["appartement Le Mans centre", "location appartement rue Gambetta Le Mans", "appartement Le Mans 24 Heures"]
