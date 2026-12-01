@@ -27,7 +27,9 @@ Vos données ne sont ni vendues ni cédées. Elles transitent par notre service 
 
 ## Cookies et mesure d'audience
 
-{{statistiques.texte}}
+## Mesure d'audience
+
+Le site utilise Cloudflare Web Analytics pour mesurer sa fréquentation (pages consultées, site de provenance, pays, type d'appareil, temps de chargement). Ce service ne dépose aucun cookie et ne suit pas les visiteurs individuellement. Les données sont traitées par Cloudflare, hébergeur du site.
 
 ## Vos droits
 
