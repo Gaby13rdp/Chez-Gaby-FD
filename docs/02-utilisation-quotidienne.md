@@ -10,6 +10,8 @@ Trois façons de modifier le site, de la plus simple à la plus directe :
 
 Chaque enregistrement republie le site en 2 à 5 minutes. Si une information est incorrecte (champ obligatoire vide, date mal écrite…), la publication est refusée avec un message en français et **le site en ligne reste inchangé** : rien ne peut « casser » le site affiché.
 
+> Sur github.com, le crayon ✏️ n'apparaît que sur la branche `main`. Si le menu en haut à gauche affiche un code (ex. `92fcf86`) au lieu de `main`, vous regardez une ancienne version du fichier : choisissez **main** dans ce menu (onglet **Branches**), ou repartez de la page d'accueil du dépôt.
+
 ---
 
 ## Pages CMS : l'interface d'édition
@@ -62,7 +64,9 @@ Deux mémos pas à pas :
 - **[10 — Ajouter un logement à une adresse existante](10-ajouter-un-logement.md)** (ex. un 2e studio au 47) ;
 - **[11 — Ajouter une nouvelle adresse et ses logements](11-ajouter-une-adresse.md)** (ex. le 37, le 13 Rue de la Paille).
 
-En résumé : copier un dossier modèle (ou utiliser le formulaire **Actions › Créer un logement**), remplir les champs, ajouter les photos (ou leurs lignes dans `config/photos-a-importer.yml` puis **Actions › Importer les photos**). Rien d'autre à modifier : menus, accueil, destinations et listes se mettent à jour tout seuls. Un logement sans photo reste masqué jusqu'à l'arrivée de sa photo `01`.
+En résumé : copier un dossier modèle (ou utiliser le formulaire **Actions › Créer un logement**), remplir les champs, ajouter les photos (ou leurs lignes dans `config/photos-a-importer.yml` puis **Actions › Importer les photos**). Menus, accueil, destinations et listes se mettent à jour tout seuls. Un logement sans photo reste masqué jusqu'à l'arrivée de sa photo `01`.
+
+**Seule exception : les calendriers.** Chaque calendrier synchronisé demande un secret GitHub **et** une ligne dans `.github/workflows/sync-calendriers.yml` (mémo 10, étape 4).
 
 Règle de nommage : dossier du logement = dossier de l'adresse + précision (`le-47-studio`, `13-rue-de-la-paille-studio-1`).
 
@@ -82,11 +86,13 @@ Chaque logement a un réglage `reservation` :
   - pour supprimer, tapez **SUPPRIMER** en majuscules dans la case de confirmation (sécurité contre les erreurs) ;
   - option **rediriger** : l'ancienne adresse renvoie vers l'établissement ou la destination, pour ne pas perdre les visiteurs venant de Google.
 
-Même une suppression reste récupérable dans l'historique GitHub (voir [09-depannage.md](09-depannage.md#revenir-en-arrière)). Pensez aussi à retirer les secrets de calendrier devenus inutiles.
+Même une suppression reste récupérable dans l'historique GitHub (voir [09-depannage.md](09-depannage.md#revenir-en-arrière)). Pensez aussi à retirer les secrets de calendrier devenus inutiles, leurs lignes dans `.github/workflows/sync-calendriers.yml`, et l'agenda Google « direct » du logement.
 
 ## Synchroniser les calendriers maintenant
 
 La synchronisation est automatique toutes les 30 minutes. Pour la forcer (par exemple juste après une réservation) : **Actions › Synchroniser les calendriers › Run workflow › Run workflow**. Le résumé de l'exécution montre l'état de chaque calendrier.
+
+Si l'exécution affiche **« Action required »** (triangle jaune) au lieu de démarrer, voir [09-depannage.md](09-depannage.md), rubrique « Calendriers ».
 
 ## Ajouter un avis
 
@@ -106,16 +112,48 @@ La note moyenne est **désactivée** (`avis: afficher_note_moyenne: false` dans 
 
 ## Recevoir les demandes par e-mail
 
+> **Chez Gaby : en place depuis le 1er décembre 2026.** Formulaire Web3Forms « chezgaby » (site `chezgaby.fr`), destinataire **contact@chezgaby.fr**. Les demandes arrivent dans Gmail grâce au renvoi Cloudflare ([12-cloudflare-et-domaine.md](12-cloudflare-et-domaine.md), partie D). Pour changer la boîte qui reçoit les demandes, modifiez seulement ce renvoi (docs/12, étape D3) : rien à changer sur Web3Forms ni sur le site.
+
 Le formulaire « Envoyer la demande » transmet les demandes à votre boîte e-mail via un service gratuit.
 
-**Web3Forms (conseillé, gratuit, 250 demandes par mois)** :
+### Mettre en place Web3Forms (conseillé, gratuit, 250 demandes par mois)
 
-1. Allez sur [web3forms.com](https://web3forms.com), saisissez l'adresse e-mail qui doit recevoir les demandes, **Create Access Key**.
-2. Copiez la clé reçue par e-mail (elle est publique et sans risque).
-3. Dans `config/site.yml` : `formulaire: web3forms_cle: "la-clé"`. Enregistrez.
-4. Testez le formulaire sur le site : vous recevez la demande ; répondez directement au voyageur depuis votre messagerie.
+1. Allez sur [web3forms.com](https://web3forms.com) et créez votre compte (ou connectez-vous) avec l'adresse qui doit recevoir les demandes : de préférence **contact@chezgaby.fr**, à condition que le renvoi vers Gmail fonctionne déjà (docs/12, test D2).
+2. Écran **Create Your First Form** :
+   - **Form Name** : un nom pour vous repérer, par exemple `chezgaby` ;
+   - **Website URL** : `chezgaby.fr`, sans `/contact`, car le formulaire figure sur chaque fiche logement ;
+   - **Create Form**.
+3. Copiez la clé d'accès (**Access Key**) affichée. Elle est publique et sans risque : c'est un simple alias de votre adresse, qui n'apparaît jamais sur le site.
+4. Dans les réglages du formulaire (tableau de bord [app.web3forms.com](https://app.web3forms.com)), vérifiez que le destinataire est bien l'adresse voulue.
+5. Dans `config/site.yml` :
 
-Autres choix possibles : Formspree, Getform (`prestataire:` et identifiant correspondant), ou votre service Cloudflare (docs/07, avec anti-robot Turnstile et notifications Telegram). Sans clé, le site ouvre la messagerie du visiteur (mode de secours).
+   ```yaml
+   formulaire:
+     prestataire: web3forms
+     web3forms_cle: "la-clé"
+   ```
+
+   Enregistrez, puis attendez la coche verte de **Actions › Publier le site**.
+
+### Tester
+
+1. Sur le site, ouvrez une fiche logement, choisissez des dates et envoyez une demande en indiquant une autre adresse que la vôtre. La demande part directement, sans ouvrir de messagerie, et un message de confirmation s'affiche.
+2. La demande arrive en moins d'une minute. La première fois, regardez dans les spams. L'e-mail (en anglais, « A new form has been submitted ») contient le logement, les dates, les voyageurs, le devis indicatif, l'heure d'arrivée et le message.
+3. Cliquez **Répondre** : le destinataire proposé doit être l'adresse du voyageur.
+4. Pour que les demandes n'aillent plus dans les spams, dans Gmail : ouvrez une demande › **⋮** › **Filtrer les messages similaires** › **Créer un filtre** › cochez **Ne jamais envoyer dans le spam**.
+
+### Bon à savoir
+
+- **Deux réglages distincts** dans `config/site.yml` :
+  - `contact: email` : l'adresse **affichée**. Le bouton « E-mail » ouvre la messagerie du visiteur avec cette adresse ; c'est normal, c'est un autre moyen de contact que le formulaire.
+  - `web3forms_cle` : l'adresse qui **reçoit** les demandes du formulaire.
+- **Changer l'adresse de réception** : avec contact@chezgaby.fr, modifiez le renvoi Cloudflare (docs/12, D3). Pour passer à une autre adresse : réglages du formulaire dans le tableau de bord Web3Forms, ou plus simplement une nouvelle clé créée avec la nouvelle adresse, à coller dans `web3forms_cle`.
+- Le devis de l'e-mail reprend les prix et la taxe de séjour calculés par le site ([05-reglages-et-tarifs.md](05-reglages-et-tarifs.md)). Vous confirmez toujours le prix définitif par écrit.
+- **Autres prestataires possibles** (`prestataire:` et identifiant correspondant) :
+  - Formspree, dont l'offre gratuite est plus limitée ;
+  - Getform, devenu Forminit : le réglage `getform` est à revérifier avant usage ;
+  - votre service Cloudflare (docs/07, avec anti-robot Turnstile et notifications Telegram).
+- Sans clé, le site ouvre la messagerie du visiteur (mode de secours).
 
 Les voyageurs peuvent aussi vous joindre par **téléphone** ou **WhatsApp** (message prérempli avec le logement, les dates et le nombre de voyageurs) : réglages dans `boutons_contact`.
 
