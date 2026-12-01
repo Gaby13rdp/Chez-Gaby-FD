@@ -5,10 +5,16 @@
 Toute modification passe par une vérification automatique. Pour savoir où en est une publication :
 
 1. Dépôt GitHub › onglet **Actions**.
-2. La ligne la plus haute est la plus récente : **rond jaune** = en cours, **coche verte** = réussi, **croix rouge** = refusé.
+2. La ligne la plus haute est la plus récente :
+   - **rond jaune** = en cours ;
+   - **coche verte** = réussi ;
+   - **croix rouge** = refusé ;
+   - **triangle jaune « Action required »** = GitHub attend votre approbation (voir « Calendriers »).
 3. Cliquez sur une croix rouge, puis sur l'étape en rouge : le message explique **en français** quoi corriger et dans quel fichier. Un résumé apparaît aussi en bas de la page de l'exécution.
 
 **Une publication refusée ne casse jamais le site** : la dernière version valide reste en ligne. Corrigez, enregistrez : une nouvelle publication démarre.
+
+Quand plusieurs publications démarrent en même temps, seule la plus récente compte : il est normal que les précédentes apparaissent annulées (rond gris).
 
 GitHub vous envoie aussi un e-mail lorsqu'une exécution échoue.
 
@@ -40,38 +46,64 @@ GitHub vous envoie aussi un e-mail lorsqu'une exécution échoue.
 
 **Le site ne change pas après une modification** — vérifiez dans **Actions** que la publication est terminée (2 à 5 min). Puis rechargez la page sans le cache du navigateur (**Ctrl + F5** sur PC, **Cmd + Maj + R** sur Mac) ou testez en navigation privée.
 
+**Le crayon ✏️ n'apparaît pas sur un fichier de github.com** — vous regardez une ancienne version : le menu en haut à gauche affiche un code (ex. `92fcf86`) au lieu de `main`. Choisissez **main** dans ce menu (onglet **Branches**), ou repartez de la page d'accueil du dépôt.
+
 **« Secrets Cloudflare manquants »** — `hebergeur: cloudflare` sans les secrets `CLOUDFLARE_API_TOKEN` et `CLOUDFLARE_ACCOUNT_ID` ([01](01-mise-en-ligne.md#cloudflare-alternative-recommandée)). Si la clé existe mais est refusée (« Authentication error »), recréez-la avec le modèle **Edit Cloudflare Workers**.
 
 **« You need to register a workers.dev subdomain »** — ouvrez une fois **Workers & Pages** dans le tableau de bord Cloudflare, puis relancez.
 
-**Nom de domaine : « DNS check unsuccessful »** — attendez jusqu'à 24 h après la modification DNS et vérifiez les enregistrements ([01](01-mise-en-ligne.md#utiliser-votre-propre-nom-de-domaine-facultatif)).
+**Nom de domaine : « DNS check unsuccessful »** — attendez jusqu'à 24 h après la modification DNS et vérifiez les enregistrements ([12](12-cloudflare-et-domaine.md)).
 
 ## Calendriers
 
-Ouvrez **Actions › Synchroniser les calendriers** › dernière exécution › résumé : chaque calendrier y figure avec son état.
+Ouvrez **Actions › Synchroniser les calendriers** › dernière exécution › résumé : chaque logement y figure avec son état et le détail de ses calendriers.
 
 | État affiché | Cause | Solution |
 |---|---|---|
+| « ignoré (secret … absent) » / logement « non configuré » | le secret n'existe pas sous ce nom, **ou** il manque dans la liste du workflow | vérifiez l'orthographe exacte du nom (majuscules, `_`) dans **Settings › Secrets** **et** dans `.github/workflows/sync-calendriers.yml` (étape « Préparer les liens des calendriers ») ; ajoutez la ligne si elle manque ([04](04-calendriers-ical.md), étape 3) |
 | « le calendrier n'existe plus (HTTP 404/410) » | le lien a été régénéré ou l'annonce supprimée | recopiez le nouveau lien d'export dans le secret (**Settings › Secrets › Update**) |
 | « accès refusé (HTTP 401/403) » | lien invalide ou expiré | idem |
 | « trop de requêtes (HTTP 429) » | la plateforme limite temporairement | rien à faire : la prochaine synchronisation réessaie |
 | « pas un calendrier iCal » | le secret contient autre chose qu'un lien iCal (page web, lien tronqué) | recopiez le lien complet |
-| « secret absent » / logement « non configuré » | le secret n'existe pas sous ce nom | vérifiez l'orthographe exacte du nom (majuscules, `_`) |
 | « pas de réponse après 25 secondes » | plateforme lente | rien à faire si ponctuel |
+
+Tant que les calendriers Booking et Airbnb ne sont pas reliés (docs/04, « Mise en place groupée »), leurs lignes « secret absent » sont normales.
+
+**Une exécution affiche « Action required » (triangle jaune) et ne démarre pas** — cliquez dessus et lisez le bandeau jaune.
+
+*This workflow file may be malicious* : depuis l'été 2026, GitHub retient les workflows des dépôts publics qui transmettent tous les secrets d'un coup (`toJSON(secrets)`). Le workflow de synchronisation a été corrigé le 1er décembre 2026 : il liste désormais les secrets un par un. Si le message réapparaît (sur ce workflow ou un autre) :
+
+1. Ouvrez le fichier du workflow cité › **History** : toutes les modifications doivent venir de vous.
+2. Pour débloquer une fois : page de l'exécution › **Summary** › **Approve and run**.
+3. Pour corriger durablement : le fichier contient sans doute `toJSON(secrets)`. Demandez à un assistant de le remplacer par la liste des secrets utiles, en lui joignant le fichier (il ne contient que des noms de secrets).
+
+Les exécutions retenues et non approuvées échouent d'elles-mêmes au bout de 30 jours : vous pouvez les ignorer.
+
+*Review deployments* ou *Waiting for review* : un environnement exige une approbation.
+
+1. Approuvez : **Review deployments** › cochez › **Approve and deploy**.
+2. Supprimez l'obligation, sinon chaque synchronisation automatique attendra votre clic : **Settings › Environments** › l'environnement › décochez **Required reviewers** › **Save protection rules**.
 
 **Le site affiche « Disponibilités à confirmer »** — aucune synchronisation réussie depuis 6 heures. Vérifiez la dernière exécution ; lancez **Run workflow** à la main.
 
-**La synchronisation ne tourne plus du tout** — **Actions › Synchroniser les calendriers** : si GitHub affiche « This scheduled workflow is disabled… », cliquez **Enable workflow**. Les exécutions planifiées peuvent aussi être retardées aux heures de forte charge chez GitHub : c'est normal si cela reste ponctuel.
+**La synchronisation ne tourne plus du tout** — **Actions › Synchroniser les calendriers** : si GitHub affiche « This scheduled workflow is disabled… », cliquez **Enable workflow**. Les exécutions planifiées peuvent aussi être retardées aux heures de forte charge chez GitHub : c'est normal si cela reste ponctuel. Si les exécutions récentes sont toutes en « Action required », voir ci-dessus.
 
-**Une réservation n'apparaît pas encore** — délais normaux : jusqu'à 30 minutes (plus le délai éventuel de GitHub) pour le site, environ 3 heures pour Airbnb. Forcez la synchronisation (**Run workflow**) et, sur Airbnb ou Booking, utilisez **Actualiser / Importer maintenant**.
+**Une réservation n'apparaît pas encore** — délais normaux : jusqu'à 30 minutes (plus le délai éventuel de GitHub) pour le site, environ 3 heures pour Airbnb. Forcez la synchronisation (**Run workflow**) et, sur Airbnb ou Booking, utilisez **Actualiser / Importer maintenant**. Pour un agenda Google, Google met parfois quelques minutes à mettre à jour le lien iCal.
 
 **Une date bloquée ne se libère pas** — si un calendrier est en erreur, ses dernières dates connues sont conservées par prudence ; réparez le lien en erreur.
 
 ## Formulaire de demande
 
-**Le bouton ouvre la messagerie au lieu d'envoyer** — la clé du prestataire (`web3forms_cle`…) est vide : c'est le mode de secours. Voir [02](02-utilisation-quotidienne.md#recevoir-les-demandes-par-e-mail).
+**Le bouton « Envoyer la demande » ouvre la messagerie au lieu d'envoyer** — la clé du prestataire (`web3forms_cle`…) est vide : c'est le mode de secours. Voir [02](02-utilisation-quotidienne.md#recevoir-les-demandes-par-e-mail). Si la clé vient d'être ajoutée, rechargez la page sans le cache (**Ctrl + F5**).
 
-**Je ne reçois pas les demandes** — regardez dans les indésirables ; vérifiez sur le site du prestataire (Web3Forms) l'adresse de réception et le quota (250 demandes par mois en gratuit). Faites un essai vous-même.
+**Le bouton « E-mail » ouvre la messagerie avec contact@chezgaby.fr** — c'est normal : c'est le contact direct par e-mail (`contact: email`), distinct du formulaire de demande.
+
+**Je ne reçois pas les demandes** :
+
+1. Regardez dans les spams de Gmail, et créez le filtre « Ne jamais envoyer dans le spam » ([02](02-utilisation-quotidienne.md#recevoir-les-demandes-par-e-mail)).
+2. Vérifiez dans le tableau de bord Web3Forms ([app.web3forms.com](https://app.web3forms.com)) le destinataire du formulaire et le quota (250 demandes par mois en gratuit).
+3. Vérifiez le renvoi contact@chezgaby.fr → Gmail : Cloudflare › `chezgaby.fr` › **Email** › **Email Routing** › **Overview**. L'état doit être *Routing enabled* et la destination *Verified* ([12](12-cloudflare-et-domaine.md), partie D).
+4. Faites un essai vous-même : un e-mail à contact@chezgaby.fr, puis une demande depuis une fiche logement.
 
 **Des demandes « robots »** — le champ piège en arrête la plupart. Si cela continue : prestataire `worker` avec Cloudflare Turnstile ([07](07-paiement-option.md)).
 
@@ -107,7 +139,9 @@ Ouvrez l'adresse du service (`https://paiement-worker….workers.dev`) : la page
 | « Site en démonstration : seul le mode test… » | clé Stripe réelle alors que le site est en `production: false` |
 | « Ces dates ne sont plus disponibles » | dates prises entre-temps (fonctionnement normal) |
 
-Dans Stripe : **Développeurs › Webhooks** › votre destination › onglet des tentatives : un code 400 signifie un secret de signature (`STRIPE_WEBHOOK_SECRET`) erroné ; un code 500 signifie que ni l'e-mail ni les notifications n'ont pu vous prévenir (vérifiez Resend) : Stripe renvoie alors automatiquement la notification pendant plusieurs jours.
+Dans Stripe : **Développeurs › Webhooks** › votre destination › onglet des tentatives :
+- un code 400 signifie un secret de signature (`STRIPE_WEBHOOK_SECRET`) erroné ;
+- un code 500 signifie que ni l'e-mail ni les notifications n'ont pu vous prévenir (vérifiez Resend) : Stripe renvoie alors automatiquement la notification pendant plusieurs jours.
 
 Google Cloud refuse de créer une clé JSON (« Key creation is disabled ») : cela arrive avec un compte Google d'entreprise ; utilisez un compte Google personnel pour le projet.
 
@@ -121,7 +155,7 @@ L'automatisme **Contrôle qualité** (tests, audit de performance et d'accessibi
 
 Tout l'historique est conservé par GitHub.
 
-- **Un fichier** : ouvrez-le sur github.com › **History** (en haut à droite) › choisissez la version voulue › **⋯** › **View file** › copiez le contenu › revenez au fichier actuel › crayon ✏️ › collez › **Commit changes**.
+- **Un fichier** : ouvrez-le sur github.com › **History** (en haut à droite) › choisissez la version voulue › **⋯** › **View file** › copiez le contenu › revenez au fichier actuel (sur la branche `main`) › crayon ✏️ › collez › **Commit changes**.
 - **Une photo supprimée** : **History** du dossier `photos/` › ouvrez la modification › **Browse files** › téléchargez la photo › renvoyez-la.
 - Pour revenir en arrière sur un ensemble de modifications, GitHub Desktop propose **History › clic droit › Revert changes in commit**.
 
@@ -129,8 +163,8 @@ Tout l'historique est conservé par GitHub.
 
 Transmettez :
 
-1. une capture de l'écran d'erreur (page de l'exécution dans **Actions**, partie en rouge) ;
+1. une capture de l'écran d'erreur (page de l'exécution dans **Actions**, partie en rouge ou bandeau jaune) ;
 2. ce que vous avez modifié juste avant ;
 3. le fichier `memoire_site_papa.md` (description complète du projet) si vous faites appel à un assistant ou à un développeur.
 
-Ne transmettez **jamais** vos liens iCal, clés Stripe, Resend ou Cloudflare : personne n'en a besoin pour vous aider.
+Ne transmettez **jamais** vos liens iCal, clés Stripe, Resend ou Cloudflare : personne n'en a besoin pour vous aider. Les fichiers de workflow et la liste des noms de secrets peuvent être partagés sans risque.
