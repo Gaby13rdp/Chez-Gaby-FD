@@ -35,7 +35,7 @@ production: false
 # • Chez Gaby (docs/12-cloudflare-et-domaine.md) :
 #   - test sur Cloudflare : "https://chez-gaby.VOTRE-SOUS-DOMAINE.workers.dev"
 #   - puis, une fois le domaine relié : "https://chezgaby.fr"
-url: "https://chez-gaby.gd13rdp.workers.dev"
+url: "https://chezgaby.fr"
 
 # Hébergeur utilisé : github-pages (défaut), cloudflare ou netlify.
 # github-pages et cloudflare : le site est construit et publié par GitHub
