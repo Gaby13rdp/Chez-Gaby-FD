@@ -102,7 +102,7 @@ theme:
   #              titres en Fraunces adoucie, texte en Montserrat, illustrations
   #  classique = apparence d'origine du site (avant la charte)
   # Pour revenir à l'ancienne apparence : remplacez chez-gaby par classique.
-  identite: classique
+  identite: chez-gaby
   # Chaque élément ci-dessous se règle séparément ; « auto » = valeur de
   # l'identité choisie juste au-dessus.
   # Couleurs : auto | chez-gaby | chaleureux | lumineux | sombre-elegant
