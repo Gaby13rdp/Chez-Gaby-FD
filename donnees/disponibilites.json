@@ -1,11 +1,11 @@
 {
  "version": 1,
- "genereLe": "2026-12-09T05:13:42.280Z",
- "publieLe": "2026-12-09T05:13:42.280Z",
+ "genereLe": "2026-12-09T19:12:51.393Z",
+ "publieLe": "2026-12-09T19:12:51.393Z",
  "logements": {
   "le-37-gare-sable-d-or-appartement": {
    "statut": "ok",
-   "verifieLe": "2026-12-09T05:13:42.280Z",
+   "verifieLe": "2026-12-09T19:12:51.393Z",
    "plages": [
     [
      "2026-12-09",
@@ -23,7 +23,7 @@
   },
   "le-47-sagebien-studio": {
    "statut": "ok",
-   "verifieLe": "2026-12-09T05:13:42.280Z",
+   "verifieLe": "2026-12-09T19:12:51.393Z",
    "plages": [
     [
      "2026-12-09",
@@ -45,14 +45,10 @@
   },
   "le-84-1-studio-standard": {
    "statut": "ok",
-   "verifieLe": "2026-12-09T05:13:42.280Z",
+   "verifieLe": "2026-12-09T19:12:51.393Z",
    "plages": [
     [
      "2026-12-09",
-     "2026-12-11"
-    ],
-    [
-     "2026-12-13",
      "2026-12-18"
     ],
     [
@@ -99,11 +95,11 @@
   },
   "le-84-3-appartement-1-chambre": {
    "statut": "ok",
-   "verifieLe": "2026-12-09T05:13:42.280Z",
+   "verifieLe": "2026-12-09T19:12:51.393Z",
    "plages": [
     [
      "2026-12-09",
-     "2026-12-11"
+     "2026-12-12"
     ],
     [
      "2026-12-14",
@@ -133,12 +129,12 @@
   },
   "le-84-5-grand-appartement": {
    "statut": "ok",
-   "verifieLe": "2026-12-09T05:13:42.280Z",
+   "verifieLe": "2026-12-09T19:12:51.393Z",
    "plages": []
   },
   "le-84-7-studio": {
    "statut": "ok",
-   "verifieLe": "2026-12-09T05:13:42.280Z",
+   "verifieLe": "2026-12-09T19:12:51.393Z",
    "plages": [
     [
      "2026-12-09",
@@ -152,7 +148,7 @@
   },
   "le-84-8-studio-canape-lit": {
    "statut": "ok",
-   "verifieLe": "2026-12-09T05:13:42.280Z",
+   "verifieLe": "2026-12-09T19:12:51.393Z",
    "plages": [
     [
      "2027-01-02",
