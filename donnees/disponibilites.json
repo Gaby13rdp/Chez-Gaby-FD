@@ -1,11 +1,11 @@
 {
  "version": 1,
- "genereLe": "2026-12-19T13:26:56.132Z",
- "publieLe": "2026-12-19T13:26:56.132Z",
+ "genereLe": "2026-12-19T17:45:26.858Z",
+ "publieLe": "2026-12-19T17:45:26.858Z",
  "logements": {
   "le-37-gare-sable-d-or-appartement": {
    "statut": "ok",
-   "verifieLe": "2026-12-19T13:26:56.132Z",
+   "verifieLe": "2026-12-19T17:45:26.858Z",
    "plages": [
     [
      "2026-12-19",
@@ -27,7 +27,7 @@
   },
   "le-47-sagebien-studio": {
    "statut": "ok",
-   "verifieLe": "2026-12-19T13:26:56.132Z",
+   "verifieLe": "2026-12-19T17:45:26.858Z",
    "plages": [
     [
      "2026-12-19",
@@ -45,7 +45,7 @@
   },
   "le-84-1-studio-standard": {
    "statut": "ok",
-   "verifieLe": "2026-12-19T13:26:56.132Z",
+   "verifieLe": "2026-12-19T17:45:26.858Z",
    "plages": [
     [
      "2026-12-19",
@@ -91,7 +91,7 @@
   },
   "le-84-3-appartement-1-chambre": {
    "statut": "ok",
-   "verifieLe": "2026-12-19T13:26:56.132Z",
+   "verifieLe": "2026-12-19T17:45:26.858Z",
    "plages": [
     [
      "2026-12-31",
@@ -121,12 +121,12 @@
   },
   "le-84-5-grand-appartement": {
    "statut": "ok",
-   "verifieLe": "2026-12-19T13:26:56.132Z",
+   "verifieLe": "2026-12-19T17:45:26.858Z",
    "plages": []
   },
   "le-84-7-studio": {
    "statut": "ok",
-   "verifieLe": "2026-12-19T13:26:56.132Z",
+   "verifieLe": "2026-12-19T17:45:26.858Z",
    "plages": [
     [
      "2026-12-19",
@@ -140,7 +140,7 @@
   },
   "le-84-8-studio-canape-lit": {
    "statut": "ok",
-   "verifieLe": "2026-12-19T13:26:56.132Z",
+   "verifieLe": "2026-12-19T17:45:26.858Z",
    "plages": []
   },
   "villa-sagara-2-chambres": {
